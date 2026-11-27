@@ -4,11 +4,21 @@ LabStoich 是离线优先的反应投料与试剂库存查询工具。v1.0.0 支
 
 ## 快速开始
 
-1. 准备 Node.js 24.x 和 Chrome 或 Edge。下载 `LabStoich-1.0.0-offline.zip` 及同名的 `.sha256` 文件。Windows 可运行 `Get-FileHash -Algorithm SHA256 LabStoich-1.0.0-offline.zip`，并核对输出与校验文件中的摘要。
+### Windows x64 免安装版
+
+下载 `LabStoich-1.0.0-windows-x64.exe` 及其 SHA-256 校验文件，核对摘要后双击 EXE。它会启动本机服务并打开默认浏览器，无需安装 Node.js、Go 或 npm。浏览器未打开时，可手动访问 [LabStoich](http://127.0.0.1:4173/)。
+
+此 EXE 尚未签名，Windows 可能提示来源未知。
+
+服务运行期间请保留控制台。按 Ctrl+C 或关闭窗口即可停止。若现有 ZIP 服务占用了端口，请先在它的终端停止服务。使用同一浏览器配置和地址时，切换发行形式可继续看到原有本地数据。详见 [Windows 构建说明](tools/windows-launcher/BUILD.md)。
+
+### 通用离线 ZIP
+
+1. 准备 Node.js 24.x 和 Chrome 或 Edge。下载 `LabStoich-1.0.0-offline.zip` 及 SHA-256 校验文件。Windows 可用 PowerShell 对任一发行文件运行 `Get-FileHash -Algorithm SHA256 <文件名>`，把结果与下载的摘要对照。
 2. 将 ZIP 解压到一个目录。在该目录打开终端并运行 `node serve-offline.mjs`。
 3. 打开 [LabStoich](http://127.0.0.1:4173/) 并保持终端运行。用完可按 Ctrl+C 停止服务。
 
-离线包包含预构建应用和启动器。启动器仅监听本机环回地址，运行时无需 npm 安装或互联网连接。
+两种发行形式都包含预构建应用，只监听本机环回地址，运行时无需 npm 安装或互联网连接。
 
 ## 功能与写入边界
 
@@ -35,5 +45,21 @@ node serve-offline.mjs
 ```
 
 已有的浏览器专项脚本使用 Playwright 和 Chrome/Edge。运行写入专项时使用隔离上下文与合成数据，切勿将测试指向实际库存。
+
+## Roadmap（后续开发计划）
+
+以下是未来方向。具体范围和顺序将根据使用反馈调整。
+
+- [ ] 现代化、简约的 UI/UX
+- [ ] 深浅主题及工作台布局优化
+- [ ] 正式库存导入与完整备份恢复
+- [ ] 常用化合物数据库及智能搜索
+- [ ] 反应历史和反应模板
+- [ ] 溶液配制、浓度换算、收率计算
+- [ ] 反应放大及温度密度修正
+- [ ] 独立桌面窗口与跨平台支持
+- [ ] 性能与使用体验优化
+
+欢迎通过本仓库的 GitHub Issues 提交建议或报告问题。报告中请使用虚构示例。
 
 [更新记录](CHANGELOG.md) · [项目许可证](LICENSE) · [第三方声明](THIRD-PARTY-NOTICES.md) · [后续事项](BACKLOG.md)

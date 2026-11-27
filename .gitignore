@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+LabStoich-*-windows-x64.exe
 test-results/
 playwright-report/
 .playwright/
