@@ -92,9 +92,16 @@ export function duplicateIndex() {
   const entries = new Map<string, DuplicateMatch[]>();
   return {
     add(key: string, value: DuplicateMatch) { add(entries, key, value); },
-    find(key: string, rowKey: string) {
-      const matches = (entries.get(key) ?? []).filter(match => match.kind !== 'batch' || match.rowKey !== rowKey);
+    find(key: string | null, rowKey: string, extraKey: string | null) {
+      const primary = key === null ? [] : entries.get(key) ?? [];
+      const extra = extraKey === null ? [] : entries.get(extraKey) ?? [];
+      const matches = [...primary, ...extra].filter(match => match.kind !== 'batch' || match.rowKey !== rowKey);
       return { matches: matches.slice(0, maxMatches), truncated: matches.length > maxMatches };
     },
   };
+}
+
+export function unscopedBottleKey(item: InventoryItem): string | null {
+  const label = comparisonText(item.bottleNumber);
+  return label ? JSON.stringify(['unscoped-bottle', label]) : null;
 }

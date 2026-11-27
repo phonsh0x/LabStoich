@@ -210,6 +210,7 @@
           <section class="rail-section rail-search">
             <header class="rail-head">
               <h2 class="rail-title">库存</h2>
+              <button type="button" id="btn-manage-inventory" class="btn btn--small">库存管理</button>
               <div class="inventory-modes" role="group" aria-label="库存查询模式">
                 <button type="button" id="inventory-single-mode" class="seg-btn" aria-pressed="true" aria-controls="search-host">单品检索</button>
                 <button type="button" id="inventory-batch-mode" class="seg-btn" aria-pressed="false" aria-controls="reaction-locations">本次反应</button>
@@ -238,6 +239,52 @@
       </footer>
     </div>
 
+    <dialog id="inventory-management" aria-labelledby="manage-title">
+      <h2 id="manage-title">库存管理</h2>
+      <p id="manage-boundary"></p>
+      <div class="inventory-manage-tools">
+        <label>筛选 <input type="search" id="manage-filter" placeholder="名称 / 瓶号 / 位置"></label>
+        <label><input type="checkbox" id="manage-archived"> 查看归档</label>
+        <button type="button" data-manage="refresh" class="btn">重新读取</button>
+        <button type="button" data-manage="export" class="btn">导出在库 CSV</button>
+        <button type="button" data-manage="close" class="btn">关闭</button>
+      </div>
+      <div class="inventory-manage-tools">
+        <label>库存瓶 <select id="manage-items"></select></label>
+        <button type="button" data-manage="prev" class="btn">上一页</button>
+        <button type="button" data-manage="next" class="btn">下一页</button>
+        <span id="manage-page"></span>
+        <button type="button" data-manage="add" class="btn">新增库存瓶</button>
+      </div>
+      <form id="manage-form" hidden>
+        <fieldset class="inventory-manage-fields">
+          <label>筛选已有化合物 <input id="manage-compound-filter" type="search" placeholder="名称 / CAS"></label>
+          <label>化合物 <select id="manage-compound"></select></label>
+          <label>名称 <input name="name" maxlength="512"></label>
+          <label>新化合物 CAS <input name="cas" maxlength="32"></label>
+          <label>新化合物分子量（g/mol）<input name="mw" inputmode="decimal" maxlength="32"></label>
+          <label>瓶号 <input name="bottle" maxlength="512"></label>
+          <label>批号 <input name="batch" maxlength="512"></label>
+          <label>库区标识 <input name="scope" maxlength="512"></label>
+          <label>位置原文 <input name="location" maxlength="512"></label>
+          <label>房间 <input name="room" maxlength="512"></label>
+          <label>区域 <input name="storage" maxlength="512"></label>
+          <label>品牌 <input name="brand" maxlength="512"></label>
+          <label>供应商 <input name="supplier" maxlength="512"></label>
+          <label>规格 <input name="spec" maxlength="512"></label>
+          <label>纯度类型 <select name="purityKind"><option value="">未记录</option><option value="mass-percent">质量百分比</option><option value="hplc-area-percent">HPLC 面积百分比</option><option value="assay-percent">含量百分比</option><option value="other">其它</option></select></label>
+          <label>纯度（%）<input name="purity" inputmode="decimal" maxlength="32"></label>
+          <label>纯度方法或描述 <input name="method" maxlength="512"></label>
+          <label>备注 <textarea name="notes" maxlength="1024"></textarea></label>
+          <label>疑似重复仍保留独立瓶的理由 <input name="reason" maxlength="512"></label>
+        </fieldset>
+        <div class="inventory-manage-tools">
+          <button type="submit" class="btn btn--primary">保存库存瓶</button>
+          <button type="button" data-manage="archive" class="btn">删除（归档）</button>
+        </div>
+      </form>
+      <p id="manage-status" role="status"></p>
+    </dialog>
     <input id="backup-file" type="file" accept=".json,application/json" hidden>
     <dialog id="backup-preview" aria-labelledby="backup-title"><h2 id="backup-title">恢复备份预览</h2><p id="backup-summary"></p><label id="backup-ack-label" hidden><input id="backup-ack" type="checkbox"> 我确认替换当前工作台和全部本地库存</label><p id="backup-execution" role="status"></p><p id="backup-error" role="alert"></p><div class="backup-buttons"><button id="backup-cancel" type="button" class="btn">取消，不替换</button><button id="backup-confirm" type="button" class="btn btn--primary">替换当前反应并恢复</button></div></dialog>
     <p id="backup-status" role="status" aria-live="polite"></p>

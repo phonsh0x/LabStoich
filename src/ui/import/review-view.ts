@@ -68,11 +68,11 @@ export function renderRowDecision(row: ImportPreviewRow, saved: ImportDecision |
   </div>`;
 }
 
-export function renderImportReceipt(receipt: ImportCommitReceipt): string {
+export function renderImportReceipt(receipt: ImportCommitReceipt, isolated: boolean): string {
   const { counts } = receipt;
   const problems = receipt.issues.filter(issue => issue.severity !== 'info');
   return `<section class="import-receipt" role="status">
-    <h3 class="step-title" tabindex="-1">${receipt.status === 'already-imported' ? '已恢复原提交回执' : '测试库存已提交'}</h3>
+    <h3 class="step-title" tabindex="-1">${receipt.status === 'already-imported' ? '已恢复原提交回执' : isolated ? '测试库存已提交' : '库存已提交'}</h3>
     <p>新增 ${counts.compounds} 个化合物、${counts.items} 瓶库存、${counts.origins} 条来源；跳过 ${counts.skipped} 行。</p>
     <p>库存修订 ${receipt.inventoryRevisionBefore} → ${receipt.inventoryRevisionAfter}</p>
     <p>请求号 <code>${escapeHtml(receipt.requestId)}</code></p>

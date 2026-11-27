@@ -9,6 +9,7 @@ import { escapeHtml, fieldLabel, formatBytes, locationOriginLabels, rowStatusLab
 
 export interface ImportWizardOptions {
   readonly onClose?: (message: string | null) => void;
+  readonly inventoryWriteBlock?: () => string | null;
 }
 
 type StepNumber = 1 | 2 | 3 | 4 | 5;
@@ -128,7 +129,8 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   let previewRequest = 0;
   let abortController: AbortController | null = null;
   let previousFocus: HTMLElement | null = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const access = openImportAccess();
+  const access = openImportAccess(options.inventoryWriteBlock);
+  const stock = access.isolated ? '测试库存' : '库存';
   const decisions = new Map<string, ImportDecision>();
   let snapshot: InventorySnapshot | null = null;
   let previewRows = new Map<string, ImportPreviewRow>();
@@ -175,9 +177,9 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
           </div>
           <button type="button" class="btn btn--ghost wizard-close" data-action="close" aria-label="关闭导入向导">✕</button>
         </header>
-        <p class="wizard-demo-notice">${access.canWrite
-          ? '隔离验收模式 · 提交只写入专用测试数据库。当前 JSON 备份只覆盖反应和布局。'
-          : '正式库存提交尚未获发布授权。当前可使用文件预览和计划核对。'}</p>
+        <p class="wizard-demo-notice">${escapeHtml(access.writeBlock() ?? (access.isolated
+          ? '隔离验收模式 · 提交只写入专用测试数据库。'
+          : '提交将更新本机库存。请先核对库存位置、重复候选和待提交计划。'))}</p>
         <ol id="wizard-stepper" class="stepper" aria-label="导入步骤"></ol>
         <div class="wizard-body" id="wizard-body"></div>
         <footer class="wizard-foot">
@@ -218,7 +220,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     if (workbench) workbench.inert = previousInert;
     previousFocus?.focus();
     previousFocus = null;
-    options.onClose?.(outcome ? '已取得测试库存提交回执。'
+    options.onClose?.(outcome ? '已取得' + stock + '提交回执。'
       : writeStarted ? '导入向导已关闭。请重新打开并查询原请求回执，以确认提交结果。'
         : '已关闭导入向导，未提交库存。');
   };
@@ -624,7 +626,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     const stat = (label: string, value: number): string =>
       `<div class="stat"><span class="stat-value">${value}</span><span class="stat-label">${escapeHtml(label)}</span></div>`;
     return `<h3 class="step-title" tabindex="-1">核对待提交计划</h3>
-      <p class="step-desc">已核对库存修订 ${prepared.expectedInventoryRevision} 和全部人工决定。${access.canWrite ? '提交范围为隔离测试数据库。' : '正式工作台仅可核对计划。'}</p>
+      <p class="step-desc">已核对库存修订 ${prepared.expectedInventoryRevision} 和全部人工决定。${escapeHtml(access.writeBlock() ?? (access.isolated ? '提交范围为隔离测试数据库。' : '提交范围为此浏览器的本地库存。'))}</p>
       <div class="summary-grid">
         ${stat('将新增化合物', reviewed.compounds)}
         ${stat('将新增库存瓶', reviewed.items)}
@@ -638,12 +640,12 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       </div>
       ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
       ${commitError ? renderImportFailure(commitError) : ''}
-      <button type="button" class="btn btn--primary" data-action="commit" ${!access.canWrite || busy ? 'disabled' : ''}>${busy ? '正在核对回执或写入…' : access.canWrite ? '提交测试库存' : '正式库存提交未开放'}</button>
+      <button type="button" class="btn btn--primary" data-action="commit" ${!access.canWrite || busy ? 'disabled' : ''}>${busy ? '正在核对回执或写入…' : access.canWrite ? '提交' + stock : '当前页面仅可预览'}</button>
       ${writeStarted ? '<button type="button" class="btn" data-action="recover-receipt">查询原请求回执</button>' : ''}`;
   };
 
   const renderBody = (): void => {
-    if (outcome) bodyEl.innerHTML = renderImportReceipt(outcome);
+    if (outcome) bodyEl.innerHTML = renderImportReceipt(outcome, access.isolated);
     else if (state.step === 1) bodyEl.innerHTML = renderFileStep();
     else if (state.step === 2) bodyEl.innerHTML = renderSheetStep();
     else if (state.step === 3) bodyEl.innerHTML = renderMappingStep();

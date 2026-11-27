@@ -235,6 +235,19 @@ describe('候选、人工决策、统计和安全', () => {
     expect(limited.rows[0]!.duplicateMatches.map(match => match.kind)).toEqual(['batch']);
   });
 
+  it('库区未确认的归档瓶仍触发导入重复提示', async () => {
+    const base = await preview('名称,瓶号\n合成瓶,001', {}, { laboratoryId: 'test-zone' });
+    const item: InventoryItem = {
+      inventoryItemId: 'archived-bottle', compoundId: null, laboratoryId: null, bottleNumber: '００１',
+      archived: true, verificationStatus: 'unverified', dataSources: [{
+        sourceId: 'archived-source', kind: 'user-input', reference: '合成来源', fields: ['inventoryItemId', 'bottleNumber'],
+      }],
+    };
+    const result = await previewImport(base.workbook, [base.selection], [base.mapping],
+      { ...emptySnapshot, items: [item] });
+    expect(result.rows[0]!.duplicateMatches).toEqual([{ kind: 'existing', inventoryItemId: item.inventoryItemId, reason: 'bottle-label' }]);
+  });
+
   it('相同名称但盐型、水合态冲突，近似 MW 只是候选', async () => {
     const base = await preview('名称,盐型,水合状态,MW\n合成 A,盐型 B,一水,46.07 g/mol\n另一个,未注明,,46.08 g/mol');
     const snapshot = { ...emptySnapshot, compounds: [compound] };

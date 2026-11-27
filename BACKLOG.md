@@ -17,3 +17,13 @@
 - 库存结果展示优化
 - 微动效
 - Liquid Glass 局部应用（待讨论）
+
+## 多主题计划
+
+- [ ] Classic（当前风格）
+- [ ] Precision（Linear 风格参考）
+- [ ] Studio（Figma 风格参考）
+- [ ] Minimal（Vercel 风格参考）
+- [ ] Focus（Raycast 风格参考）
+- [ ] Glass（Apple Liquid Glass 风格参考）
+- [ ] 浅色与深色模式

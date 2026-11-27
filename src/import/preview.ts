@@ -3,7 +3,7 @@ import { validateInventoryItems } from '../inventory/validation';
 import { candidateCompound, linkedItem, stageRow } from './candidates';
 import { importLimits } from './limits';
 import { checkFieldMapping } from './mapping';
-import { compoundIndex, duplicateIndex, duplicateKey } from './preview-index';
+import { compoundIndex, duplicateIndex, duplicateKey, unscopedBottleKey } from './preview-index';
 import { hasSafeData, nonempty, previewFingerprint, validParsedWorkbook, validSelection } from './preview-input';
 import type {
   ColumnMapping, FieldMapping, ImportDecision, ImportDecisionSet, ImportIssue, ImportPreview, ImportPreviewRow, ImportPreviewStats,
@@ -143,6 +143,8 @@ export async function previewImport(
   for (const item of inventorySnapshot?.items ?? []) {
     const key = duplicateKey(item, item.compoundId ? compounds.byId.get(item.compoundId) ?? null : null);
     if (key) duplicates.add(key.key, { kind: 'existing', inventoryItemId: item.inventoryItemId, reason: key.reason });
+    const unscoped = item.laboratoryId === null ? unscopedBottleKey(item) : null;
+    if (unscoped) duplicates.add(unscoped, { kind: 'existing', inventoryItemId: item.inventoryItemId, reason: 'bottle-label' });
   }
   const stagedRows: { rowKey: string; source: ImportSourceCoordinate; data: ReturnType<typeof stageRow>; duplicateKey: string | null }[] = [];
   let sourceRows = 0, projectedFields = 0;
@@ -195,10 +197,10 @@ export async function previewImport(
   }
 
   const rows: ImportPreviewRow[] = stagedRows.map(({ rowKey, source, data, duplicateKey: key }) => {
-    const duplicate = key ? duplicates.find(key, rowKey) : { matches: [], truncated: false };
+    const duplicate = duplicates.find(key, rowKey, data.item ? unscopedBottleKey(data.item) : null);
     const compound = compounds.find(data.identity);
     const identityMatches = compound.matches.filter(match => match.reasons.some(reason => reason !== 'near-mw'));
-    if (duplicate.matches.length) data.report('possible-duplicate', 'review', '存在同范围的疑似重复库存记录。');
+    if (duplicate.matches.length) data.report('possible-duplicate', 'review', '存在同范围或库区未确认的疑似重复库存记录。');
     if (duplicate.truncated || compound.truncated) data.report('candidate-limit', 'review', '候选过多，列表仅显示前 20 项。');
     if (identityMatches.some(match => match.reasons.includes('cas') && !match.reasons.includes('name'))) {
       data.report('cas-name-review', 'review', 'CAS 候选名称与源行不同，确认前需核对身份。', 'cas');

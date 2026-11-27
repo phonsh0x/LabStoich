@@ -31,7 +31,7 @@ function byId<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
-export function initWorkbench(): void {
+export function initWorkbench(inventoryWriteBlock: () => string | null): void {
   const tableHost = byId<HTMLElement>('table-host');
   const tableWrap = byId<HTMLElement>('table-wrap');
   const dropLine = byId<HTMLElement>('drop-line');
@@ -215,7 +215,7 @@ export function initWorkbench(): void {
     loadingImport = true;
     try {
       const { mountImportWizard } = await import('./import/wizard');
-      mountImportWizard({ onClose: message => {
+      mountImportWizard({ inventoryWriteBlock, onClose: message => {
         if (message) setMessage(message);
         void reactionLocations.checkRevision();
       } });

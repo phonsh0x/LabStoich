@@ -82,11 +82,14 @@ async function buildIndex(snapshot: InventorySnapshot, signal: AbortSignal) {
   const byAlias: Posting<Bottle> = new Map();
   const namesByGram: Posting<string> = new Map();
   const compounds = new Map(snapshot.compounds.map(compound => [compound.compoundId, compound]));
+  let inventoryCount = 0;
   for (const [index, item] of snapshot.items.entries()) {
     if (index > 0 && index % 1000 === 0) {
       await yieldToUI();
       signal.throwIfAborted();
     }
+    if (item.archived) continue;
+    inventoryCount++;
     const compound = item.compoundId ? compounds.get(item.compoundId) : undefined;
     const entry: Bottle = { item, compound, cas: casKey(compound?.cas), location: recordedLocation(item) };
     add(byCas, entry.cas, entry);
@@ -104,7 +107,7 @@ async function buildIndex(snapshot: InventorySnapshot, signal: AbortSignal) {
     }
     for (const gram of bigrams(name)) add(namesByGram, gram, name);
   }
-  return { revision: snapshot.inventoryRevision, inventoryCount: snapshot.items.length, byCas, byName, byAlias, namesByGram };
+  return { revision: snapshot.inventoryRevision, inventoryCount, byCas, byName, byAlias, namesByGram };
 }
 
 type LocatorIndex = Awaited<ReturnType<typeof buildIndex>>;

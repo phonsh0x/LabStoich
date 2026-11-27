@@ -8,8 +8,9 @@ import { commitBackup, createBackup } from '../storage/backup';
 import { encodeFullBackup } from '../storage/full-backup';
 import { createFullBackupStorage } from '../storage/full-backup-storage';
 import { mountBackup } from './backup';
-import { isolatedInventoryWritesAllowed, openImportAccess, workbenchDatabaseName } from './import/access';
+import { inventoryWritesAllowed, openImportAccess, workbenchDatabaseName } from './import/access';
 import { announceInventoryChange, monitorInventoryRevision } from './inventory-events';
+import { mountInventoryManagement } from './inventory-management';
 
 /** 一个来源只允许一个自动保存编辑页；其他页仍可查看/编辑内存，但明确禁止写入。 */
 export function startWorkbench(): void {
@@ -78,13 +79,22 @@ export function startWorkbench(): void {
       else { paused = false; auxiliaryWrites(true); show('saved'); }
     }
 
-    initWorkbench();
+    function inventoryWriteBlock(): string | null {
+      if (!inventoryWritesAllowed()) return '正式库存提交尚未获发布授权。请通过固定离线地址和正式构建打开工作台。';
+      if (!autosave || !store || paused) return '当前页面无法安全写入库存。请在可保存的编辑页操作。';
+      return null;
+    }
+    function assertInventoryWritable(): void {
+      const block = inventoryWriteBlock();
+      if (block) throw new Error(block);
+    }
+    initWorkbench(inventoryWriteBlock);
     monitorInventoryRevision(databaseName, openImportAccess().getInventoryRevision);
-    const canRestoreFull = isolatedInventoryWritesAllowed();
+    mountInventoryManagement(databaseName, assertInventoryWritable, inventoryWriteBlock);
     mountBackup({
       fullRestoreBlock: () => {
-        if (!canRestoreFull) return '完整恢复写入仅在隔离验收环境开放。当前页面可查看预览。';
-        return autosave && store && !paused ? null : '当前页面无法安全写入。请在可保存的编辑页重新打开备份。';
+        if (!inventoryWritesAllowed()) return '完整恢复写入仅在隔离验收环境开放或正式离线构建的固定地址可用。当前页面可查看预览。';
+        return inventoryWriteBlock();
       },
       exportReaction: async () => {
         await autosave?.flush();
@@ -115,7 +125,7 @@ export function startWorkbench(): void {
         }
       },
       restoreFull: async (backup, current) => {
-        if (!canRestoreFull) throw new Error('完整恢复写入尚未正式放行');
+        assertInventoryWritable();
         const active = editor();
         paused = true;
         auxiliaryWrites(false);

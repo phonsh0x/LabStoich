@@ -18,6 +18,8 @@ export type InventoryDataSource = Pick<CompoundDataSource, 'sourceId' | 'kind' |
 /** 独立库存瓶/份/记录；无CAS主键、投料模式或密度覆盖逻辑。 */
 export interface InventoryItem {
   readonly inventoryItemId: InventoryItemId;
+  /** 移出在库清单，保留瓶 ID、导入来源与回执。缺省表示在库。 */
+  readonly archived?: true;
   readonly compoundId: CompoundId | null;
   readonly laboratoryId: string | null;
   readonly originalImportName?: string | null;

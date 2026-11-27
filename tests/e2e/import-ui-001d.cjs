@@ -288,7 +288,7 @@ async function gate(browser, url, production) {
         localStorage.setItem('labstoich.import-ui.last-receipt.v1', '{"requestId":"fake-local-flag"}');
         const access = openImportAccess();
         try { await access.commit({}); return false; }
-        catch (error) { return !access.canWrite && /不接受库存提交/.test(error.message); }
+        catch (error) { return !access.canWrite && /正式库存提交尚未获发布授权/.test(error.message); }
       });
       assert.equal(direct, true);
     }

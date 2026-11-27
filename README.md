@@ -1,59 +1,46 @@
 # LabStoich
 
-面向科研人员的离线试剂投料工作台。填好基准用量和当量，就能算出每种试剂该称多少、量取多少。
+离线试剂库存与投料工作台。把实验前的库存查找、称量和量取计划放到同一张工作台上。
 
-**[下载 LabStoich v1.0.0 · Windows x64 免安装版](https://github.com/phonsh0x/LabStoich/releases/download/v1.0.0/LabStoich-1.0.0-windows-x64.exe)**
+**[下载 LabStoich v1.1.0 · Windows x64 免安装版](https://github.com/phonsh0x/LabStoich/releases/download/v1.1.0/LabStoich-1.1.0-windows-x64.exe)**
 
-[离线 ZIP](https://github.com/phonsh0x/LabStoich/releases/download/v1.0.0/LabStoich-1.0.0-offline.zip) · [SHA-256 校验](https://github.com/phonsh0x/LabStoich/releases/download/v1.0.0/SHA256SUMS.txt) · [查看发行说明](https://github.com/phonsh0x/LabStoich/releases/tag/v1.0.0)
+[离线 ZIP](https://github.com/phonsh0x/LabStoich/releases/download/v1.1.0/LabStoich-1.1.0-offline.zip) · [SHA-256 校验](https://github.com/phonsh0x/LabStoich/releases/download/v1.1.0/SHA256SUMS.txt) · [发行说明](https://github.com/phonsh0x/LabStoich/releases/tag/v1.1.0)
 
-![LabStoich 工作台实际截图。合成示例展示试剂称量和液体量取结果、已保存状态及库存检索侧栏。](docs/images/workbench.png)
+![LabStoich v1.1 工作台，库存与投料表均使用合成示例。](docs/images/workbench-v1.1.png)
 
-## 核心特色
+## 库存管理
 
-- **改一次基准用量，整张表立即重算。** 根据当量和分子量计算投料，使用质量纯度修正用量，并用适用的密度换算液体体积。
-- **按自己的习惯排表。** 切换布局预设，调整列顺序、宽度和可见字段。
-- **在投料表旁找试剂。** 按名称、CAS、瓶号或位置查询已有库存，也可一次查询当前反应的试剂。
-- **做到一半也能接着做。** 草稿自动保存，计算、表格预览和存储均在本机完成，断网也能使用。
+- **导入 Excel/CSV。** 多工作表可独立映射字段，核对库位和疑似重复后一次提交。
+- **按瓶维护。** 同种试剂可关联多瓶。新增或编辑瓶号、批号、位置及纯度。删除操作会归档单瓶，之后可恢复，原导入来源与回执继续保留。
+- **在投料表旁找试剂。** 按名称、CAS、瓶号或位置检索，可批量查找本次反应所需试剂。调整基准用量后，工作台根据当量、分子量、适用纯度和密度重新计算。
+- **导出与恢复。** 在库清单可导出 CSV。完整 JSON 备份带上库存、归档、来源和回执，可恢复工作台及全部库存。
 
 ## 开始使用
 
-1. 下载 Windows x64 EXE，核对 SHA-256 后双击。启动器会打开默认浏览器，无需安装 Node.js、Go 或 npm。**EXE 尚未数字签名，Windows 可能提示来源未知。**
-2. 如果浏览器没有打开，访问 [本机工作台](http://127.0.0.1:4173/)。在控制台按 Ctrl+C 或关闭窗口即可停止服务。
-3. 使用通用 ZIP 时，先解压，再用 Node.js 24.x 在解压目录运行 `node serve-offline.mjs`。两种方式都使用同一地址，切换前先停止原服务。
+1. 下载 Windows x64 EXE 并核对 SHA-256，双击即可启动。EXE 尚未数字签名。通用 ZIP 需解包并用 Node.js 24.x 运行 `node serve-offline.mjs`。
+2. 浏览器打开 [本机工作台](http://127.0.0.1:4173/)。同时使用同一浏览器配置和固定地址，才能访问同一份本地草稿与库存。
+3. 从旧版升级时先导出完整备份，关闭旧服务。新版继续使用 `http://127.0.0.1:4173/`；现有 v1.0 数据及旧版完整备份可以继续使用。
 
-可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 <文件名>` 检查下载文件，把结果与校验文件对照。
+## 数据与使用边界
 
-## 功能与限制
-
-| 功能 | v1.0.0 支持范围 |
-| --- | --- |
-| 投料计算 | 基于质量或体积、当量、分子量及适用的纯度和密度计算。缺少质量纯度时会标记估算。HPLC 面积百分比不能直接用作质量纯度。 |
-| 库存表与位置 | 支持 XLSX 多工作表、CSV 的解析、字段映射和预览。位置查询使用当前浏览器已保存的库存。 |
-| 反应备份 v1 | 支持草稿和布局的导出与恢复。 |
-| 完整备份 v2 | 支持导出和预览，涵盖库存、来源和导入回执。 |
-
-**生产库存导入提交和完整库存恢复写入暂未开放。** 预览库存表或完整备份不会写入或替换库存。
-
-草稿和库存保存在浏览器 IndexedDB，布局和恢复辅助信息使用本地浏览器存储。请继续使用同一个浏览器配置和 `http://127.0.0.1:4173/`，以访问同一份本地数据。导出的备份可能含有你的反应和库存记录，请妥善保管。
+- 正式离线构建在固定本机地址开放写入。导入、库存维护和完整恢复需要持有编辑锁；其他标签页可查询库存，关闭原编辑页后重新打开才能写入。
+- 归档瓶不参与在库搜索和 CSV。CSV 用于表格交换；完整 JSON 备份保留来源和历史。含归档记录的备份请在 v1.1.0 或兼容版本恢复。
+- PDF 或其他暂未列出的表格格式不在导入范围。核对试剂身份、单位和警告后使用计算结果，HPLC 面积百分比不能直接作为质量纯度。
+- 计算、解析及持久化均在本机完成。草稿和库存使用 IndexedDB，布局与辅助信息使用本地浏览器存储。导出的备份可能包含自己的数据，请妥善保存。
 
 ## Roadmap（后续开发计划）
 
-以下是未来方向，范围和顺序将根据使用反馈调整。
-
-- [ ] 现代化、简约的 UI/UX
-- [ ] 深浅主题及工作台布局优化
-- [ ] 正式库存导入与完整备份恢复
+- [ ] 现代化、简约的 UI/UX 及工作台布局优化
+- [ ] 多主题皮肤与浅色、深色模式。Classic（当前风格）、Precision、Studio、Minimal、Focus、Glass
 - [ ] 常用化合物数据库及智能搜索
-- [ ] 反应历史和反应模板
-- [ ] 溶液配制、浓度换算、收率计算
-- [ ] 反应放大及温度密度修正
-- [ ] 独立桌面窗口与跨平台支持
-- [ ] 性能与使用体验优化
+- [ ] 反应历史与模板
+- [ ] 溶液配制、浓度换算、收率计算、反应放大及温度密度修正
+- [ ] 独立桌面窗口、跨平台支持及性能优化
 
-欢迎通过 [GitHub Issues](https://github.com/phonsh0x/LabStoich/issues) 提交建议或报告问题。请在报告中使用合成示例。
+欢迎到 [GitHub Issues](https://github.com/phonsh0x/LabStoich/issues) 反馈，提交时请使用合成示例。
 
-## 技术说明
+## 从源码运行
 
-源码使用 TypeScript 和 Vite。使用 Node.js 24.x 执行 `npm ci` 安装依赖，再运行 `npm run dev` 进行开发，或用 `npm run build` 生成生产资源。发行包只监听本机环回地址。Windows EXE 使用 Go 标准库内嵌生产资源，详见 [Windows 构建说明](tools/windows-launcher/BUILD.md)。
+使用 Node.js 24.x 执行 `npm ci`。`npm run dev` 用于开发，`npm run build` 生成生产资源。需要写入时请使用正式离线构建和固定地址。Windows 版本使用 Go 标准库内嵌生产资源，详见 [构建说明](tools/windows-launcher/BUILD.md)。
 
 [更新记录](CHANGELOG.md) · [MIT 许可证](LICENSE) · [第三方许可证](THIRD-PARTY-NOTICES.md) · [优化事项](BACKLOG.md)

@@ -63,7 +63,8 @@ try {
   ];
   mkdirSync(join(stage, 'notices'));
   for (const [name, file] of notices) copyFileSync(file, join(stage, 'notices', name));
-  writeFileSync(join(stage, 'notices/index.txt'), 'LabStoich 1.0.0\n许可证与版权声明\n\n' +
+  const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  writeFileSync(join(stage, 'notices/index.txt'), 'LabStoich ' + version + '\n许可证与版权声明\n\n' +
     notices.map(([name]) => 'http://127.0.0.1:4173/licenses/' + name).join('\n') + '\n');
   if (runTests) run(['test', '-trimpath', '-buildvcs=false', './...'], stage);
   run(['build', '-trimpath', '-buildvcs=false', '-ldflags=-s -w -buildid=', '-o', output, '.'], stage);

@@ -37,8 +37,9 @@ export function validateInventoryItem(input: unknown, knownCompoundIds: Readonly
     if (!v.length) add('required', path);
     for (let i = 0; i < v.length; i++) item(Object.hasOwn(v, i) ? v[i] : undefined, `${path}[${i}]`);
   }
-  const o = object(input, [...fields, 'verificationStatus', 'dataSources'], 'inventoryItem');
+  const o = object(input, [...fields, 'verificationStatus', 'dataSources', 'archived'], 'inventoryItem');
   if (o) {
+    if (Object.hasOwn(o, 'archived') && o.archived !== true) add('invalid-value', 'inventoryItem.archived');
     string(own(o, 'inventoryItemId'), 'inventoryItem.inventoryItemId');
     const c = own(o, 'compoundId'); string(c, 'inventoryItem.compoundId', true);
     if (text(c) && !knownCompoundIds.has(c)) add('invalid-reference', 'inventoryItem.compoundId');

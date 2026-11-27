@@ -86,7 +86,7 @@ export function mountSearch(host: HTMLElement): void {
     pager!.querySelector<HTMLButtonElement>('[data-search-step="1"]')!.disabled = page + 1 >= totalPages;
     count!.textContent = `${entries.length} 瓶`;
     if (entries.length === 0) {
-      list!.innerHTML = '<li class="search-empty">先通过「导入库存」导入 XLSX / CSV；当前只解析与预览。</li>';
+      list!.innerHTML = '<li class="search-empty">尚无在库记录。可通过「导入库存」读取 XLSX / CSV，或在「库存管理」中新增。</li>';
       return;
     }
     list!.innerHTML = matches.length === 0
@@ -131,7 +131,7 @@ export function mountSearch(host: HTMLElement): void {
       if (sequence !== loadSequence) return;
       loadedRevision = snapshot.inventoryRevision;
       const compoundById = new Map(snapshot.compounds.map((compound) => [compound.compoundId, compound]));
-      entries = snapshot.items.map((item) => {
+      entries = snapshot.items.filter(item => !item.archived).map((item) => {
         const compound = item.compoundId ? compoundById.get(item.compoundId) ?? null : null;
         const name = compound?.preferredName ?? item.originalImportName ?? '未关联化合物';
         const purity = item.purity && item.purity.kind !== 'other' ? item.purity : null;
