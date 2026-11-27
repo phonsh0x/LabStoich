@@ -1,0 +1,34 @@
+{
+  "name": "labstoich",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "npm run typecheck && node tools/build-production.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node tests/e2e/int-001.cjs",
+    "test:persist": "node tests/e2e/persist-001.cjs",
+    "test:backup": "node tests/e2e/backup-001.cjs",
+    "test:full-backup": "node tests/e2e/backup-002.cjs",
+    "test:import-browser": "node tests/e2e/import-001a.cjs",
+    "test:inventory-browser": "node tests/e2e/import-001c1.cjs",
+    "test:commit-browser": "node tests/e2e/import-001c2.cjs",
+    "test:import-ui": "node tests/e2e/import-ui-001d.cjs"
+  },
+  "devDependencies": {
+    "@types/papaparse": "5.5.2",
+    "typescript": "7.0.2",
+    "vite": "8.3.8",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "papaparse": "5.7.1",
+    "saxes": "6.0.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

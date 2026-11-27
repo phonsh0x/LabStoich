@@ -1,0 +1,1203 @@
+import type { FieldMapping, ImportDecision, ImportField, ImportIssue, ImportPreview, ImportPreviewRow, InventorySnapshot, SheetSelection } from '../../import/preview-types';
+import { importFields } from '../../import/preview-types';
+import { checkFieldMapping, previewImport, recommendFieldMapping } from '../../import/preview';
+import type { ImportCommitFailure, ImportCommitReceipt, ImportCommitRequest, ImportPreparationSummary, ImportResult } from '../../import/commit-types';
+import type { CsvEncoding, ParsedSheet, ParsedWorkbook, WorkbookParseResult } from '../../import/types';
+import { openImportAccess } from './access';
+import { confirmRowDecision, decisionLabel, renderImportFailure, renderImportReceipt, renderRowDecision } from './review-view';
+import { escapeHtml, fieldLabel, formatBytes, locationOriginLabels, rowStatusLabels, severityLabels } from './field-labels';
+
+export interface ImportWizardOptions {
+  readonly onClose?: (message: string | null) => void;
+}
+
+type StepNumber = 1 | 2 | 3 | 4 | 5;
+type ParseStatus = 'idle' | 'parsing' | 'ready' | 'failed' | 'cancelled';
+type PreviewStatus = 'idle' | 'loading' | 'ready' | 'failed';
+type FilterKind = 'all' | 'error' | 'warning' | 'review' | 'duplicate';
+
+interface FileInfo {
+  readonly name: string;
+  readonly size: number;
+  readonly extension: string;
+}
+
+interface SheetState {
+  readonly sheet: ParsedSheet;
+  selected: boolean;
+  headerRow: number;
+  firstDataRow: number;
+  locationText: string;
+  locationConfirmed: boolean;
+  laboratoryId: string;
+  mapping: FieldMapping;
+  mappingTouched: boolean;
+}
+
+interface WizardState {
+  step: StepNumber;
+  parseStatus: ParseStatus;
+  workbook: ParsedWorkbook | null;
+  parseIssues: readonly ImportIssue[];
+  fileInfo: FileInfo | null;
+  parseNote: string | null;
+  sheets: SheetState[];
+  activeSheetId: string | null;
+  showSamples: boolean;
+  previewStatus: PreviewStatus;
+  preview: ImportPreview | null;
+  previewIssues: readonly ImportIssue[];
+  filter: FilterKind;
+  page: number;
+  openRowKey: string | null;
+  notice: string | null;
+  footNote: string | null;
+}
+
+const STEPS: readonly { readonly title: string; readonly hint: string }[] = [
+  { title: '选择文件', hint: '解析 XLSX / CSV' },
+  { title: '选择工作表', hint: '逐表确认表头' },
+  { title: '字段映射', hint: '对齐 LabStoich 字段' },
+  { title: '预览与校验', hint: '逐条核对异常' },
+  { title: '确认统计', hint: '核对后提交' },
+];
+
+const PAGE_SIZE = 50;
+
+const SUPPORTED_EXTENSIONS = ['.xlsx', '.csv'];
+
+function displayValue(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === '') return '—';
+  return escapeHtml(String(value));
+}
+
+function extensionOf(name: string): string {
+  const index = name.lastIndexOf('.');
+  return index < 0 ? '' : name.slice(index).toLowerCase();
+}
+
+function defaultMapping(sheet: ParsedSheet, headerRow: number): FieldMapping {
+  const recommendation = recommendFieldMapping(sheet, [headerRow]);
+  const { columns } = recommendation;
+  return { sheetId: sheet.sheetId, columns, averageMolarMassUnit: null, purityKind: 'unknown', purityScale: null, densityUnit: null };
+}
+
+function maxRowOf(sheet: ParsedSheet): number {
+  return Math.max(sheet.rows.at(-1)?.rowNumber ?? 0, 1);
+}
+
+function headerExists(sheet: ParsedSheet, headerRow: number): boolean {
+  return sheet.rows.some(row => row.rowNumber === headerRow);
+}
+
+function cellText(text: string | number | null): string {
+  if (text === null) return '—';
+  return String(text);
+}
+
+interface MappingProblem {
+  readonly code: 'invalid-mapping' | 'source-column-conflict' | 'target-field-conflict';
+  readonly columnIndex: number | null;
+  readonly target: ImportField | null;
+}
+
+function mappingProblemText(problem: MappingProblem): string {
+  if (problem.code === 'source-column-conflict') return `第 ${problem.columnIndex ?? '—'} 列被重复映射。`;
+  if (problem.code === 'target-field-conflict') return `目标字段「${fieldLabel(problem.target ?? 'name')}」被多个源列占用。`;
+  return `第 ${problem.columnIndex ?? '—'} 列的映射无效。`;
+}
+
+function evidenceValue(row: ImportPreviewRow, target: ImportField): string {
+  const evidence = row.fields.find(field => field.target === target);
+  if (!evidence) return '—';
+  const value = evidence.value;
+  return value === null ? '—' : String(value);
+}
+
+function rowIssueSummary(row: ImportPreviewRow): string {
+  if (row.issues.length === 0) return '—';
+  const errors = row.issues.filter(issue => issue.severity === 'error').length;
+  return errors > 0 ? `${errors} 处错误 · 共 ${row.issues.length} 条` : `${row.issues.length} 条`;
+}
+
+export function mountImportWizard(options: ImportWizardOptions = {}): void {
+  const root = document.getElementById('import-root');
+  if (!root) return;
+
+  let parseRequest = 0;
+  let previewRequest = 0;
+  let abortController: AbortController | null = null;
+  let previousFocus: HTMLElement | null = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const access = openImportAccess();
+  const decisions = new Map<string, ImportDecision>();
+  let snapshot: InventorySnapshot | null = null;
+  let previewRows = new Map<string, ImportPreviewRow>();
+  let knownLaboratoryIds: readonly string[] = [];
+  let prepared: ImportCommitRequest | null = null;
+  let reviewed: ImportPreparationSummary | null = null;
+  let outcome: ImportCommitReceipt | null = null;
+  let commitError: ImportCommitFailure | null = null;
+  let busy = false;
+  let closed = false;
+  let writeStarted = false;
+  let csvEncoding: CsvEncoding = 'utf-8';
+  let lastFile: File | null = null;
+  let revisionReadInProgress = false;
+  let visibleRows: readonly string[] = [];
+
+  const state: WizardState = {
+    step: 1,
+    parseStatus: 'idle',
+    workbook: null,
+    parseIssues: [],
+    fileInfo: null,
+    parseNote: null,
+    sheets: [],
+    activeSheetId: null,
+    showSamples: false,
+    previewStatus: 'idle',
+    preview: null,
+    previewIssues: [],
+    filter: 'all',
+    page: 1,
+    openRowKey: null,
+    notice: null,
+    footNote: null,
+  };
+
+  root.innerHTML = `
+    <div class="wizard-backdrop">
+      <section class="wizard" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
+        <header class="wizard-head">
+          <div>
+            <h2 id="wizard-title" class="wizard-title">导入试剂库存</h2>
+            <p class="wizard-sub">选择 .xlsx 或 .csv 文件，逐表确认字段，核对库存比对结果及每行处理决定。</p>
+          </div>
+          <button type="button" class="btn btn--ghost wizard-close" data-action="close" aria-label="关闭导入向导">✕</button>
+        </header>
+        <p class="wizard-demo-notice">${access.canWrite
+          ? '隔离验收模式 · 提交只写入专用测试数据库。当前 JSON 备份只覆盖反应和布局。'
+          : '正式库存提交尚未获发布授权。当前可使用文件预览和计划核对。'}</p>
+        <ol id="wizard-stepper" class="stepper" aria-label="导入步骤"></ol>
+        <div class="wizard-body" id="wizard-body"></div>
+        <footer class="wizard-foot">
+          <p class="wizard-foot-note" id="wizard-footnote"></p>
+          <div class="wizard-actions">
+            <button type="button" class="btn" data-action="cancel">取消导入</button>
+            <button type="button" class="btn" data-action="prev">上一步</button>
+            <button type="button" class="btn btn--primary" data-action="next">下一步</button>
+          </div>
+        </footer>
+      </section>
+    </div>`;
+
+  const backdropEl = root.querySelector<HTMLElement>('.wizard-backdrop');
+  const dialogCandidate = root.querySelector<HTMLElement>('.wizard');
+  const bodyEl = root.querySelector<HTMLElement>('#wizard-body');
+  const stepperEl = root.querySelector<HTMLElement>('#wizard-stepper');
+  const footNoteEl = root.querySelector<HTMLElement>('#wizard-footnote');
+  if (!backdropEl || !dialogCandidate || !bodyEl || !stepperEl || !footNoteEl) {
+    root.innerHTML = '';
+    return;
+  }
+  const dialogEl: HTMLElement = dialogCandidate;
+  const workbench = document.querySelector<HTMLElement>('.app-shell');
+  const previousInert = workbench?.inert ?? false;
+  if (workbench) workbench.inert = true;
+
+  const close = (): void => {
+    closed = true;
+    parseRequest++;
+    previewRequest++;
+    abortController?.abort();
+    window.clearInterval(revisionTimer);
+    stopWatchingInventory();
+    window.removeEventListener('focus', checkRevision);
+    document.removeEventListener('visibilitychange', checkRevision);
+    root.innerHTML = '';
+    if (workbench) workbench.inert = previousInert;
+    previousFocus?.focus();
+    previousFocus = null;
+    options.onClose?.(outcome ? '已取得测试库存提交回执。'
+      : writeStarted ? '导入向导已关闭。请重新打开并查询原请求回执，以确认提交结果。'
+        : '已关闭导入向导，未提交库存。');
+  };
+
+  const selectedSheets = (): SheetState[] => state.sheets.filter(sheet => sheet.selected);
+
+  const sheetFallbackName = (): string => (state.workbook?.format === 'csv' ? 'CSV 数据' : '未命名工作表');
+
+  const sheetDisplayName = (sheet: ParsedSheet): string =>
+    sheet.sheetName?.trim() || (state.workbook?.format === 'csv' ? 'CSV 数据' : '未命名工作表');
+
+  const invalidatePreview = (): void => {
+    previewRequest += 1;
+    state.preview = null;
+    state.previewIssues = [];
+    state.previewStatus = 'idle';
+    snapshot = null;
+    previewRows = new Map();
+    decisions.clear();
+    reviewed = null;
+    prepared = null;
+    commitError = null;
+    state.page = 1;
+    state.openRowKey = null;
+  };
+
+  const buildSelections = (): SheetSelection[] => selectedSheets().map(item => ({
+    sessionId: state.workbook?.sessionId ?? '',
+    sheetId: item.sheet.sheetId,
+    headerRow: item.headerRow,
+    firstDataRow: item.firstDataRow,
+    lastDataRow: null,
+    laboratoryId: item.laboratoryId.trim() || null,
+    confirmedLocation: item.locationConfirmed && item.locationText.trim()
+      ? { rawText: item.locationText.trim(), room: null, storage: null }
+      : null,
+  }));
+
+  const buildMappings = (): FieldMapping[] => selectedSheets().map(item => item.mapping);
+
+  const selectionProblem = (): string | null => {
+    const chosen = selectedSheets();
+    if (chosen.length === 0) return '请至少选择一个工作表才能继续。';
+    for (const item of chosen) {
+      const { sheet, headerRow, firstDataRow } = item;
+      if (!Number.isInteger(headerRow) || headerRow < 1) return `「${sheetDisplayName(sheet)}」的表头行必须是正整数。`;
+      if (headerRow > maxRowOf(sheet) || !headerExists(sheet, headerRow)) return `「${sheetDisplayName(sheet)}」的第 ${headerRow} 行没有数据，无法作为表头。`;
+      if (item.locationText.trim() && !item.locationConfirmed) return '请确认已填写的位置，或清空位置以保留未知。';
+      if (!Number.isInteger(firstDataRow) || firstDataRow <= headerRow) return `「${sheetDisplayName(sheet)}」的数据起始行必须大于表头行 ${headerRow}。`;
+    }
+    return null;
+  };
+
+  const mappingConflict = (): string | null => {
+    const chosen = selectedSheets();
+    if (chosen.length === 0) return null;
+    for (const item of chosen) {
+      const problems = checkFieldMapping(item.mapping);
+      if (problems.length > 0) return `「${sheetDisplayName(item.sheet)}」的映射存在 ${problems.length} 处问题，请先处理。`;
+      const hasName = item.mapping.columns.some(column => ['name', 'nameZh', 'nameEn'].includes(column.target));
+      if (!hasName) return `「${sheetDisplayName(item.sheet)}」尚未映射「试剂名称」，无法生成预览。`;
+    }
+    return null;
+  };
+
+  const canAdvance = (): string | null => {
+    if (busy) return '正在核对或提交，请稍候。';
+    if (outcome) return null;
+    if (state.step === 1) {
+      if (state.parseStatus === 'parsing') return '文件仍在解析中，请稍候。';
+      if (state.parseStatus !== 'ready' || !state.workbook) return '请先选择一个可解析的 .xlsx 或 .csv 文件。';
+      return null;
+    }
+    if (state.step === 2) return selectionProblem();
+    if (state.step === 3) return mappingConflict();
+    if (state.step === 4) {
+      if (state.previewStatus === 'loading') return '预览仍在生成中，请稍候。';
+      if (state.previewStatus !== 'ready' || !state.preview) return '预览尚未生成或已失效，请重新生成。';
+      if (decisions.size !== state.preview.rows.length) return '请为每条记录选择处理决定。';
+      return null;
+    }
+    return null;
+  };
+
+  const renderStepper = (): void => {
+    stepperEl.innerHTML = STEPS.map((step, index) => {
+      const number = index + 1;
+      const status = number === state.step ? 'step--current' : number < state.step ? 'step--done' : '';
+      return `<li class="step ${status}"${number === state.step ? ' aria-current="step"' : ''}>
+        <span class="step-btn"><span class="step-index">${number}</span>
+        <span class="step-text"><span class="step-name">${escapeHtml(step.title)}</span><span class="step-hint">${escapeHtml(step.hint)}</span></span></span>
+      </li>`;
+    }).join('');
+  };
+
+  const renderFoot = (): void => {
+    footNoteEl.textContent = state.footNote ?? '';
+    const prev = dialogEl.querySelector<HTMLButtonElement>('[data-action="prev"]');
+    const next = dialogEl.querySelector<HTMLButtonElement>('[data-action="next"]');
+    const nextLabel = outcome || state.step === 5 ? '关闭' : state.step === 4 ? '核对并准备提交' : '下一步';
+    if (prev) {
+      prev.hidden = state.step === 1 || outcome !== null;
+      prev.disabled = state.step === 1 || busy;
+      prev.textContent = '上一步';
+    }
+    if (next) {
+      next.textContent = nextLabel;
+      next.disabled = busy || (state.step !== 5 && canAdvance() !== null);
+    }
+  };
+
+  const renderFileStep = (): string => {
+    const info = state.fileInfo;
+    const statusClass = state.parseStatus === 'parsing' ? 'file-status--busy'
+      : state.parseStatus === 'ready' ? 'file-status--ok'
+        : state.parseStatus === 'failed' || state.parseStatus === 'cancelled' ? 'file-status--error' : '';
+    const statusText = state.parseStatus === 'idle' ? '尚未选择文件'
+      : state.parseStatus === 'parsing' ? '正在解析…'
+        : state.parseStatus === 'ready' ? `解析完成${state.parseIssues.some(issue => issue.severity === 'warning') ? '（有警告）' : ''}`
+          : state.parseStatus === 'cancelled' ? '已取消解析'
+            : '解析失败';
+    const uniqueIssues = Array.from(new Map(state.parseIssues.map(issue => [`${issue.severity}:${issue.code}:${issue.message}`, issue])).values());
+    const issues = uniqueIssues.length > 0
+      ? `<ul class="parse-issues">${uniqueIssues.map(issue =>
+        `<li><strong>${escapeHtml(severityLabels[issue.severity])}</strong> ${escapeHtml(issue.code)}：${escapeHtml(issue.message)}</li>`).join('')}</ul>`
+      : '';
+    const card = info
+      ? `<div class="file-card ${state.parseStatus === 'failed' ? 'file-card--error' : ''}">
+          <span class="file-icon" aria-hidden="true">${escapeHtml(info.extension.replace('.', '').toUpperCase())}</span>
+          <div class="file-meta">
+            <p class="file-name">${escapeHtml(info.name)}</p>
+            <p class="file-note">${formatBytes(info.size)} · ${escapeHtml(info.extension)}${state.workbook ? ` · ${state.workbook.sheets.length} 个工作表` : ''}</p>
+          </div>
+          <span class="file-status ${statusClass}">${escapeHtml(statusText)}</span>
+        </div>`
+      : `<p class="wizard-empty">尚未选择文件。</p>`;
+    const actions = state.parseStatus === 'parsing'
+      ? '<button type="button" class="btn" data-action="cancel-parse">取消解析</button>'
+      : '<button type="button" class="btn" data-action="pick-file">选择文件</button>';
+    return `<h3 class="step-title" tabindex="-1">选择库存文件</h3>
+      <p class="step-desc">支持 .xlsx 与 .csv。文件只在本机浏览器内解析，不会上传到任何服务器。</p>
+      ${card}
+      <label class="field-inline">CSV 编码
+        <select class="select" data-encoding ${state.parseStatus === 'parsing' ? 'disabled' : ''}>
+          ${[['utf-8', 'UTF-8 / BOM'], ['gb18030', 'GB18030'], ['gbk', 'GBK']].map(([value, label]) =>
+            `<option value="${value}" ${csvEncoding === value ? 'selected' : ''}>${label}</option>`).join('')}
+        </select>
+      </label>
+      ${access.latestReceiptKey() ? '<button type="button" class="btn" data-action="recover-receipt">查询最近提交回执</button>' : ''}
+      ${commitError ? renderImportFailure(commitError) : ''}
+      ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
+      ${state.parseNote ? `<p class="wizard-notice">${escapeHtml(state.parseNote)}</p>` : ''}
+      <div class="dropzone">
+        <p class="dropzone-title">选择本地文件</p>
+        <p class="dropzone-note">.xls 旧格式尚未支持；如文件超过 20 MiB 会在解析前被拒绝。</p>
+        ${actions}
+      </div>
+      ${issues}
+      <input id="wizard-file" type="file" accept=".xlsx,.csv" hidden>`;
+  };
+
+  const renderSheetStep = (): string => {
+    if (!state.workbook) return '<p class="wizard-empty">尚未解析文件。</p>';
+    const rows = state.sheets.map(item => {
+      const sheet = item.sheet;
+      const suggestions = sheet.headerCandidates.length > 0 ? sheet.headerCandidates.join(' / ') : '未识别';
+      const hidden = sheet.visibility === 'visible' ? '' : `<span class="sheet-flag">${sheet.visibility === 'hidden' ? '隐藏' : '深度隐藏'}</span>`;
+      return `<tr>
+        <td class="td--check"><input type="checkbox" data-sheet="${escapeHtml(sheet.sheetId)}" ${item.selected ? 'checked' : ''} aria-label="选择工作表 ${escapeHtml(sheetDisplayName(sheet))}"></td>
+        <td>${escapeHtml(sheetDisplayName(sheet))} ${hidden}</td>
+        <td class="td--num">${sheet.rowCount}</td>
+        <td>${escapeHtml(suggestions)}</td>
+        <td class="td--num"><input class="cell-input cell-input--num" type="number" min="1" max="${maxRowOf(sheet)}" value="${item.headerRow}" data-header="${escapeHtml(sheet.sheetId)}" aria-label="「${escapeHtml(sheetDisplayName(sheet))}」的表头行号"></td>
+        <td class="td--num"><input class="cell-input cell-input--num" type="number" min="${item.headerRow + 1}" max="${maxRowOf(sheet)}" value="${item.firstDataRow}" data-first-row="${escapeHtml(sheet.sheetId)}" aria-label="「${escapeHtml(sheetDisplayName(sheet))}」的数据起始行"></td>
+        <td><input class="cell-input cell-input--text" type="text" value="${escapeHtml(item.locationText)}" placeholder="未确认…" maxlength="512" data-location="${escapeHtml(sheet.sheetId)}" aria-label="「${escapeHtml(sheetDisplayName(sheet))}」的库存位置建议"></td>
+        <td><label class="field-inline"><input type="checkbox" data-confirm-location="${escapeHtml(sheet.sheetId)}"
+          ${item.locationConfirmed ? 'checked' : ''}>确认位置</label></td>
+        <td><input class="cell-input cell-input--text" type="text" list="import-laboratories" maxlength="512"
+          data-laboratory="${escapeHtml(sheet.sheetId)}" value="${escapeHtml(item.laboratoryId)}" aria-label="「${escapeHtml(sheetDisplayName(sheet))}」的实验室标识"></td>
+        <td><button type="button" class="btn btn--small" data-use-sheet-name="${escapeHtml(sheet.sheetId)}">用表名填充</button></td>
+      </tr>`;
+    }).join('');
+    return `<h3 class="step-title" tabindex="-1">选择要导入的工作表</h3>
+      <p class="step-desc">工作表名称不会自动成为库存位置。位置建议可由你手动填写或引用表名，最终仍以「确认位置」为准。</p>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th class="td--check"></th><th>工作表</th><th class="td--num">记录数</th><th>表头候选</th><th class="td--num">表头行</th><th class="td--num">数据起始行</th><th>位置建议</th><th>确认</th><th>实验室标识</th><th></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <datalist id="import-laboratories">${knownLaboratoryIds.map(id => `<option value="${escapeHtml(id)}"></option>`).join('')}</datalist>
+      <p class="wizard-hint">实验室标识用于核对现有库存瓶。未填写时仍会查找化合物候选，但不比对其他范围内的库存瓶。</p>
+      <p class="wizard-notice">已选择 ${selectedSheets().length} 个工作表，共 ${selectedSheets().reduce((total, item) => total + item.sheet.rowCount, 0)} 行原始记录。</p>
+      <p class="wizard-hint">不同工作表各自维护表头与映射，不会按列序号自动拼接。</p>`;
+  };
+
+  const renderMappingStep = (): string => {
+    const chosen = selectedSheets();
+    if (chosen.length === 0) return '<p class="wizard-empty">尚未选择工作表。</p>';
+    const active = chosen.find(item => item.sheet.sheetId === state.activeSheetId) ?? chosen[0];
+    if (!active) return '<p class="wizard-empty">尚未选择工作表。</p>';
+    state.activeSheetId = active.sheet.sheetId;
+    const tabs = chosen.map(item =>
+      `<button type="button" class="chip ${item.sheet.sheetId === active.sheet.sheetId ? 'chip--active' : ''}" data-sheet-tab="${escapeHtml(item.sheet.sheetId)}">${escapeHtml(sheetDisplayName(item.sheet))} <span class="chip-count">${item.mapping.columns.length}</span></button>`).join('');
+
+    const headerCells = new Map<number, string | null>();
+    for (const row of active.sheet.rows) {
+      if (row.rowNumber !== active.headerRow) continue;
+      for (const cell of row.cells) headerCells.set(cell.columnIndex, cell.displayText);
+    }
+    const dataCells = new Map<number, string | null>();
+    for (const row of active.sheet.rows) {
+      if (row.rowNumber < active.firstDataRow) continue;
+      for (const cell of row.cells) if (!dataCells.has(cell.columnIndex)) dataCells.set(cell.columnIndex, cell.displayText);
+      if (dataCells.size > 0) break;
+    }
+    const columns = [...headerCells.keys()].sort((left, right) => left - right);
+    const mappedByColumn = new Map(active.mapping.columns.map(column => [column.columnIndex, column.target]));
+    const usedTargets = new Set(active.mapping.columns.map(column => column.target));
+    const problems = checkFieldMapping(active.mapping);
+
+    const rowsHtml = columns.map(column => {
+      const target = mappedByColumn.get(column);
+      const options = ['<option value="">— 未映射 —</option>', ...importFields.map(field =>
+        `<option value="${field}" ${field === target ? 'selected' : ''}>${escapeHtml(fieldLabel(field))}</option>`)].join('');
+      const stateLabel = target ? '已映射' : '未映射';
+      const conflict = target !== undefined
+        && problems.some(problem => problem.code === 'target-field-conflict' && problem.target === target);
+      return `<tr>
+        <td class="td--num">${column}</td>
+        <td>${escapeHtml(headerCells.get(column) ?? `第 ${column} 列`)}</td>
+        <td><span class="field-sample" title="${escapeHtml(dataCells.get(column) ?? '—')}">${escapeHtml(dataCells.get(column) ?? '—')}</span></td>
+        <td><select class="select select--cell" data-map="${escapeHtml(active.sheet.sheetId)}:${column}">${options}</select></td>
+        <td><span class="badge ${target ? (conflict ? 'badge--error' : 'badge--ok') : 'badge--neutral'}">${conflict ? '映射冲突' : stateLabel}</span></td>
+      </tr>`;
+    }).join('');
+
+    const sampleHtml = state.showSamples ? `<div class="table-scroll table-scroll--tall">
+      <table class="data-table"><thead><tr>${columns.map(column => `<th>第 ${column} 列</th>`).join('')}</tr></thead>
+      <tbody>${active.sheet.rows
+        .filter(row => row.rowNumber <= active.firstDataRow + 2)
+        .map(row => `<tr>${columns.map(column => {
+          const cell = row.cells.find(item => item.columnIndex === column);
+          return `<td>${escapeHtml(cell ? cell.displayText : '')}</td>`;
+        }).join('')}</tr>`).join('')}</tbody></table></div>`
+      : '';
+
+    const conflictHtml = problems.length > 0
+      ? `<ul class="parse-issues">${problems.map(problem => `<li><strong>映射冲突</strong> ${escapeHtml(mappingProblemText(problem))}</li>`).join('')}</ul>`
+      : '';
+    const unmapped = columns.filter(column => !mappedByColumn.has(column));
+    return `<h3 class="step-title" tabindex="-1">字段映射</h3>
+      <p class="step-desc">自动推荐仅按表头文字推测，请逐表核对。映射以工作表为单位保存，切换标签不会丢失。</p>
+      <div class="chip-row">${tabs}</div>
+      <div class="mapping-actions">
+        <span class="wizard-hint">已映射 ${active.mapping.columns.length} / ${columns.length} 列${unmapped.length > 0 ? `，未映射 ${unmapped.length} 列` : ''}${usedTargets.size !== active.mapping.columns.length ? '（存在重复目标字段）' : ''}</span>
+        <button type="button" class="btn btn--small" data-action="restore-mapping">恢复推荐</button>
+        <button type="button" class="btn btn--small" data-action="clear-mapping">清空映射</button>
+        <button type="button" class="btn btn--small" data-action="toggle-samples" aria-expanded="${state.showSamples}">${state.showSamples ? '收起原始数据' : '查看原始数据示例'}</button>
+      </div>
+      ${conflictHtml}
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th class="td--num">列号</th><th>原始列名</th><th>原始数据示例</th><th>目标字段</th><th>映射状态</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+      ${sampleHtml}
+      <div class="mapping-options">
+        <label class="field-inline">纯度口径
+          <select class="select" data-purity-kind="${escapeHtml(active.sheet.sheetId)}">
+            ${[['unknown', '未确定'], ['mass-percent', '质量百分比'], ['hplc-area-percent', 'HPLC 面积百分比'], ['assay-percent', '含量百分比']]
+              .map(([value, label]) => `<option value="${value}" ${active.mapping.purityKind === value ? 'selected' : ''}>${label}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field-inline">无百分号时的纯度数值口径
+          <select class="select" data-purity-scale="${escapeHtml(active.sheet.sheetId)}">
+            ${[['', '未确定'], ['percent', '百分数（95）'], ['fraction', '小数比例（0.95）']].map(([value, label]) =>
+              `<option value="${value}" ${(active.mapping.purityScale ?? '') === value ? 'selected' : ''}>${label}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field-inline"><input type="checkbox" data-mw-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.averageMolarMassUnit ? 'checked' : ''}>确认无单位 MW 使用 g/mol</label>
+        <label class="field-inline"><input type="checkbox" data-density-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.densityUnit ? 'checked' : ''}>确认无单位密度使用 g/mL</label>
+        <p class="wizard-hint">HPLC 面积纯度不等于质量纯度；此处只声明口径，不改变原始数值。</p>
+      </div>`;
+  };
+
+  const renderPreviewStep = (): string => {
+    if (state.previewStatus === 'loading') return '<h3 class="step-title" tabindex="-1">预览与校验</h3><p class="wizard-empty">正在生成预览…</p>';
+    if (state.previewStatus === 'failed') {
+      return `<h3 class="step-title" tabindex="-1">预览与校验</h3><p class="wizard-notice">预览生成失败。</p>
+        <ul class="parse-issues">${state.previewIssues.map(issue => `<li><strong>${escapeHtml(severityLabels[issue.severity])}</strong> ${escapeHtml(issue.message)}</li>`).join('')}</ul>
+        <button type="button" class="btn" data-action="refresh-preview">重新生成预览</button>`;
+    }
+    const preview = state.preview;
+    if (!preview) return `<h3 class="step-title" tabindex="-1">预览与校验</h3>
+      <p class="wizard-notice" role="status">${escapeHtml(state.notice ?? '尚未生成预览。')}</p>
+      <button type="button" class="btn" data-action="refresh-preview">重新生成预览</button>`;
+    const counts = {
+      all: preview.rows.length,
+      error: preview.rows.filter(row => row.status === 'blocked').length,
+      warning: preview.rows.filter(row => row.status === 'warning').length,
+      review: preview.rows.filter(row => row.status === 'review').length,
+      duplicate: preview.rows.filter(row => row.duplicateMatches.length > 0).length,
+    };
+    const filters: readonly [FilterKind, string][] = [
+      ['all', '全部'], ['error', '被阻止'], ['warning', '状态警告'], ['review', '待复核'], ['duplicate', '重复候选'],
+    ];
+    const filtered = preview.rows.filter(row => {
+      if (state.filter === 'all') return true;
+      if (state.filter === 'duplicate') return row.duplicateMatches.length > 0;
+      if (state.filter === 'error') return row.status === 'blocked';
+      if (state.filter === 'warning') return row.status === 'warning';
+      return row.status === 'review';
+    });
+    const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+    const page = Math.min(state.page, pageCount);
+    state.page = page;
+    const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    visibleRows = visible.map(row => row.rowKey);
+    const compounds = new Map((snapshot?.compounds ?? []).map(compound => [compound.compoundId, compound]));
+    const chips = filters.map(([kind, label]) =>
+      `<button type="button" class="chip ${state.filter === kind ? 'chip--active' : ''}" data-filter="${kind}">${label} <span class="chip-count">${counts[kind]}</span></button>`).join('');
+
+    const rowsHtml = visible.map(row => {
+      const open = state.openRowKey === row.rowKey;
+      const location = row.locations[0];
+      const locationText = location ? `${location.location.rawText ?? location.location.room ?? location.location.storage ?? '—'}（${locationOriginLabels[location.origin]}）` : '—';
+      const external = row.duplicateMatches.filter(match => match.kind === 'existing').length;
+      const internal = row.duplicateMatches.length - external;
+      const duplicate = [external ? '与现有库存疑似重复 ' + external : '', internal ? '批内疑似重复 ' + internal : ''].filter(Boolean).join(' · ') || '—';
+      const decision = decisions.get(row.rowKey);
+      const cells = `<tr class="preview-row preview-row--${row.status}">
+        <td><span class="badge badge--${row.status === 'ready' ? 'ok' : row.status === 'warning' ? 'warn' : row.status === 'review' ? 'tip' : 'error'}">${rowStatusLabels[row.status]}</span></td>
+        <td>${displayValue(row.itemCandidate?.originalImportName ?? evidenceValue(row, 'name'))}</td>
+        <td>${displayValue(evidenceValue(row, 'cas'))}</td>
+        <td class="td--num">${displayValue(evidenceValue(row, 'averageMolarMass'))}</td>
+        <td>${escapeHtml(locationText)}</td>
+        <td class="td--nowrap">${escapeHtml(row.source.sheetName?.trim() || sheetFallbackName())} · 第 ${row.source.rowNumber ?? '—'} 行</td>
+        <td>${escapeHtml(duplicate)}</td>
+        <td><button type="button" class="btn btn--small" data-expand="${escapeHtml(row.rowKey)}" aria-expanded="${open}">${rowIssueSummary(row)}</button></td>
+        <td>${escapeHtml(decisionLabel(decision, compounds))}</td>
+      </tr>`;
+      if (!open) return cells;
+      const issues = row.issues.length === 0
+        ? '<p class="wizard-hint">该行没有校验问题。</p>'
+        : `<ul class="issue-list">${row.issues.map(issue => {
+          const evidence = row.fields.find(field => field.columnIndex === issue.columnIndex);
+          const raw = evidence ? cellText(evidence.raw === null ? null : String(evidence.raw)) : '—';
+          const normalized = evidence ? (evidence.value === null ? '—' : String(evidence.value)) : '—';
+          const rawText = raw === '' || raw === '—' ? '（空）' : raw;
+          const normalizedText = normalized === '' || normalized === '—' ? '（空）' : normalized;
+          return `<li class="issue-item issue-item--${issue.severity}">
+            <p class="issue-head"><span class="badge badge--${issue.severity === 'error' ? 'error' : issue.severity === 'warning' ? 'warn' : issue.severity === 'review' ? 'tip' : 'neutral'}">${severityLabels[issue.severity]}</span> ${escapeHtml(issue.message)}</p>
+            <p class="issue-meta">${escapeHtml(row.source.fileName)} · ${escapeHtml(row.source.sheetName?.trim() || sheetFallbackName())} · 源第 ${row.source.rowNumber ?? '—'} 行${issue.columnIndex === null ? '' : ` · 第 ${issue.columnIndex} 列`}${issue.fieldPath ? ` · ${escapeHtml(issue.fieldPath)}` : ''}</p>
+            <p class="issue-meta">原值：${escapeHtml(rawText)} · 规范值：${escapeHtml(normalizedText)} · 代码：${escapeHtml(issue.code)}</p>
+          </li>`;
+        }).join('')}</ul>`;
+      const locations = row.locations.map(location => `<li>${escapeHtml(locationOriginLabels[location.origin])}：
+        ${escapeHtml([location.location.rawText, location.location.room, location.location.storage].filter(Boolean).join(' / '))}</li>`).join('');
+      const evidence = row.fields.map(field => `<li>第 ${field.columnIndex} 列 · ${escapeHtml(fieldLabel(field.target))} ·
+        原值 ${displayValue(field.raw === null ? null : String(field.raw))} · 规范值 ${displayValue(field.value)}</li>`).join('');
+      return `${cells}<tr class="preview-detail"><td colspan="9"><div class="detail-grid">
+        ${renderRowDecision(row, decision, compounds)}${issues}
+        ${locations ? `<ul class="parse-issues">${locations}</ul>` : ''}
+        <details><summary>字段来源与原值</summary><p>${escapeHtml(row.source.fileName)} · ${escapeHtml(row.source.sheetName ?? sheetFallbackName())} · 源第 ${row.source.rowNumber ?? '—'} 行</p><ul>${evidence}</ul></details>
+      </div></td></tr>`;
+    }).join('');
+
+    const pager = `<div class="pager">
+      <span>共 ${filtered.length} 条，第 ${page} / ${pageCount} 页</span>
+      <button type="button" class="btn btn--small" data-page="prev" ${page <= 1 ? 'disabled' : ''}>上一页</button>
+      <button type="button" class="btn btn--small" data-page="next" ${page >= pageCount ? 'disabled' : ''}>下一页</button>
+    </div>`;
+
+    const globalIssues = preview.issues.length > 0
+      ? `<ul class="parse-issues">${preview.issues.map(issue => `<li><strong>${escapeHtml(severityLabels[issue.severity])}</strong> ${escapeHtml(issue.message)}</li>`).join('')}</ul>`
+      : '';
+
+    return `<h3 class="step-title" tabindex="-1">预览与校验</h3>
+      <p class="step-desc">结果来自正式导入模块。格式校验通过不代表化合物身份已核验；相同 CAS 的不同瓶不会被自动合并。</p>
+      <p class="wizard-hint">按库存修订 ${preview.inventoryRevision ?? '—'} 比对。已选择 ${decisions.size} / ${preview.rows.length} 行。</p>
+      ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
+      ${commitError ? renderImportFailure(commitError) : ''}
+      ${globalIssues}
+      <div class="wizard-actions import-review-actions">
+        <button type="button" class="btn btn--small" data-action="batch-unlinked" ${busy ? 'disabled' : ''}>本页无异常行保留未关联</button>
+        <button type="button" class="btn btn--small" data-action="batch-skip-blocked" ${busy ? 'disabled' : ''}>跳过本页被阻止行</button>
+        <button type="button" class="btn btn--small" data-action="refresh-preview" ${busy ? 'disabled' : ''}>重新比对库存</button>
+      </div>
+      <div class="chip-row">${chips}</div>
+      <div class="table-scroll table-scroll--tall">
+        <table class="data-table">
+          <thead><tr><th>状态</th><th>试剂名称</th><th>CAS</th><th class="td--num">MW</th><th>位置候选</th><th>来源</th><th>重复候选</th><th>来源与复核</th><th>处理决定</th></tr></thead>
+          <tbody>${rowsHtml || '<tr><td colspan="9" class="wizard-empty">当前筛选没有记录。</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${pager}`;
+  };
+
+  const renderConfirmStep = (): string => {
+    if (!reviewed || !prepared) return '<p class="wizard-empty">请返回预览并完成准备。</p>';
+    const stat = (label: string, value: number): string =>
+      `<div class="stat"><span class="stat-value">${value}</span><span class="stat-label">${escapeHtml(label)}</span></div>`;
+    return `<h3 class="step-title" tabindex="-1">核对待提交计划</h3>
+      <p class="step-desc">已核对库存修订 ${prepared.expectedInventoryRevision} 和全部人工决定。${access.canWrite ? '提交范围为隔离测试数据库。' : '正式工作台仅可核对计划。'}</p>
+      <div class="summary-grid">
+        ${stat('将新增化合物', reviewed.compounds)}
+        ${stat('将新增库存瓶', reviewed.items)}
+        ${stat('明确跳过', reviewed.skipped)}
+        ${stat('涉及源记录', reviewed.sourceRows)}
+      </div>
+      <div class="confirm-note">
+        <p>导入文件 ${escapeHtml(prepared.workbook.fileName)} · ${prepared.selections.length} 个已确认工作表。</p>
+        <p>请求号 <code>${escapeHtml(prepared.requestId)}</code></p>
+        <p>计划指纹 <code>${escapeHtml(prepared.planFingerprint)}</code></p>
+      </div>
+      ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
+      ${commitError ? renderImportFailure(commitError) : ''}
+      <button type="button" class="btn btn--primary" data-action="commit" ${!access.canWrite || busy ? 'disabled' : ''}>${busy ? '正在核对回执或写入…' : access.canWrite ? '提交测试库存' : '正式库存提交未开放'}</button>
+      ${writeStarted ? '<button type="button" class="btn" data-action="recover-receipt">查询原请求回执</button>' : ''}`;
+  };
+
+  const renderBody = (): void => {
+    if (outcome) bodyEl.innerHTML = renderImportReceipt(outcome);
+    else if (state.step === 1) bodyEl.innerHTML = renderFileStep();
+    else if (state.step === 2) bodyEl.innerHTML = renderSheetStep();
+    else if (state.step === 3) bodyEl.innerHTML = renderMappingStep();
+    else if (state.step === 4) bodyEl.innerHTML = renderPreviewStep();
+    else bodyEl.innerHTML = renderConfirmStep();
+    state.footNote = canAdvance();
+    renderFoot();
+  };
+
+  const focusStepTitle = (): void => {
+    bodyEl.querySelector<HTMLElement>('.step-title')?.focus();
+  };
+
+  const renderAll = (): void => {
+    renderStepper();
+    renderBody();
+    focusStepTitle();
+  };
+
+  const parseFile = async (file: File): Promise<void> => {
+    parseRequest += 1;
+    const request = parseRequest;
+    lastFile = file;
+    state.notice = null;
+    abortController?.abort();
+    const controller = new AbortController();
+    abortController = controller;
+    state.parseStatus = 'parsing';
+    state.parseNote = null;
+    state.parseIssues = [];
+    state.workbook = null;
+    state.sheets = [];
+    state.fileInfo = { name: file.name, size: file.size, extension: extensionOf(file.name) };
+    invalidatePreview();
+    renderAll();
+    if (!SUPPORTED_EXTENSIONS.includes(extensionOf(file.name))) {
+      state.parseStatus = 'failed';
+      state.parseNote = `${extensionOf(file.name) || '未知'} 格式尚未支持，目前只接受 .xlsx 与 .csv。`;
+      state.parseIssues = [];
+      renderAll();
+      return;
+    }
+    let result: WorkbookParseResult;
+    try {
+      const { parseWorkbook } = await import('../../import/parse-workbook');
+      result = await parseWorkbook(file, { csvEncoding }, controller.signal);
+    } catch (error) {
+      if (request !== parseRequest) return;
+      state.parseStatus = 'failed';
+      state.parseNote = `解析过程异常：${error instanceof Error ? error.message : String(error)}`;
+      renderAll();
+      return;
+    }
+    if (request !== parseRequest) return;
+    if (result.status === 'cancelled') {
+      state.parseStatus = 'cancelled';
+      state.parseNote = '解析已取消，未保留任何中间结果。';
+      renderAll();
+      return;
+    }
+    if (result.status !== 'success') {
+      state.parseStatus = 'failed';
+      state.parseIssues = result.issues;
+      state.parseNote = '文件被拒绝，请检查格式与大小限制（不超过 20 MiB）。';
+      renderAll();
+      return;
+    }
+    const workbook = result.workbook;
+    state.workbook = workbook;
+    state.parseIssues = result.issues;
+    state.parseStatus = 'ready';
+    state.parseNote = null;
+    state.sheets = workbook.sheets.map(sheet => {
+      const headerRow = sheet.headerCandidates[0] ?? 1;
+      return {
+        sheet,
+        selected: sheet.visibility === 'visible',
+        headerRow,
+        firstDataRow: headerRow + 1,
+        locationText: '',
+        locationConfirmed: false,
+        laboratoryId: '',
+        mapping: defaultMapping(sheet, headerRow),
+        mappingTouched: false,
+      };
+    });
+    state.activeSheetId = (state.sheets.find(item => item.selected) ?? state.sheets[0])?.sheet.sheetId ?? null;
+    renderAll();
+  };
+
+  const runPreview = async (): Promise<void> => {
+    if (!state.workbook || busy) return;
+    const workbook = state.workbook;
+    invalidatePreview();
+    const request = previewRequest;
+    state.notice = null;
+    state.previewStatus = 'loading';
+    renderAll();
+    try {
+      const current = await access.getSnapshot();
+      if (request !== previewRequest) return;
+      const result = await previewImport(workbook, buildSelections(), buildMappings(), current);
+      if (request !== previewRequest) return;
+      snapshot = current;
+      knownLaboratoryIds = [...new Set(current.items.flatMap(item => item.laboratoryId ? [item.laboratoryId] : []))].sort();
+      state.preview = result;
+      previewRows = new Map(result.rows.map(row => [row.rowKey, row]));
+      state.previewIssues = result.issues;
+      state.previewStatus = result.previewId === null ? 'failed' : 'ready';
+    } catch (error) {
+      if (request !== previewRequest) return;
+      state.previewStatus = 'failed';
+      state.previewIssues = [{ code: 'inventory-read-failed', severity: 'error',
+        message: error instanceof Error ? error.message : '无法读取当前库存快照。',
+        source: { fileName: workbook.fileName, sheetId: null, sheetName: null, rowNumber: null }, columnIndex: null, fieldPath: null }];
+    }
+    renderAll();
+  };
+
+  const stale = (message: string): void => {
+    invalidatePreview();
+    state.step = 4;
+    state.notice = message;
+    renderAll();
+  };
+
+  async function checkRevision(): Promise<void> {
+    if (closed || busy || outcome || revisionReadInProgress || snapshot === null || state.previewStatus !== 'ready') return;
+    const request = previewRequest;
+    const expected = snapshot.inventoryRevision;
+    revisionReadInProgress = true;
+    try {
+      const current = await access.getInventoryRevision();
+      if (!closed && !busy && !outcome && request === previewRequest && current !== expected) {
+        stale('库存已变化，旧预览和本次人工决定已失效。请重新比对。');
+      }
+    } catch {
+      if (!closed && !busy && request === previewRequest && !outcome) stale('无法核对当前库存修订。请重新生成预览后再继续。');
+    } finally {
+      revisionReadInProgress = false;
+    }
+  }
+
+  function applyCommitResult(result: ImportResult): void {
+    if ('batchId' in result) {
+      outcome = result;
+      commitError = null;
+    } else if (result.status === 'stale-preview') {
+      stale(result.message);
+      commitError = result;
+    } else {
+      commitError = result;
+    }
+  }
+
+  async function prepareCommit(): Promise<void> {
+    if (busy || !snapshot || !state.workbook || !state.preview?.previewId) return;
+    const input = {
+      requestId: crypto.randomUUID(), previewId: state.preview.previewId, expectedInventoryRevision: snapshot.inventoryRevision,
+      workbook: state.workbook, selections: buildSelections(), mappings: buildMappings(), decisions: [...decisions.values()],
+    };
+    busy = true;
+    commitError = null;
+    state.notice = null;
+    renderBody();
+    try {
+      let result = await access.prepare(input);
+      const recent = result.status === 'prepared' ? access.receiptKeyForPlan(result.request.planFingerprint) : null;
+      // 若重开后重新确认了同一计划，取回待核请求号，而不是为重试生成第二笔提交。
+      if (result.status === 'prepared' && recent) {
+        result = await access.prepare({ ...input, requestId: recent.requestId });
+      }
+      if (closed) return;
+      if (result.status !== 'prepared') {
+        applyCommitResult(result);
+      } else {
+        prepared = result.request;
+        reviewed = result.summary;
+        state.step = 5;
+      }
+    } catch {
+      if (!closed) state.notice = '准备提交时发生异常，库存尚未写入。请重新核对预览。';
+    } finally {
+      busy = false;
+      if (!closed) renderAll();
+    }
+  }
+
+  async function commit(): Promise<void> {
+    if (busy || !prepared || outcome || !access.canWrite) return;
+    const request = prepared;
+    busy = true;
+    commitError = null;
+    state.notice = null;
+    renderBody();
+    try {
+      let result = await access.getReceipt(request.requestId, request.planFingerprint);
+      if (closed) return;
+      if (result === null) {
+        writeStarted = true;
+        result = await access.commit(request);
+      }
+      if (!closed) applyCommitResult(result);
+    } catch (error) {
+      if (!closed) state.notice = error instanceof Error ? error.message : '尚未确认提交结果，请用原请求查询回执。';
+    } finally {
+      busy = false;
+      if (!closed) renderAll();
+    }
+  }
+
+  async function recoverReceipt(): Promise<void> {
+    const key = prepared ?? access.latestReceiptKey();
+    if (!key || busy) return;
+    busy = true;
+    state.notice = null;
+    commitError = null;
+    renderBody();
+    try {
+      const result = await access.getReceipt(key.requestId, key.planFingerprint);
+      if (closed) return;
+      if (result === null) {
+        state.notice = '暂未查询到这笔请求的已提交回执。可重试核对，或重新确认同一计划以复用原请求号。请求号 ' + key.requestId;
+      } else {
+        applyCommitResult(result);
+      }
+    } catch {
+      if (!closed) state.notice = '无法读取回执。保留原请求号，稍后重试查询。';
+    } finally {
+      busy = false;
+      if (!closed) renderAll();
+    }
+  }
+
+  const goNext = (): void => {
+    if (busy) return;
+    if (outcome || state.step === 5) { close(); return; }
+    const problem = canAdvance();
+    if (problem) {
+      state.footNote = problem;
+      renderFoot();
+      return;
+    }
+    if (state.step === 3) {
+      state.step = 4;
+      void runPreview();
+    } else if (state.step === 4) {
+      void prepareCommit();
+    } else {
+      state.step = (state.step + 1) as StepNumber;
+      renderAll();
+    }
+  };
+
+  const goPrev = (): void => {
+    if (busy || outcome || state.step <= 1) return;
+    const before = state.step;
+    state.step = (state.step - 1) as StepNumber;
+    if (before === 4) invalidatePreview();
+    prepared = null;
+    reviewed = null;
+    commitError = null;
+    state.notice = null;
+    renderAll();
+  };
+
+  const updateSheet = (sheetId: string, patch: Partial<SheetState>): SheetState | null => {
+    const item = state.sheets.find(entry => entry.sheet.sheetId === sheetId);
+    if (!item) return null;
+    Object.assign(item, patch);
+    return item;
+  };
+
+  function onClick(event: MouseEvent): void {
+    const target = event.target instanceof HTMLElement ? event.target : null;
+    if (!target) return;
+    const actionEl = target.closest<HTMLElement>('[data-action]');
+    const action = actionEl?.dataset.action;
+    if (action === 'close' || action === 'cancel') {
+      close();
+      return;
+    }
+    if (busy) return;
+    if (action === 'commit') { void commit(); return; }
+    if (action === 'recover-receipt') { void recoverReceipt(); return; }
+    if (action === 'refresh-preview') { void runPreview(); return; }
+    if (action === 'batch-unlinked' || action === 'batch-skip-blocked') {
+      for (const key of visibleRows) {
+        const row = previewRows.get(key);
+        if (!row || decisions.has(key)) continue;
+        const choice = action === 'batch-unlinked' && row.status === 'ready' && !row.duplicateMatches.length ? 'leave-unlinked'
+          : action === 'batch-skip-blocked' && row.status === 'blocked' ? 'skip' : null;
+        const decision = choice ? confirmRowDecision(row, choice) : undefined;
+        if (decision) decisions.set(key, decision);
+      }
+      commitError = null;
+      renderBody();
+      return;
+    }
+    if (action === 'prev') {
+      goPrev();
+      return;
+    }
+    if (action === 'next') {
+      goNext();
+      return;
+    }
+    if (action === 'pick-file') {
+      dialogEl.querySelector<HTMLInputElement>('#wizard-file')?.click();
+      return;
+    }
+    if (action === 'cancel-parse') {
+      abortController?.abort();
+      state.parseStatus = 'cancelled';
+      state.parseNote = '解析已取消，未保留任何中间结果。';
+      renderAll();
+      return;
+    }
+    if (action === 'restore-mapping') {
+      const item = state.sheets.find(entry => entry.sheet.sheetId === state.activeSheetId);
+      if (item) {
+        item.mapping = defaultMapping(item.sheet, item.headerRow);
+        item.mappingTouched = false;
+        invalidatePreview();
+        renderAll();
+      }
+      return;
+    }
+    if (action === 'clear-mapping') {
+      const item = state.sheets.find(entry => entry.sheet.sheetId === state.activeSheetId);
+      if (item) {
+        item.mapping = { ...item.mapping, columns: [] };
+        item.mappingTouched = true;
+        invalidatePreview();
+        renderAll();
+      }
+      return;
+    }
+    if (action === 'toggle-samples') {
+      state.showSamples = !state.showSamples;
+      renderBody();
+      return;
+    }
+    const sheetTab = target.closest<HTMLElement>('[data-sheet-tab]');
+    if (sheetTab?.dataset.sheetTab) {
+      state.activeSheetId = sheetTab.dataset.sheetTab;
+      renderBody();
+      return;
+    }
+    const filterEl = target.closest<HTMLElement>('[data-filter]');
+    if (filterEl?.dataset.filter) {
+      state.filter = filterEl.dataset.filter as FilterKind;
+      state.page = 1;
+      state.openRowKey = null;
+      renderBody();
+      return;
+    }
+    const pageEl = target.closest<HTMLElement>('[data-page]');
+    if (pageEl?.dataset.page) {
+      state.page += pageEl.dataset.page === 'next' ? 1 : -1;
+      state.openRowKey = null;
+      renderBody();
+      return;
+    }
+    const expandEl = target.closest<HTMLElement>('[data-expand]');
+    if (expandEl?.dataset.expand) {
+      const key = expandEl.dataset.expand;
+      state.openRowKey = state.openRowKey === key ? null : key;
+      renderBody();
+      const restored = Array.from(dialogEl.querySelectorAll<HTMLElement>('[data-expand]')).find(button => button.dataset.expand === key);
+      restored?.focus({ preventScroll: true });
+      return;
+    }
+    const useName = target.closest<HTMLElement>('[data-use-sheet-name]');
+    if (useName?.dataset.useSheetName) {
+      const item = state.sheets.find(entry => entry.sheet.sheetId === useName.dataset.useSheetName);
+      if (item) {
+        item.locationText = item.sheet.sheetName ?? '';
+        item.locationConfirmed = false;
+        invalidatePreview();
+        renderBody();
+      }
+    }
+  }
+
+  function onChange(event: Event): void {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement) && !(target instanceof HTMLSelectElement)) return;
+    if (busy) return;
+    if (target instanceof HTMLSelectElement && 'encoding' in target.dataset) {
+      if (target.value === 'utf-8' || target.value === 'gbk' || target.value === 'gb18030') {
+        csvEncoding = target.value;
+        if (lastFile && extensionOf(lastFile.name) === '.csv') void parseFile(lastFile);
+      }
+      return;
+    }
+    if (target instanceof HTMLSelectElement && target.dataset.rowChoice) {
+      const key = target.dataset.rowChoice;
+      const row = previewRows.get(key);
+      const decision = row ? confirmRowDecision(row, target.value) : undefined;
+      if (decision) decisions.set(key, decision);
+      else decisions.delete(key);
+      commitError = null;
+      renderBody();
+      for (const select of dialogEl.querySelectorAll<HTMLSelectElement>('[data-row-choice]')) {
+        if (select.dataset.rowChoice === key) { select.focus(); break; }
+      }
+      return;
+    }
+    if (target instanceof HTMLInputElement && (target.dataset.rowAck || target.dataset.rowReason)) {
+      const key = target.dataset.rowAck ?? target.dataset.rowReason ?? '';
+      const decision = decisions.get(key);
+      const row = previewRows.get(key);
+      if (decision?.action === 'create-item' && row) {
+        if (target.dataset.rowAck) {
+          decisions.set(key, { ...decision, acknowledgedIssueCodes: target.checked
+            ? [...new Set(row.issues.filter(issue => issue.severity !== 'info').map(issue => issue.code))] : [] });
+        } else {
+          const { independentBottleReason: _previous, ...base } = decision;
+          const reason = target.value.trim();
+          decisions.set(key, reason ? { ...base, independentBottleReason: reason } : base);
+        }
+        commitError = null;
+      }
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.type === 'file') {
+      const file = target.files?.[0];
+      if (file) void parseFile(file);
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.dataset.sheet) {
+      const sheetId = target.dataset.sheet;
+      updateSheet(sheetId, { selected: target.checked });
+      if (target.checked) state.activeSheetId = sheetId;
+      invalidatePreview();
+      renderBody();
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.dataset.header) {
+      const sheetId = target.dataset.header;
+      const value = Number.parseInt(target.value, 10);
+      const item = state.sheets.find(entry => entry.sheet.sheetId === sheetId);
+      if (item && Number.isInteger(value)) {
+        item.headerRow = value;
+        item.firstDataRow = Math.max(item.firstDataRow, value + 1);
+        item.mapping = defaultMapping(item.sheet, value);
+        invalidatePreview();
+        state.notice = '表头行已更改，映射已按新表头重新推荐。';
+        renderBody();
+      }
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.dataset.firstRow !== undefined) {
+      const sheetId = target.dataset.firstRow;
+      const value = Number.parseInt(target.value, 10);
+      if (Number.isInteger(value)) {
+        updateSheet(sheetId, { firstDataRow: value });
+        invalidatePreview();
+        renderBody();
+      }
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.dataset.location !== undefined) {
+      updateSheet(target.dataset.location, { locationText: target.value, locationConfirmed: false });
+      const checkbox = dialogEl.querySelector<HTMLInputElement>(`[data-confirm-location="${CSS.escape(target.dataset.location)}"]`);
+      if (checkbox) checkbox.checked = false;
+      invalidatePreview();
+      state.footNote = canAdvance();
+      renderFoot();
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.dataset.confirmLocation) {
+      updateSheet(target.dataset.confirmLocation, { locationConfirmed: target.checked });
+      invalidatePreview();
+      state.footNote = canAdvance();
+      renderFoot();
+      return;
+    }
+    if (target instanceof HTMLInputElement && target.dataset.laboratory) {
+      updateSheet(target.dataset.laboratory, { laboratoryId: target.value });
+      invalidatePreview();
+      return;
+    }
+    if (target instanceof HTMLSelectElement && target.dataset.map) {
+      const [sheetId, columnText] = target.dataset.map.split(':');
+      const columnIndex = Number.parseInt(columnText ?? '', 10);
+      const item = state.sheets.find(entry => entry.sheet.sheetId === sheetId);
+      if (item && Number.isInteger(columnIndex)) {
+        const nextTarget = target.value === '' ? null : target.value as ImportField;
+        const columns = item.mapping.columns.filter(column => column.columnIndex !== columnIndex);
+        if (nextTarget) columns.push({ target: nextTarget, columnIndex });
+        item.mapping = { ...item.mapping, columns };
+        item.mappingTouched = true;
+        invalidatePreview();
+        renderBody();
+      }
+      return;
+    }
+    const unitSheet = target.dataset.mwUnit ?? target.dataset.densityUnit ?? target.dataset.purityScale;
+    if (unitSheet) {
+      const item = state.sheets.find(entry => entry.sheet.sheetId === unitSheet);
+      if (item) {
+        if (target.dataset.mwUnit && target instanceof HTMLInputElement) {
+          item.mapping = { ...item.mapping, averageMolarMassUnit: target.checked ? 'g/mol' : null };
+        } else if (target.dataset.densityUnit && target instanceof HTMLInputElement) {
+          item.mapping = { ...item.mapping, densityUnit: target.checked ? 'g/mL' : null };
+        } else {
+          item.mapping = { ...item.mapping, purityScale: target.value === 'percent' || target.value === 'fraction' ? target.value : null };
+        }
+        invalidatePreview();
+      }
+      return;
+    }
+    if (target instanceof HTMLSelectElement && target.dataset.purityKind) {
+      const sheetId = target.dataset.purityKind;
+      const item = state.sheets.find(entry => entry.sheet.sheetId === sheetId);
+      if (item) {
+        item.mapping = { ...item.mapping, purityKind: target.value as FieldMapping['purityKind'] };
+        invalidatePreview();
+        renderBody();
+      }
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(dialogEl.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+    )).filter(element => element.offsetParent !== null || element === document.activeElement);
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  const stopWatchingInventory = access.watchChanges(() => { void checkRevision(); });
+  const revisionTimer = window.setInterval(() => { void checkRevision(); }, 1250);
+  window.addEventListener('focus', checkRevision);
+  document.addEventListener('visibilitychange', checkRevision);
+  dialogEl.addEventListener('click', onClick);
+  dialogEl.addEventListener('change', onChange);
+  dialogEl.addEventListener('keydown', onKeyDown);
+  renderAll();
+}
