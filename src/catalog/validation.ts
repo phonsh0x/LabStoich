@@ -1,29 +1,11 @@
+import { formulaProperties } from '../chemistry/formula';
 import { inspectCas } from '../chemistry/validation';
 import { regulationLabels, type CatalogRecord, type RegulationRecord } from './types';
 
-const weights: Record<string, number> = {
-  H: 1.008, Li: 6.94, B: 10.81, C: 12.011, N: 14.007, O: 15.999, F: 18.9984, Na: 22.98977, Mg: 24.305,
-  Al: 26.98154, Si: 28.085, P: 30.97376, S: 32.06, Cl: 35.45, K: 39.0983, Ca: 40.078, Ti: 47.867,
-  Cr: 51.9961, Mn: 54.938, Fe: 55.845, Co: 58.933, Ni: 58.6934, Cu: 63.546, Zn: 65.38, Se: 78.971,
-  Br: 79.904, Pd: 106.42, Ag: 107.8682, Sn: 118.710, I: 126.90447, Cs: 132.90545, Pt: 195.084, Au: 196.96657,
-};
-
-/** 平均原子量的粗略一致性筛查，绝不用于生成正式摩尔质量。 */
+/** 使用统一元素质量及分子式解析器筛查录入一致性。 */
 export function formulaMass(formula: string): number | null {
-  if (formula.length > 256) return null;
-  let total = 0;
-  for (const part of formula.normalize('NFKC').split(/[·.]/u)) {
-    const fragment = /^(\d+)?((?:[A-Z][a-z]?\d*)+)$/u.exec(part);
-    if (!fragment) return null;
-    const factor = Number(fragment[1] ?? 1);
-    if (factor < 1 || factor > 9999) return null;
-    for (const [, element, count] of fragment[2]!.matchAll(/([A-Z][a-z]?)(\d*)/gu)) {
-      const weight = weights[element!], copies = count ? Number(count) : 1;
-      if (weight === undefined || copies < 1 || copies > 9999) return null;
-      total += weight * copies * factor;
-    }
-  }
-  return total || null;
+  try { return formulaProperties(formula).average; }
+  catch { return null; }
 }
 
 const object = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object'

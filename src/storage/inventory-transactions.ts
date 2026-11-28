@@ -1,11 +1,11 @@
 import type { Compound, DensityReference } from '../chemistry/types';
 import type { InventoryDensityBinding } from '../inventory/density-binding';
 import type { InventoryItem } from '../inventory/types';
-import { INVENTORY_META_KEY, INVENTORY_SCHEMA_VERSION, INVENTORY_STORES, openDatabase } from './database';
+import { INVENTORY_META_KEY, INVENTORY_SCHEMA_VERSION, INVENTORY_STORES, REACTION_STORES, openDatabase } from './database';
 import { natural } from './inventory-records';
 import { InventoryStoreError, type ImportBatch, type ImportRowOrigin, type InventoryArchive } from './inventory-types';
 
-export type StoreName = 'drafts' | typeof INVENTORY_STORES[number];
+export type StoreName = 'drafts' | typeof INVENTORY_STORES[number] | typeof REACTION_STORES[number];
 type Metadata = Pick<InventoryArchive, 'schemaVersion' | 'inventoryRevision'>;
 
 export function request<T>(pending: IDBRequest<T>): Promise<T> {

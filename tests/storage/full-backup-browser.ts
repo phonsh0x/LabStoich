@@ -93,7 +93,7 @@ export async function exerciseConcurrentSnapshot() {
   try {
     IDBDatabase.prototype.transaction = function (this: IDBDatabase, names, mode, options) {
       const tx = transaction.call(this, names, mode, options);
-      if (this.name === dbName && Array.isArray(names) && names.length === 8 && mode === 'readonly') {
+      if (this.name === dbName && Array.isArray(names) && names.includes('drafts') && names.includes('inventoryItems') && mode === 'readonly') {
         write = repository.addInventoryItem(bottle('synthetic-concurrent', null), before);
       }
       return tx;

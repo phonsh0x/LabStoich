@@ -57,7 +57,7 @@ async function importFile(page, file, production) {
 function forceConcurrentRevision(page, production) {
   if (production) return page.evaluate(() => new Promise((resolve, reject) => {
     if (location.origin !== 'http://127.0.0.1:4173') return reject(Error('测试地址必须是固定环回地址'));
-    const open = indexedDB.open('labstoich-reactions', 2);
+    const open = indexedDB.open('labstoich-reactions');
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
       const database = open.result, tx = database.transaction('inventoryMeta', 'readwrite');
@@ -162,7 +162,7 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     assert.equal(inventory.batches.length, production ? 2 : 1);
     if (production) {
       assert.ok(inventory.items.some(item => item.bottleNumber === 'XLSX-A1'));
-      assert.deepEqual(await page.evaluate(async () => (await indexedDB.databases()).map(database => [database.name, database.version])), [['labstoich-reactions', 2]]);
+      assert.deepEqual(await page.evaluate(async () => (await indexedDB.databases()).map(database => [database.name, database.version])), [['labstoich-reactions', 3]]);
       const second = await context.newPage();
       await second.goto(url);
       await ready(second);

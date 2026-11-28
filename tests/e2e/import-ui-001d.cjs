@@ -295,7 +295,7 @@ async function gate(browser, url, production) {
     await action(page, 'commit').evaluate(button => { button.disabled = false; button.click(); });
     await dialog(page).getByText('核对待提交计划').waitFor();
     const db = await page.evaluate(() => new Promise((resolve, reject) => {
-      const open = indexedDB.open('labstoich-reactions', 2);
+      const open = indexedDB.open('labstoich-reactions');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
         const database = open.result;

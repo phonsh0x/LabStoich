@@ -1,5 +1,6 @@
 export const DATABASE_NAME = 'labstoich-reactions';
-export const DATABASE_VERSION = 2;
+export const DATABASE_VERSION = 3;
+export const REACTION_STORES = ['reactionWorkspace', 'reactionRecords'] as const;
 export const INVENTORY_SCHEMA_VERSION = 1;
 export const INVENTORY_STORES = [
   'compounds', 'inventoryItems', 'densityReferences', 'inventoryDensityBindings', 'importBatches', 'importOrigins', 'inventoryMeta',
@@ -37,6 +38,10 @@ function upgradeDatabase(db: IDBDatabase, tx: IDBTransaction, oldVersion: number
     origins.createIndex('entity', ['entityType', 'entityId']);
     origins.createIndex('entitySource', ['entityType', 'entityId', 'sourceId'], { unique: true });
     db.createObjectStore('inventoryMeta').add({ schemaVersion: INVENTORY_SCHEMA_VERSION, inventoryRevision: 0 }, INVENTORY_META_KEY);
+  }
+  if (oldVersion <= 2) {
+    db.createObjectStore('reactionWorkspace');
+    db.createObjectStore('reactionRecords', { keyPath: 'id' });
   }
 }
 

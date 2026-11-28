@@ -55,6 +55,7 @@ try {
   const notices = [
     ['LabStoich-LICENSE.txt', join(root, 'LICENSE')],
     ['THIRD-PARTY-NOTICES.txt', join(root, 'THIRD-PARTY-NOTICES.md')],
+    ['Atomic-Mass-Data-NOTICES.txt', join(root, 'docs/ATOMIC_MASS_DATA.md')],
     ['Compound-Data-NOTICES.txt', join(root, 'data/NOTICES.md')],
     ['OpenFF-LICENSE.txt', join(root, 'data/OpenFF-LICENSE.txt')],
     ['Inter-LICENSE.txt', join(root, 'public/fonts/LICENSE-Inter.txt')],

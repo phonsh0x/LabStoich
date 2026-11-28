@@ -1,4 +1,4 @@
-import { openDatabase, INVENTORY_META_KEY } from '../../src/storage/database';
+import { openDatabase, INVENTORY_META_KEY, REACTION_STORES } from '../../src/storage/database';
 import { indexedDbStore, JOURNAL_KEY, serializeReactionDraft } from '../../src/storage/reaction-draft';
 import { createInventoryRepository } from '../../src/storage/inventory-repository';
 import { createFullBackupStorage, countBackupInventory } from '../../src/storage/full-backup-storage';
@@ -59,7 +59,9 @@ async function seed(name: string, kind: string) {
   const db = await openDatabase(indexedDB, name);
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction('drafts', 'readwrite'), store = tx.objectStore('drafts');
+      const tx = db.transaction(['drafts', ...REACTION_STORES], 'readwrite'), store = tx.objectStore('drafts');
+      // 合成标记来自 v1.2 及更早版本，初始化后清空本测试上下文中的新增仓库。
+      for (const key of REACTION_STORES) tx.objectStore(key).clear();
       store.put(kind === 'corrupt-draft' ? { ...fixture.draft, baselineReagentId: 'missing' } : fixture.draft, 'current');
       store.put({ draft: { ...fixture.draft, revision: 1 }, layoutText: fixture.local.layout }, 'before-restore');
       if (kind !== 'missing-marker') store.put(kind === 'null-marker' ? null : marker, 'restore-pending');

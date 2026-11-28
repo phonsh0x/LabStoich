@@ -32,7 +32,7 @@ function byId<T extends HTMLElement>(id: string): T {
   return element as T;
 }
 
-export function initWorkbench(inventoryWriteBlock: () => string | null): void {
+export function initWorkbench(inventoryWriteBlock: () => string | null, editorBlocked: () => boolean = () => false): void {
   const tableHost = byId<HTMLElement>('table-host');
   const tableWrap = byId<HTMLElement>('table-wrap');
   const dropLine = byId<HTMLElement>('drop-line');
@@ -84,9 +84,13 @@ export function initWorkbench(inventoryWriteBlock: () => string | null): void {
     if (!input) tr.tabIndex = -1;
     (input ?? tr).focus({ preventScroll: true });
   }
-  mountInspector({ detail: byId<HTMLElement>('detail-panel'), issues: byId<HTMLElement>('issue-panel') }, locateRow);
+  mountInspector({ detail: byId<HTMLElement>('detail-panel'), issues: byId<HTMLElement>('issue-panel') }, locateRow, editorBlocked);
   const reactionLocations = mountReactionLocations(searchPanel, byId('locator-top-status'), () => setSidebar(false), locateRow);
   byId<HTMLButtonElement>('btn-query-locations').addEventListener('click', () => { void reactionLocations.query(); });
+  byId<HTMLButtonElement>('btn-reaction-concentration').onclick = () => {
+    void import('./reaction-concentration-dialog').then(m => m.openReactionConcentration(editorBlocked))
+      .catch(error => setMessage(error instanceof Error ? error.message : String(error)));
+  };
   const catalogButton = byId<HTMLButtonElement>('btn-compound-library');
   let openCatalog: (() => void) | undefined;
   catalogButton.onclick = async () => {
@@ -138,7 +142,7 @@ export function initWorkbench(inventoryWriteBlock: () => string | null): void {
 
   function renderStatus(): void {
     rowSummary.textContent = `${state.rows.length} 行`;
-    const results = calculateWorkbench(state.rows, state.baseReagentId);
+    const results = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
     let issues = 0;
     let warningCount = 0;
     let baseline = null as (typeof state.rows)[number] | null;
@@ -169,7 +173,7 @@ export function initWorkbench(inventoryWriteBlock: () => string | null): void {
       const target = amountQuantity(result?.mmol ?? null);
       summaryBaseName.textContent = baseline.name.trim() === '' ? '未命名试剂' : baseline.name.trim();
       const actual = baseline.mode === 'mass' ? massQuantity(baseline.actualMassMg, state.autoUnit) : volumeQuantity(baseline.actualVolumeUL, state.autoUnit);
-      const amount = target === null ? '有效量待确认' : `有效量 ${quantityText(target)}`;
+      const amount = target === null ? '有效量待确认' : `${state.plan?.baseline ? '计划有效量' : '有效量'} ${quantityText(target)}`;
       summaryBaseMeta.textContent = `实际 ${quantityText(actual)} · ${amount}`;
     } else {
       summaryBaseName.textContent = '—';

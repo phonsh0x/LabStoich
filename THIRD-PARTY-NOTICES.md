@@ -16,3 +16,7 @@ Inter 使用 Google Fonts 的原始 Latin WOFF2 分发文件。字体声明在�
 ## 内置化合物数据
 
 数据字段涉及 ChEBI CC BY 4.0、PubChem 美国政府生成字段及物性参考来源。相应署名、许可证和转换说明随包分发。 [数据许可与署名](data/NOTICES.md) · [OpenFF MIT](data/OpenFF-LICENSE.txt)
+
+## 元素质量参考数据
+
+**© CIAAW 2024**。平均摩尔质量使用 IUPAC CIAAW 的 *Abridged Standard Atomic Weights 2024* 数值。精确同位素质量取自 NIST，质子及电子数据采用 CODATA 2022。离线 ZIP 随附来源文档，Windows EXE 从本机许可索引提供同一文件。 [元素质量来源](docs/ATOMIC_MASS_DATA.md) · [CIAAW 原表](https://www.ciaaw.org/abridged-atomic-weights.htm)

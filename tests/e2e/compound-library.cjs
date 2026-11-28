@@ -105,7 +105,7 @@ async function closure(page, screenshot) {
   assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '三乙胺');
   const full = await download(page);
   const { data, formatVersion } = JSON.parse(full);
-  assert.equal(formatVersion, 3);
+  assert.equal(formatVersion, 5);
   const filled = data.reaction.reagents.find(reagent => reagent.id === 'r2');
   assert.equal(filled.compoundReference.id, 'pubchem:8471');
   assert.equal(filled.bottle, 'CAT-B');
@@ -177,8 +177,12 @@ async function run(legacyZip, evidenceFile) {
     stop = undefined;
     stop = await startLegacy();
     for (const state of states) {
-      const page = await state.context.newPage();
-      await navigate(page);
+      const downgraded = await state.context.newPage();
+      await navigate(downgraded);
+      await downgraded.locator('#save-status[data-state=failed]').filter({ hasText: '数据库版本较新' }).waitFor();
+      await downgraded.close();
+      const oldProfile = await isolatedContext(state.browser);
+      const page = await legacyPage(oldProfile);
       for (const backup of [state.backups.full, state.backups.reaction]) {
         await choose(page, backup);
         await page.locator('#backup-status').filter({ hasText: /不支持的备份版本/ }).waitFor({ state: 'attached' });
@@ -190,7 +194,7 @@ async function run(legacyZip, evidenceFile) {
       evidence.push({ browser: state.channel, version: state.browser.version(), priorRelease: path.basename(legacyZip),
         fixedOrigin: origin, searchAndConfirmedFill: true, independentBottles: true, customCrudAndBatch: true,
         fullRestore: true, upgradeAndSafeDowngrade: true, externalRequests: 0 });
-      await page.close();
+      await oldProfile.close();
     }
     const json = JSON.stringify(evidence, null, 2) + '\n';
     if (evidenceFile) await fs.writeFile(evidenceFile, json, { flag: 'wx' });

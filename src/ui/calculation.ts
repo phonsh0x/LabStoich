@@ -1,4 +1,5 @@
 /** UI编辑数据→正式核心适配；不含化学公式、DOM或持久化。 */
+import { solutionDose, type CommercialSolution } from '../calculator/commercial-solution';
 import { amountFromEquivalents } from '../calculator/calculate-amounts';
 import { massFromAmount, amountFromMass } from '../calculator/mass-amount';
 import { weighingMassFromPureMass, effectiveAmountFromWeighedMass, resolveCalculationPurity } from '../calculator/purity';
@@ -7,6 +8,7 @@ import { resolveInventoryDensity } from '../inventory/density-binding';
 import type { InventoryDensityBinding, InventoryDensityContext, InventoryDensitySelectionRequest } from '../inventory/density-binding';
 import type { CalculationError, CalculationPurityKind, CalculationPurityResult, PurityAssumption } from '../calculator/types';
 import { isBlank, parseNumber } from './format';
+import type { PlannedAmount, ReactionPlan } from '../history/reaction-plan';
 
 export type UiDensitySelection = { readonly kind: 'manual' } | { readonly kind: 'inventory'; readonly binding: InventoryDensityBinding; readonly context: InventoryDensityContext; readonly request: InventoryDensitySelectionRequest };
 export type UiPurityKind = Exclude<CalculationPurityKind, 'other'>;
@@ -21,12 +23,13 @@ export interface CalculationRowInput {
   readonly density: number | null;
   readonly densitySelection: UiDensitySelection;
   readonly temp: number | null;
+  readonly solution?: CommercialSolution;
   readonly mode: 'mass' | 'volume';
   readonly actualMassMg: number | null;
   readonly actualVolumeUL: number | null;
 }
 export interface RowCalculation {
-  readonly mmol: number | null; // 目标有效mmol；基准与其实际有效mmol相同。
+  readonly mmol: number | null; // 计划有效 mmol；未提供基准计划时由基准实际有效量推导。
   readonly actualMmol: number | null;
   readonly theoreticalMassMg: number | null;
   readonly massMg: number | null; // 计划实际称量（含本行纯度修正一次）
@@ -65,6 +68,17 @@ export function densityFor(row: CalculationRowInput): { value: number | null; is
     : { value: row.density, issue: null, warnings: ['用户手动提供密度·未核验·未温度修正'], statusText: '手动输入 · 未核验' };
 }
 function actualAmount(row: CalculationRowInput, purity: CalculationPurityResult): { value: number | null; issue: string | null; warnings: readonly string[]; massMg: number | null } {
+  if (row.solution) {
+    try {
+      const unit = row.mode === 'volume' ? 'uL' : 'mg';
+      const dose = row.mode === 'volume' ? row.actualVolumeUL : row.actualMassMg;
+      if (dose === null) throw new Error('未填写商品溶液的实际用量');
+      const result = solutionDose(row.solution, row.mw, { unit, value: dose });
+      return { value: result.mmol, issue: result.mmol === null ? '请提供有效溶质的平均摩尔质量' : null, warnings: [], massMg: result.massMg };
+    } catch (e) {
+      return { value: null, issue: e instanceof Error ? e.message : String(e), warnings: [], massMg: row.actualMassMg };
+    }
+  }
   let actualMass = row.actualMassMg;
   let warnings: readonly string[] = [];
   if (row.mode === 'volume') {
@@ -82,11 +96,22 @@ function actualAmount(row: CalculationRowInput, purity: CalculationPurityResult)
   const r = effectiveAmountFromWeighedMass({ value: actualMass, unit: 'mg' }, mw(row), purity.effectivePercent);
   return r.status === 'error' ? { value: null, issue: errorText(r.errors), warnings, massMg: actualMass } : { value: r.effectiveAmount.value, issue: null, warnings, massMg: actualMass };
 }
+
+export function effectiveActual(row: CalculationRowInput) {
+  return actualAmount(row, purityFor(row, undefined));
+}
+
+function plannedAmount(row: CalculationRowInput, purity: CalculationPurityResult, plan: PlannedAmount) {
+  if (plan.unit === 'mmol') return { value: plan.value, issue: null };
+  return actualAmount({ ...row, mode: plan.unit === 'mg' ? 'mass' : 'volume',
+    actualMassMg: plan.unit === 'mg' ? plan.value : null, actualVolumeUL: plan.unit === 'uL' ? plan.value : null }, purity);
+}
 /** 第三个参数按行 ID 提供有独立来源、已确认适用的质量百分数，仅用于本次计算。 */
 export function calculateWorkbench(
   rows: readonly CalculationRowInput[],
   baseReagentId: string | null,
   confirmedMassPurities?: ReadonlyMap<string, number>,
+  plan?: ReactionPlan | null,
 ): ReadonlyMap<string, RowCalculation> {
   const results = new Map<string, RowCalculation>();
   const base = rows.find(r => r.id === baseReagentId);
@@ -95,23 +120,47 @@ export function calculateWorkbench(
   }
   const basePurity = purityFor(base, confirmedMassPurities?.get(base.id));
   const baseActual = actualAmount(base, basePurity);
+  const baseTarget = plan?.baseline ? plannedAmount(base, basePurity, plan.baseline) : baseActual;
+  const fixed = new Map(plan?.fixed.map(item => [item.rowId, item.amount]));
   for (const row of rows) {
-    if (baseActual.issue || baseActual.value === null) { results.set(row.id, empty(`基准实际投料无效：${baseActual.issue ?? '未填写'}`)); continue; }
     const hasActual = row.mode === 'mass' ? row.actualMassMg !== null : row.actualVolumeUL !== null;
     const isBase = row.id === base.id;
     const purity = isBase ? basePurity : purityFor(row, confirmedMassPurities?.get(row.id));
     const actual = isBase ? baseActual : hasActual ? actualAmount(row, purity) : null;
-    const amount = amountFromEquivalents(baseActual.value, base.eq, row.eq);
+    const relative = !fixed.has(row.id);
+    if (relative && (baseTarget.issue || baseTarget.value === null)) {
+      const result = empty(`基准${plan?.baseline ? '计划' : '实际'}投料无效：${baseTarget.issue ?? '未填写'}`);
+      results.set(row.id, plan ? { ...result, actualMmol: hasActual ? actual?.value ?? null : null } : result);
+      continue;
+    }
+    const fixedTarget = fixed.get(row.id);
+    const fixedResult = fixedTarget ? plannedAmount(row, purity, fixedTarget) : null;
+    const amount = amountFromEquivalents(baseTarget.value, base.eq, row.eq);
     // 基准实际mmol独立由实际质量/体积求得；eq无效只阻断相对eq推算。
-    const n = isBase ? baseActual.value : amount.status === 'success' ? amount.amount.value : null;
+    const n = fixedResult ? fixedResult.value : isBase ? baseTarget.value : amount.status === 'success' ? amount.amount.value : null;
     let result: RowCalculation = {
       ...empty(''), mmol: n, actualMmol: actual?.value ?? null,
-      purityAssumption: purity.status === 'assumed' ? purity.reason : null,
-      issue: [amount.status === 'error' ? errorText(amount.errors) : null, purity.status === 'error' ? purityErrorText(purity) : null].filter(Boolean).join('；') || null,
+      purityAssumption: !row.solution && purity.status === 'assumed' ? purity.reason : null,
+      issue: [fixedResult ? fixedResult.issue : amount.status === 'error' ? errorText(amount.errors) : null, !row.solution && purity.status === 'error' ? purityErrorText(purity) : null].filter(Boolean).join('；') || null,
       warnings: actual?.warnings ?? [],
     };
+    const explicit = fixedTarget ?? (isBase ? plan?.baseline : null);
+    if (explicit?.unit === 'mg') result = { ...result, massMg: explicit.value };
+    if (explicit?.unit === 'uL') result = { ...result, volumeUL: explicit.value };
     const fail = (issue: string): void => { results.set(row.id, { ...result, issue: [result.issue, issue].filter(Boolean).join('；') }); };
     if (n === null) { results.set(row.id, result); continue; }
+    if (row.solution) {
+      try {
+        const solution = solutionDose(row.solution, row.mw, explicit && explicit.unit !== 'mmol'
+          ? explicit : { unit: 'mmol', value: n });
+        const missing = row.mode === 'volume' && solution.volumeUL === null ? '当前规格无法得到溶液体积，请核对瓶签浓度及溶液密度'
+          : row.mode === 'mass' && solution.massMg === null ? '当前规格无法得到溶液总质量，请核对瓶签浓度及溶液密度' : null;
+        results.set(row.id, { ...result, theoreticalMassMg: solution.soluteMg, massMg: solution.massMg, volumeUL: solution.volumeUL,
+          issue: [result.issue, missing, hasActual ? actual?.issue : null].filter(Boolean).join('；') || null,
+          warnings: ['瓶签规格已计入有效成分，计算未再次应用试剂纯度'] });
+      } catch (e) { fail(e instanceof Error ? e.message : String(e)); }
+      continue;
+    }
     const pure = massFromAmount(n, mw(row), 'mg');
     if (pure.status === 'error') { fail(errorText(pure.errors)); continue; }
     result = { ...result, theoreticalMassMg: pure.mass.value };
@@ -120,14 +169,15 @@ export function calculateWorkbench(
     if (weighed.status === 'error') { fail(errorText(weighed.errors)); continue; }
     let volume: number | null = null, issue: string | null = null;
     let warnings: readonly string[] = [];
-    if (row.mode === 'volume') {
+    if (row.mode === 'volume' || fixedTarget?.unit === 'uL' || isBase && plan?.baseline?.unit === 'uL') {
       const d = densityFor(row); warnings = d.warnings; issue = d.issue;
       if (!issue) {
         const v = volumeFromMass(weighed.requiredWeighingMass, d.value, 'uL');
         if (v.status === 'error') issue = errorText(v.errors); else volume = v.volume.value;
       }
     }
-    results.set(row.id, { ...result, massMg: weighed.requiredWeighingMass.value, volumeUL: volume, issue: [result.issue, issue, actual?.issue].filter(Boolean).join('；') || null, warnings });
+    results.set(row.id, { ...result, massMg: result.massMg ?? weighed.requiredWeighingMass.value, volumeUL: result.volumeUL ?? volume,
+      issue: [result.issue, issue, hasActual ? actual?.issue : null].filter(Boolean).join('；') || null, warnings });
   }
   return results;
 }

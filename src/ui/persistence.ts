@@ -3,7 +3,7 @@ import { LAYOUT_STORAGE_KEY, reloadLayoutFromStorage, restoreLayout, restoreReac
 import { PREFERENCES_KEY, preferences, reloadPreferencesFromStorage, restorePreferences, setPreferencesWritable } from './preferences';
 import { DraftAutosave, indexedDbStore, loadReactionDraft } from '../storage/reaction-draft';
 import { RecoveryReplayError } from '../storage/restore-marker';
-import type { DraftStore, ReactionDraft, SaveState } from '../storage/reaction-draft';
+import { parseReactionDraft, type DraftStore, type ReactionDraft, type SaveState } from '../storage/reaction-draft';
 import { commitBackup, createBackup } from '../storage/backup';
 import { encodeFullBackup } from '../storage/full-backup';
 import { createFullBackupStorage } from '../storage/full-backup-storage';
@@ -11,6 +11,9 @@ import { mountBackup } from './backup';
 import { inventoryWritesAllowed, openImportAccess, workbenchDatabaseName } from './import/access';
 import { announceInventoryChange, monitorInventoryRevision } from './inventory-events';
 import { mountInventoryManagement } from './inventory-management';
+import { workspaceRepository } from '../storage/workspace-storage';
+import { mountProjectPanel } from './project-panel';
+import { DEFAULT_PROJECT, reactionRecord, type WorkspaceSnapshot } from '../history/workspace';
 
 /** 一个来源只允许一个自动保存编辑页；其他页仍可查看/编辑内存，但明确禁止写入。 */
 export function startWorkbench(): void {
@@ -28,36 +31,61 @@ export function startWorkbench(): void {
     let revision = 0;
     let reactionId: string = crypto.randomUUID();
     const databaseName = workbenchDatabaseName();
+    const repository = workspaceRepository(window.indexedDB, databaseName);
+    let workspace: WorkspaceSnapshot | null = null, scheduled: ReactionDraft | null = null;
+    let renderPanel: (snapshot: WorkspaceSnapshot | null) => void = () => {};
     const capture = (atRevision: number): ReactionDraft => ({
-      schemaVersion: state.rows.some(row => row.compoundReference) ? 2 : 1, reactionId, reactionName: state.reactionName, reagents: structuredClone(state.rows),
+      schemaVersion: state.plan?.concentration || state.rows.some(row => row.solution || row.formulaSnapshot) ? 4 : state.plan ? 3 : state.rows.some(row => row.compoundReference) ? 2 : 1,
+      ...(state.plan ? { plan: structuredClone(state.plan) } : {}),
+      reactionId, reactionName: state.reactionName, reagents: structuredClone(state.rows),
       baselineReagentId: state.baseReagentId, updatedAt: new Date().toISOString(), revision: atRevision,
     });
+    function showActive(draft: ReactionDraft): void {
+      revision = draft.revision;
+      reactionId = draft.reactionId;
+      restoreReaction(draft.reactionName, draft.reagents, draft.baselineReagentId, draft.plan ?? null);
+      (document.getElementById('reaction-name') as HTMLInputElement).value = state.reactionName;
+    }
     const fullStorage = () => createFullBackupStorage(window.indexedDB, databaseName, window.localStorage, LAYOUT_STORAGE_KEY, PREFERENCES_KEY);
     function auxiliaryWrites(enabled: boolean): void {
       setLayoutWritable(enabled);
       setPreferencesWritable(enabled);
     }
     try {
-      if (!writable) throw new Error('其他页面正在编辑或浏览器不支持编辑锁；本页修改不会保存，请关闭本页后重开');
+      if (!writable) {
+        workspace = await repository.load();
+        const current = workspace?.records.find(row => row.id === workspace?.head.activeId);
+        if (current) showActive(current.draft);
+        throw new Error('其他页面正在编辑或浏览器不支持编辑锁；本页修改不会保存，请关闭本页后重开');
+      }
       store = indexedDbStore(window.indexedDB, databaseName);
       await store.recover?.(window.localStorage, LAYOUT_STORAGE_KEY, PREFERENCES_KEY);
       reloadLayoutFromStorage();
       // 待同步标记可能刚重放了布局偏好，需要重读已持久化的值。
       reloadPreferencesFromStorage();
       const restored = await loadReactionDraft(store, window.localStorage);
-      if (restored) restoreReaction(restored.reactionName, restored.reagents, restored.baselineReagentId);
-      revision = restored?.revision ?? 0;
-      reactionId = restored?.reactionId ?? reactionId;
-      autosave = new DraftAutosave(store, window.localStorage, show);
+      workspace = await repository.initialize(restored ?? capture(1), restored !== null);
+      const active = workspace.records.find(row => row.id === workspace?.head.activeId)!.draft;
+      const draft = restored ?? active;
+      showActive(draft);
+      autosave = new DraftAutosave(store, window.localStorage, (status, detail) => {
+        show(status, detail);
+        if (status === 'saved' && scheduled && workspace?.head.activeId === scheduled.reactionId) {
+          const record = workspace.records.find(row => row.id === workspace?.head.activeId);
+          if (record) record.draft = scheduled;
+          renderPanel(workspace);
+        }
+      });
       auxiliaryWrites(true);
-      show('dirty', restored ? '已恢复，正在确认存储' : '首次使用，编辑后自动保存');
       const saver = autosave;
-      // 恢复日志可能比IndexedDB新，先补写，不把只读成功当成事务成功。
-      if (restored) { saver.changed(restored); void saver.flush(); }
+      scheduled = draft;
+      saver.changed(draft);
+      await saver.flushStrict();
       subscribe(change => {
         if (paused || change.kind !== 'value' && change.kind !== 'structure') return;
         try {
-          saver.changed(capture(++revision));
+          scheduled = capture(++revision);
+          saver.changed(scheduled);
         } catch (error) { saver.invalidate(String(error)); }
       });
     } catch (error) {
@@ -70,13 +98,12 @@ export function startWorkbench(): void {
       if (!autosave || !store || paused) throw new Error('本页存储未就绪或待恢复同步，请在可保存的编辑页操作');
       return { autosave, store };
     }
-    function applyRecovered(draft: ReactionDraft, warning: string | null): void {
-      revision = draft.revision;
-      reactionId = draft.reactionId;
-      restoreReaction(draft.reactionName, draft.reagents, draft.baselineReagentId);
-      (document.getElementById('reaction-name') as HTMLInputElement).value = state.reactionName;
+    async function applyRecovered(draft: ReactionDraft, warning: string | null): Promise<void> {
+      showActive(draft);
+      workspace = await repository.load();
       if (warning) show('failed', '恢复已提交，辅助日志待同步，自动保存暂停；请重新打开页面');
       else { paused = false; auxiliaryWrites(true); show('saved'); }
+      renderPanel(workspace);
     }
 
     function inventoryWriteBlock(): string | null {
@@ -88,7 +115,56 @@ export function startWorkbench(): void {
       const block = inventoryWriteBlock();
       if (block) throw new Error(block);
     }
-    initWorkbench(inventoryWriteBlock);
+    async function changeWorkspace(change: (snapshot: WorkspaceSnapshot) => void): Promise<string | null> {
+      const current = editor();
+      paused = true;
+      shell.inert = true;
+      let safe = true;
+      try {
+        await current.autosave.flushStrict();
+        const saved = parseReactionDraft(await current.store.read());
+        if (saved.reactionId !== reactionId || saved.revision !== revision) throw new Error('当前草稿已被修改，请重新打开');
+        const result = await repository.mutate(saved, change);
+        workspace = result.next;
+        if (result.switched) {
+          safe = false;
+          showActive(result.active);
+          try { await current.store.recover!(window.localStorage, LAYOUT_STORAGE_KEY, PREFERENCES_KEY); }
+          catch (error) {
+            auxiliaryWrites(false);
+            show('failed', '反应已切换，恢复日志待同步。请重新打开页面。');
+            return String(error);
+          }
+          scheduled = result.active;
+          safe = true;
+        }
+        show('saved');
+        return null;
+      } catch (error) {
+        if (!safe) { auxiliaryWrites(false); show('failed', '反应已切换，恢复日志待同步。请重新打开页面。'); }
+        throw error;
+      } finally {
+        paused = !safe;
+        shell.inert = false;
+        renderPanel(workspace);
+      }
+    }
+    initWorkbench(inventoryWriteBlock, () => !autosave || paused);
+    renderPanel = mountProjectPanel({
+      blocked: () => !autosave || paused,
+      savedSnapshot: async () => {
+        await editor().autosave.flushStrict();
+        const saved = await repository.load();
+        if (!saved) throw new Error('没有已保存的项目工作区');
+        return saved;
+      },
+      compounds: async () => (await openImportAccess().getSnapshot()).compounds,
+      change: async change => {
+        const warning = await changeWorkspace(change);
+        if (warning) throw new Error(warning);
+      },
+    });
+    renderPanel(workspace);
     monitorInventoryRevision(databaseName, openImportAccess().getInventoryRevision);
     mountInventoryManagement(databaseName, assertInventoryWritable, inventoryWriteBlock);
     mountBackup({
@@ -102,23 +178,33 @@ export function startWorkbench(): void {
       },
       exportFull: async () => {
         await editor().autosave.flushStrict();
-        const { draft, inventory } = await fullStorage().snapshot();
+        const { draft, inventory, workspace: savedWorkspace } = await fullStorage().snapshot();
         return encodeFullBackup({
           reaction: draft ?? capture(1), layout: state.layout, preferences: preferences(), inventory,
+          ...(savedWorkspace ? { workspace: savedWorkspace } : {}),
         });
       },
       previewFull: () => fullStorage().preview(),
       restoreReaction: async backup => {
+        if (backup.formatVersion === 8) {
+          return changeWorkspace(data => {
+            const now = new Date().toISOString();
+            const draft = { ...backup.data.reaction, reactionId: crypto.randomUUID(), revision: 1, updatedAt: now };
+            data.records.push(reactionRecord(draft, { projectId: DEFAULT_PROJECT, seriesId: null }, now));
+            data.head.activeId = draft.reactionId;
+          });
+        }
         const active = editor();
         paused = true;
         auxiliaryWrites(false);
         let committed = false;
         try {
           if (revision === Number.MAX_SAFE_INTEGER) throw new Error('草稿修订号已达到上限');
-          const result = await commitBackup(backup, revision + 1, active.store, active.autosave, window.localStorage, LAYOUT_STORAGE_KEY);
+          const incoming = { ...backup, data: { ...backup.data, reaction: { ...backup.data.reaction, reactionId } } };
+          const result = await commitBackup(incoming, revision + 1, active.store, active.autosave, window.localStorage, LAYOUT_STORAGE_KEY);
           committed = true;
           if (backup.data.layout) restoreLayout(backup.data.layout);
-          applyRecovered(result.draft, result.synchronizationError);
+          await applyRecovered(result.draft, result.synchronizationError);
           return result.synchronizationError;
         } finally {
           if (!committed) { paused = false; auxiliaryWrites(true); }
@@ -140,7 +226,7 @@ export function startWorkbench(): void {
           } catch (error) { warning = String(error); }
           restoreLayout(backup.data.layout);
           restorePreferences(backup.data.preferences);
-          applyRecovered(result.draft, warning);
+          await applyRecovered(result.draft, warning);
           announceInventoryChange(databaseName, result.inventoryRevision);
           return { inventoryRevision: result.inventoryRevision, warning };
         } finally {

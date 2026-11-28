@@ -1,4 +1,8 @@
+import { calculateWorkbench } from './calculation';
+import type { CommercialSolution } from '../calculator/commercial-solution';
+import { quantity, ratio } from '../calculator/quantities';
 import type { CalculationRowInput, UiPurityKind, UiDensitySelection } from './calculation';
+import type { ReactionPlan } from '../history/reaction-plan';
 /**
  * 投料工作台的界面状态模型（演示原型）。
  *
@@ -204,6 +208,8 @@ export interface RowCompoundReference {
 
 export interface ReagentRow extends CalculationRowInput {
   compoundReference?: RowCompoundReference;
+  solution?: CommercialSolution;
+  formulaSnapshot?: { formula: string; source: string };
   purityKind: UiPurityKind;
   densitySelection: UiDensitySelection;
   rawInputs: Record<string, string>;
@@ -269,6 +275,8 @@ function makeRow(init: RowInit): ReagentRow {
   };
 }
 
+export const blankReactionRow = () => makeRow({ eq: 1 });
+
 /** 全部为虚构演示数据，不含任何真实库存或实验记录。 */
 function seedRows(): ReagentRow[] {
   return [
@@ -309,9 +317,11 @@ export interface DeletedRow {
   readonly row: ReagentRow;
   readonly index: number;
   readonly wasBaseline: boolean;
+  readonly plan: ReactionPlan | null;
 }
 
 export interface UiState {
+  plan: ReactionPlan | null;
   baseReagentId: string | null;
   rows: ReagentRow[];
   layout: LayoutState;
@@ -324,6 +334,7 @@ export interface UiState {
 
 const initialRows = seedRows();
 export const state: UiState = {
+  plan: null,
   baseReagentId: initialRows[0]?.id ?? null,
   rows: initialRows,
   layout: readLayout(),
@@ -363,11 +374,17 @@ export function setReactionName(name: string): void {
 }
 
 /** 持久化恢复只替换输入；结果由已挂载工作台重新调用核心产生。 */
-export function restoreReaction(name: string, rows: readonly ReagentRow[], baseline: string | null): void {
+export function restoreReaction(name: string, rows: readonly ReagentRow[], baseline: string | null, plan: ReactionPlan | null = null): void {
   state.reactionName = name;
   state.rows = structuredClone([...rows]);
   state.baseReagentId = baseline;
+  state.plan = structuredClone(plan);
   state.lastDeleted = null;
+  emit('structure');
+}
+
+export function setReactionPlan(plan: ReactionPlan | null): void {
+  state.plan = plan;
   emit('structure');
 }
 
@@ -399,7 +416,13 @@ export function deleteRow(rowId: string): void {
   const [removed] = state.rows.splice(index, 1);
   if (removed) {
     const wasBaseline = removed.id === state.baseReagentId;
-    state.lastDeleted = { row: removed, index, wasBaseline };
+    state.lastDeleted = { row: removed, index, wasBaseline, plan: state.plan };
+    if (state.plan) {
+      const { concentration, ...plan } = state.plan;
+      const affected = concentration?.referenceRowId === rowId || concentration?.liquidRowIds?.includes(rowId);
+      state.plan = { baseline: wasBaseline ? null : plan.baseline, fixed: plan.fixed.filter(item => item.rowId !== rowId),
+        ...(concentration && !affected ? { concentration } : {}) };
+    }
     if (wasBaseline) state.baseReagentId = null;
   }
   emit('structure');
@@ -414,6 +437,19 @@ export function undoDelete(): boolean {
   const at = Math.min(deleted.index, state.rows.length);
   state.rows.splice(at, 0, deleted.row);
   if (deleted.wasBaseline && state.baseReagentId === null) state.baseReagentId = deleted.row.id;
+  if (deleted.plan) {
+    const fixed = deleted.plan.fixed.find(item => item.rowId === deleted.row.id);
+    if (fixed && state.baseReagentId !== deleted.row.id) state.plan = { ...state.plan, baseline: state.plan?.baseline ?? null,
+      fixed: [...(state.plan?.fixed ?? []), fixed] };
+    if (deleted.wasBaseline && state.baseReagentId === deleted.row.id && !state.plan?.baseline) {
+      state.plan = { ...state.plan, baseline: deleted.plan.baseline, fixed: state.plan?.fixed ?? [] };
+    }
+  }
+  const concentration = deleted.plan?.concentration;
+  if (concentration && !state.plan?.concentration && findRow(concentration.referenceRowId)
+    && (concentration.liquidRowIds ?? []).every(id => findRow(id))) {
+    state.plan = { baseline: null, fixed: [], ...state.plan, concentration };
+  }
   state.lastDeleted = null;
   emit('structure');
   const name = deleted.row.name.trim();
@@ -440,8 +476,34 @@ export function updateRow(rowId: string, patch: Partial<ReagentRow>): void {
     if (identityChanged) delete row.compoundReference;
   }
   if (!Object.hasOwn(patch, 'inventoryItemId') && ((patch.name !== undefined && patch.name !== row.name) || (patch.cas !== undefined && patch.cas !== row.cas) || (patch.bottle !== undefined && patch.bottle !== row.bottle))) patch = { ...patch, inventoryItemId: null };
+  if (!patch.formulaSnapshot && (['name', 'cas', 'mw'] as const).some(key => patch[key] !== undefined && patch[key] !== row[key])) {
+    delete row.formulaSnapshot;
+  }
   Object.assign(row, patch);
   emit(patch.densitySelection || patch.compoundReference ? 'structure' : 'value', rowId);
+}
+
+export function setCommercialSolution(rowId: string, spec: CommercialSolution | undefined, mode: DoseMode, targetMmol?: number): void {
+  const row = findRow(rowId);
+  if (!row) throw new Error('试剂行已删除');
+  let eq = row.eq;
+  if (targetMmol !== undefined) {
+    if (row.id === state.baseReagentId) {
+      state.plan = { ...state.plan, baseline: { unit: 'mmol', value: targetMmol }, fixed: state.plan?.fixed ?? [] };
+    } else {
+      const base = findRow(state.baseReagentId ?? '');
+      const result = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan).get(base?.id ?? '');
+      eq = ratio([targetMmol, quantity(base?.eq, '基准当量')], [quantity(result?.mmol, '基准有效量')]);
+      if (state.plan?.fixed.some(item => item.rowId === rowId)) {
+        state.plan = { ...state.plan, fixed: state.plan.fixed.filter(item => item.rowId !== rowId) };
+      }
+    }
+  }
+  if (spec) row.solution = structuredClone(spec);
+  else delete row.solution;
+  row.mode = mode;
+  if (eq !== row.eq) { row.eq = eq; row.rawInputs.eq = String(eq); }
+  emit('structure');
 }
 
 export function setMode(rowId: string, mode: DoseMode): void {
@@ -540,6 +602,9 @@ export function resetLayout(): void {
 /** 切换基准不复制或改写任何实际称量/体积记录。 */
 export function setBaseline(rowId: string): void {
   if (!findRow(rowId)) return;
+  if (state.baseReagentId !== rowId && state.plan) {
+    state.plan = { ...state.plan, baseline: null, fixed: state.plan.fixed.filter(item => item.rowId !== rowId) };
+  }
   state.baseReagentId = rowId;
   emit('structure');
   setMessage('已切换基准；请核对该行独立的实际投料输入。');

@@ -69,7 +69,8 @@ const out = 'test-results/int-final-001';
     await fs.mkdir(out, { recursive: true });
     await page.goto(url);
     await page.locator('.dose-table').waitFor();
-    // 本上下文专用的旧版草稿。两行均无纯度原文字段，原始纯度槽位仍为 null。
+    await save();
+    // 在当前活动草稿内写入该上下文专用的旧版纯度字段。
     await page.evaluate(async () => {
       const { state } = await import('/src/ui/model.ts');
       const { indexedDbStore } = await import('/src/storage/reaction-draft.ts');
@@ -77,8 +78,9 @@ const out = 'test-results/int-final-001';
       Object.assign(rows[0], { mw: 198, actualMassMg: 1000, eq: 1, purity: 100 });
       Object.assign(rows[1], { mw: 201, eq: 1.1, purity: null, purityKind: 'unknown', rawInputs: {} });
       Object.assign(rows[2], { mw: 101, eq: 1.5, purity: null, mode: 'mass', density: null, rawInputs: {} });
-      await indexedDbStore(indexedDB).write({ schemaVersion: 1, reactionId: 'fixture-int-final', reactionName: '合成集成草稿',
-        reagents: rows, baselineReagentId: rows[0].id, updatedAt: new Date().toISOString(), revision: 1 });
+      const store = indexedDbStore(indexedDB), current = await store.read();
+      await store.write({ schemaVersion: 1, reactionId: current.reactionId, reactionName: '合成集成草稿',
+        reagents: rows, baselineReagentId: rows[0].id, updatedAt: new Date().toISOString(), revision: current.revision + 1 });
     });
     await page.reload();
     await save();

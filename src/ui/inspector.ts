@@ -80,7 +80,7 @@ function statusText(result: RowCalculation): string {
   return [result.issue, ...calculationNotices(result)].filter(message => message !== null).map(friendly).join(' · ') || '数据完整';
 }
 
-export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) => void): void {
+export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) => void, editorBlocked: () => boolean = () => false): void {
   function doseText(row: ReagentRow, result: RowCalculation): string {
     const value = row.mode === 'volume'
       ? volumeQuantity(result.volumeUL, state.autoUnit)
@@ -89,9 +89,6 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
   }
 
   function actualMarkup(row: ReagentRow, isBaseline: boolean): string {
-    if (!isBaseline) {
-      return `<p class="detail-note">计划量由 eq 与基准行推导；按目标质量反向修改 eq 需要正式计算接口，界面暂不提供。</p>`;
-    }
     const field = row.mode === 'mass' ? 'actualMassMg' : 'actualVolumeUL';
     const raw = row.mode === 'mass'
       ? row.rawInputs.actualMassMg ?? numberValue(row.actualMassMg)
@@ -100,7 +97,7 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
     return `<label class="detail-field detail-field--edit">
         <span class="detail-label">实际${row.mode === 'mass' ? '称量' : '体积'}</span>
         <span class="detail-edit-row">
-          <input class="detail-input" data-detail="${field}" type="text" inputmode="decimal" value="${esc(raw)}" aria-label="基准行实际${row.mode === 'mass' ? '称量质量，单位毫克' : '体积，单位微升'}"><span class="detail-unit">${unit}</span>
+          <input class="detail-input" data-detail="${field}" type="text" inputmode="decimal" value="${esc(raw)}" aria-label="${isBaseline ? '基准行' : '选中试剂'}实际${row.mode === 'mass' ? '称量质量，单位毫克' : '体积，单位微升'}"><span class="detail-unit">${unit}</span>
         </span>
       </label>`;
   }
@@ -114,7 +111,7 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
     }
     const index = state.rows.findIndex((entry) => entry.id === row.id);
     const isBaseline = row.id === state.baseReagentId;
-    const results = calculateWorkbench(state.rows, state.baseReagentId);
+    const results = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
     const result = results.get(row.id);
     if (!result) return;
     const density = densityFor(row);
@@ -129,6 +126,10 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
         <span class="card-head-spacer"></span>
         <button type="button" class="btn btn--small btn--ghost" data-detail-action="locate">在表格中定位</button>
       </header>
+      <div class="detail-field">
+        <button type="button" class="btn btn--small btn--ghost" data-detail-action="solution"${editorBlocked() ? ' disabled' : ''}>商品溶液投料</button>
+        ${row.solution ? `<span>瓶签 ${row.solution.concentration} ${esc(row.solution.unit)} · ${esc(row.solution.source)}</span>` : ''}
+      </div>
       ${row.compoundReference ? `<details><summary>已关联化合物来源</summary><p>${esc(row.compoundReference.id)} · ${esc(row.compoundReference.source)}</p>${row.compoundReference.density ? `<p>${esc(row.compoundReference.density.source)} · ${row.compoundReference.density.temperatureC} °C · ${esc(row.compoundReference.density.condition)}</p>` : ''}</details>` : ''}
       <div class="detail-grid">
         <label class="detail-field detail-field--wide">
@@ -178,7 +179,7 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
     const rowId = selectedRowId();
     const row = rowId ? findRow(rowId) : null;
     if (!row) return;
-    const results = calculateWorkbench(state.rows, state.baseReagentId);
+    const results = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
     const result = results.get(row.id);
     if (!result) return;
     const cells = readout.querySelectorAll<HTMLElement>('dd');
@@ -214,7 +215,7 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
   }
 
   function renderIssues(): void {
-    const results = calculateWorkbench(state.rows, state.baseReagentId);
+    const results = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
     const issues = collectIssues(results);
     const errors = issues.filter((issue) => issue.severity === 'error').length;
     const warnings = issues.length - errors;
@@ -305,6 +306,13 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
     const target = event.target;
     if (!(target instanceof HTMLElement)) return;
     const action = target.closest<HTMLElement>('[data-detail-action]')?.dataset['detailAction'];
+    if (action === 'solution' && !editorBlocked()) {
+      const id = selectedRowId();
+      const selected = id ? findRow(id) : undefined;
+      if (selected) void import('./commercial-solution-dialog').then(m => m.openCommercialSolution(selected, editorBlocked))
+        .catch(error => console.error(error));
+      return;
+    }
     const rowId = selectedRowId();
     if (!action || !rowId) return;
     if (action === 'locate') locateRow(rowId);

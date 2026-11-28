@@ -102,10 +102,11 @@ export function mountBackup(actions: BackupActions): void {
       const full = 'kind' in backup;
       const restoreBlock = full ? actions.fullRestoreBlock() : null;
       acknowledgementLabel.hidden = !full || restoreBlock !== null;
-      confirm.textContent = full ? '替换并恢复完整备份' : '替换当前反应并恢复';
+      const standalone = !full && backup.formatVersion === 8;
+      confirm.textContent = full ? '替换并恢复完整备份' : standalone ? '导入为新反应' : '替换当前反应并恢复';
       const lines = [
         `创建时间　${backup.createdAt}`,
-        `备份格式　${backup.formatVersion} · ${full ? '完整备份' : '旧版反应专用备份'} · 应用 ${backup.applicationVersion}`,
+        `备份格式　${backup.formatVersion} · ${full ? '完整备份' : standalone ? '单反应备份' : '旧版反应专用备份'} · 应用 ${backup.applicationVersion}`,
         `文件草稿　${backup.data.reaction.reactionName || '（空名称）'} · ${backup.data.reaction.reagents.length} 行`,
       ];
       if (full) {
@@ -115,12 +116,15 @@ export function mountBackup(actions: BackupActions): void {
           `文件库存（修订 ${backup.data.inventory.inventoryRevision}）　${inventorySummary(countBackupInventory(backup.data.inventory))}`,
           current.draft ? `当前草稿　${current.draft.reactionName || '（空名称）'} · ${current.draft.reagents.length} 行` : '当前草稿　尚未保存',
           `当前库存（修订 ${current.inventoryRevision}）　${inventorySummary(current.inventory)}`,
-          '恢复会替换当前反应、列布局、侧栏配置和全部本地库存。可先取消并导出当前完整备份。',
+          backup.data.workspace
+            ? `恢复会替换当前项目、系列、反应、模板、列布局、侧栏配置和全部本地库存。文件含 ${backup.data.workspace.records.length} 条反应，当前有 ${current.workspaceCount ?? 0} 条。可先取消并导出当前完整备份。`
+            : '恢复会将文件中的反应加入默认项目并替换列布局、库存侧栏配置和全部本地库存。其他项目与反应保留。',
         );
         if (restoreBlock) lines.push(restoreBlock);
         selected = { version: 2, backup, current };
       } else {
-        lines.push('本文件仅恢复反应和随附布局，当前库存保留。',
+        if (standalone) lines.push('在默认项目中创建一条独立反应。现有项目、反应、布局及库存原样保留。');
+        else lines.push('本文件仅恢复反应和随附布局，当前库存保留。',
           backup.data.layout ? '布局　包含，将替换当前布局' : '布局　不包含，保留当前布局',
           '确认后替换当前反应及其输入，并清除一步撤销缓存。当前未保存修改将先保存，失败则停止恢复；覆盖前副本保留在本地数据库。');
         selected = { version: 1, backup };

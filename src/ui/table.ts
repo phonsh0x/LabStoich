@@ -317,7 +317,7 @@ function cellHtml(id: ColumnId, ctx: RowContext, issue: string | null): string {
           ? `第 ${index + 1} 行计量模式：质量，点击切换为体积`
           : `第 ${index + 1} 行计量模式：体积，点击切换为质量`;
       return `<td data-col="mode" class="td td--left${columnsFirst(id, ctx) ? ' td--first' : ''}">
-          <button type="button" class="mode-toggle mode-toggle--${row.mode}" data-action="toggle-mode" data-row="${row.id}" data-focus="mode:${row.id}" aria-label="${label}" title="点击切换质量 / 体积">${row.mode === 'mass' ? '质量' : '体积'}</button>
+          <button type="button" class="mode-toggle mode-toggle--${row.mode}" data-action="toggle-mode" data-row="${row.id}" data-focus="mode:${row.id}" aria-label="${label}" title="点击切换质量 / 体积">${row.solution ? '溶液' : ''}${row.mode === 'mass' ? '质量' : '体积'}</button>
         </td>`;
     }
     case 'purity': {
@@ -420,7 +420,7 @@ export function renderTable(): void {
   const container = refs?.host;
   if (!container) return;
   const columns = visibleColumns();
-  const results = calculateWorkbench(state.rows, state.baseReagentId);
+  const results = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
   const focusKey = captureFocus();
   const { widths, total } = fitWidths(columns);
   const colgroup = columns
@@ -466,7 +466,7 @@ function fitColumns(): void {
 export function refreshComputed(changedRowId: string | null = null): void {
   const container = refs?.host;
   if (!container) return;
-  const results = calculateWorkbench(state.rows, state.baseReagentId);
+  const results = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
   for (const [index, row] of state.rows.entries()) {
     const tr = container.querySelector<HTMLElement>(`tr[data-row="${row.id}"]`);
     if (!tr) continue;

@@ -93,6 +93,7 @@
         </div>
 
         <div class="toolbar" role="toolbar" aria-label="工作台操作">
+          <button type="button" id="btn-chem-tools" class="btn btn--ghost">计算工具</button>
           <button type="button" id="btn-compound-library" class="btn btn--ghost">化合物库</button>
           <button type="button" id="btn-import" class="btn btn--ghost">
             <svg class="icon"><use href="#i-import" /></svg>导入库存
@@ -173,10 +174,13 @@
       <div id="column-panel" class="popover" hidden aria-label="列管理面板"></div>
 
       <div class="workspace" id="workspace">
+        <aside id="project-panel" class="project-panel" aria-label="项目与反应" hidden></aside>
         <main class="maincol">
           <section class="card sheetcard" aria-label="投料表格区域">
             <header class="card-head">
               <h2 class="card-title">投料表</h2>
+              <button type="button" id="toggle-project-panel" class="btn btn--small" aria-controls="project-panel" aria-expanded="false">项目与反应</button>
+              <button type="button" id="btn-reaction-concentration" class="btn btn--small">反应浓度</button>
               <span class="count-pill" id="row-summary">0 行</span>
               <span class="card-note" id="data-summary"></span>
               <span class="card-head-spacer"></span>

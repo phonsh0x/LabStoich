@@ -59,7 +59,7 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
     if (!result || phase !== 'ready' || panel.hidden) return;
     const rendered = resultsHost.querySelectorAll<HTMLElement>('[data-location-row]');
     if (!rendered.length) return;
-    const amounts = calculateWorkbench(state.rows, state.baseReagentId);
+    const amounts = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
     const rowsById = new Map(state.rows.map(row => [row.id, row]));
     for (const element of rendered) {
       const id = result.rows[Number(element.dataset.locationRow)]?.row.id;

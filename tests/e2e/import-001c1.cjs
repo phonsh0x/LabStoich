@@ -17,8 +17,8 @@ async function exercise(context, url) {
   await Promise.all([page.goto(harnessUrl), peer.goto(harnessUrl)]);
   const legacy = await page.evaluate(async () => (await import('/tests/storage/inventory-browser.ts')).seedLegacyWorkbench());
   const migrated = await page.evaluate(async () => (await import('/tests/storage/inventory-browser.ts')).inspectMigration());
-  assert.equal(migrated.version, 2);
-  assert.deepEqual(migrated.stores, ['compounds', 'densityReferences', 'drafts', 'importBatches', 'importOrigins', 'inventoryDensityBindings', 'inventoryItems', 'inventoryMeta']);
+  assert.equal(migrated.version, 3);
+  assert.deepEqual(migrated.stores, ['compounds', 'densityReferences', 'drafts', 'importBatches', 'importOrigins', 'inventoryDensityBindings', 'inventoryItems', 'inventoryMeta', 'reactionRecords', 'reactionWorkspace']);
   assert.deepEqual(migrated.drafts, [legacy.draft, legacy.checkpoint, legacy.pending]);
   assert.equal(migrated.layoutText, legacy.layoutText);
   assert.equal(migrated.journalText, legacy.journalText);
@@ -57,7 +57,7 @@ async function exercise(context, url) {
     const db = await openDatabase(indexedDB, 'fixture-blocked');
     try { return { version: db.version, draft: (await readDraftKeys(db))[0] }; } finally { db.close(); }
   });
-  assert.deepEqual(afterRetry, { version: 2, draft: '合成数据' });
+  assert.deepEqual(afterRetry, { version: 3, draft: '合成数据' });
   checks.push('多标签页阻塞提供提示，旧连接关闭后显式重试成功');
 
   await page.evaluate(async () => {
@@ -67,7 +67,7 @@ async function exercise(context, url) {
   const future = await peer.evaluate(async () => {
     const { openDatabase } = await import('/src/storage/database.ts');
     const { openNative } = await import('/tests/storage/inventory-browser.ts');
-    const futureDatabase = await openNative('fixture-future', 3);
+    const futureDatabase = await openNative('fixture-future', 4);
     const version = futureDatabase.version;
     const inventoryPreserved = futureDatabase.objectStoreNames.contains('inventoryItems');
     futureDatabase.close();
@@ -76,7 +76,7 @@ async function exercise(context, url) {
     );
     return { version, inventoryPreserved, incompatible };
   });
-  assert.equal(future.version, 3);
+  assert.equal(future.version, 4);
   assert.equal(future.inventoryPreserved, true);
   assert.equal(future.incompatible.code, 'incompatible');
   assert.match(future.incompatible.message, /更新/);

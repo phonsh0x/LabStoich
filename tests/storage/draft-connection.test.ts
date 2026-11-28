@@ -2,7 +2,8 @@ import { beforeEach, expect, test, vi } from 'vitest';
 import { indexedDbStore, type ReactionDraft } from '../../src/storage/reaction-draft';
 
 const doubles = vi.hoisted(() => ({ transaction: vi.fn(), close: vi.fn() }));
-vi.mock('../../src/storage/database', () => ({
+vi.mock('../../src/storage/database', async original => ({
+  ...await original(),
   DATABASE_NAME: 'synthetic-draft-connection',
   openDatabase: async () => doubles,
 }));

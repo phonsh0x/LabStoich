@@ -1,10 +1,14 @@
 import { INVENTORY_META_KEY, openDatabase } from './database';
 import { RecoveryReplayError, validateRestoreMarker } from './restore-marker';
 export { DATABASE_NAME } from './database';
+import { validSolution } from '../calculator/commercial-solution';
 import type { ReagentRow } from '../ui/model';
+import { validPlan, type ReactionPlan } from '../history/reaction-plan';
+import { queueActiveDraft, workspaceStores } from './workspace-storage';
 
 export interface ReactionDraft {
-  readonly schemaVersion: 1 | 2;
+  readonly schemaVersion: 1 | 2 | 3 | 4;
+  readonly plan?: ReactionPlan;
   readonly reactionId: string;
   readonly reactionName: string;
   readonly reagents: readonly ReagentRow[];
@@ -18,7 +22,7 @@ const nullableNumber = (v: unknown) => v === null || typeof v === 'number' && Nu
 /** 草稿结构验证，不是计算有效性/物性核验；保留负值、0、null及非法数字原文。 */
 export function parseReactionDraft(value: unknown): ReactionDraft {
   if (!object(value)) throw new Error('反应草稿损坏');
-  if (value.schemaVersion !== 1 && value.schemaVersion !== 2) throw new Error('不支持的反应数据版本，原数据已保留');
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2 && value.schemaVersion !== 3 && value.schemaVersion !== 4) throw new Error('不支持的反应数据版本，原数据已保留');
   JSON.stringify(value, (_key, item: unknown) => {
     if (item === undefined || typeof item === 'number' && !Number.isFinite(item)) throw new Error('草稿包含不可无损保存的值');
     return item;
@@ -30,10 +34,16 @@ export function parseReactionDraft(value: unknown): ReactionDraft {
     const bad = () => { throw new Error(`反应试剂行[${index}]结构损坏，原数据已保留`); };
     if (!object(row) || !text(row.id) || ids.has(row.id)) bad();
     const r = row as Record<string, unknown>;
-    if (Object.keys(r).some(k => !['id', 'inventoryItemId', 'name', 'cas', 'bottle', 'note', 'mw', 'eq', 'purity', 'density', 'temp', 'actualMassMg', 'actualVolumeUL', 'mode', 'purityKind', 'rawInputs', 'densitySelection', 'compoundReference'].includes(k))) bad();
+    if (Object.keys(r).some(k => !['id', 'inventoryItemId', 'name', 'cas', 'bottle', 'note', 'mw', 'eq', 'purity', 'density', 'temp', 'actualMassMg', 'actualVolumeUL', 'mode', 'purityKind', 'rawInputs', 'densitySelection', 'compoundReference', 'solution', 'formulaSnapshot'].includes(k))) bad();
+    if (Object.hasOwn(r, 'formulaSnapshot')) {
+      const formula = r.formulaSnapshot;
+      if (value.schemaVersion !== 4 || !object(formula) || Object.keys(formula).length !== 2
+        || !text(formula.formula) || formula.formula.length > 512 || !text(formula.source) || formula.source.length > 1024) bad();
+    }
+    if (Object.hasOwn(r, 'solution') && (value.schemaVersion !== 4 || !validSolution(r.solution))) bad();
     if (Object.hasOwn(r, 'compoundReference')) {
       const ref = r.compoundReference;
-      if (value.schemaVersion !== 2 || !object(ref) || Object.keys(ref).some(k => !['id', 'source', 'density'].includes(k))
+      if (value.schemaVersion === 1 || !object(ref) || Object.keys(ref).some(k => !['id', 'source', 'density'].includes(k))
         || !text(ref.id) || ref.id.length > 512 || !text(ref.source) || ref.source.length > 8192) bad();
       if (object(ref) && Object.hasOwn(ref, 'density')) {
         const entry = ref.density;
@@ -59,6 +69,13 @@ export function parseReactionDraft(value: unknown): ReactionDraft {
   if (value.schemaVersion === 2 && !value.reagents.some(row => object(row) && Object.hasOwn(row, 'compoundReference'))) {
     throw new Error('新版草稿缺少化合物身份关联');
   }
+  if (value.schemaVersion === 3 && !Object.hasOwn(value, 'plan')
+    || Object.hasOwn(value, 'plan') && (value.schemaVersion < 3 || !validPlan(value.plan, ids, value.baselineReagentId))) {
+    throw new Error('反应计划规模或固定投料数据损坏');
+  }
+  if (value.schemaVersion !== 4 && object(value.plan) && Object.hasOwn(value.plan, 'concentration')) {
+    throw new Error('反应浓度计划需要新版草稿');
+  }
   return structuredClone(value) as unknown as ReactionDraft;
 }
 /** BACKUP-001复用的版本化JSON边界；当前不提供导入覆盖UI。 */
@@ -78,7 +95,7 @@ export function indexedDbStore(factory: IDBFactory, name?: string): DraftStore {
   async function transaction(mode: IDBTransactionMode, draft?: ReactionDraft, replacement?: { layoutText: string | null; previousLayoutText: string | null }): Promise<unknown> {
     const db = await open();
     try { return await new Promise((resolve, reject) => {
-      const tx = db.transaction('drafts', mode), store = tx.objectStore('drafts');
+      const tx = db.transaction(draft ? workspaceStores : 'drafts', mode), store = tx.objectStore('drafts');
       let value: unknown, failure: unknown;
       const read = store.get('current');
       const marker = store.get('restore-pending');
@@ -96,6 +113,7 @@ export function indexedDbStore(factory: IDBFactory, name?: string): DraftStore {
               store.put({ journalText: serializeReactionDraft(draft), layoutText: replacement.layoutText }, 'restore-pending');
             }
             store.put(draft, 'current');
+            queueActiveDraft(tx, draft, error => { failure = error; tx.abort(); });
           } catch (error) { failure = error; tx.abort(); }
         }
       };

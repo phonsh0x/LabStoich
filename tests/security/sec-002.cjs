@@ -101,7 +101,7 @@ async function productionGate(browser, url, json, report) {
     assert.equal(await dialog.locator('[data-action=commit]').isDisabled(), true);
     const counts = await page.evaluate(async () => {
       const names = (await indexedDB.databases()).map(db => db.name);
-      const request = indexedDB.open('labstoich-reactions', 2);
+      const request = indexedDB.open('labstoich-reactions');
       const db = await new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); });
       try { return await new Promise((resolve, reject) => {
         const tx = db.transaction('inventoryItems'), count = tx.objectStore('inventoryItems').count();

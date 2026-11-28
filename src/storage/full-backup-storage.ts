@@ -3,8 +3,10 @@ import { validateFullBackupData, type FullBackupData } from './full-backup';
 import { inventoryTransactions, metadata, readInventoryArchiveFromTransaction, request } from './inventory-transactions';
 import { InventoryStoreError, type ImportBatch, type InventoryArchive } from './inventory-types';
 import { JOURNAL_KEY, parseReactionDraft, reconcileReactionDraft, serializeReactionDraft, type ReactionDraft } from './reaction-draft';
+import { DEFAULT_PROJECT, preserveCounters, reactionRecord } from '../history/workspace';
+import { bumpWorkspace, readWorkspace, saveWorkspace, workspaceStores } from './workspace-storage';
 
-const stores = ['drafts', ...INVENTORY_STORES] as const;
+const stores = [...workspaceStores, ...INVENTORY_STORES] as const;
 const archiveStores = {
   compounds: 'compounds', inventoryItems: 'items', densityReferences: 'densityReferences',
   inventoryDensityBindings: 'densityBindings', importBatches: 'batches', importOrigins: 'origins',
@@ -55,6 +57,8 @@ export interface RestorePreview {
   readonly inventory: InventoryCounts;
   readonly draft: ReactionDraft | null;
   readonly local: LocalState;
+  readonly workspaceRevision?: number;
+  readonly workspaceCount?: number;
 }
 
 function draftIdentity(draft: ReactionDraft | null): string | null {
@@ -109,39 +113,60 @@ export function createFullBackupStorage(factory: IDBFactory, databaseName: strin
   }
 
   const snapshot = () => consistentRead(async (tx, local) => {
-    const [reaction, inventory] = await Promise.all([readDraft(tx, local), readInventoryArchiveFromTransaction(tx)]);
-    return { draft: reaction.draft, inventory };
+    const [reaction, inventory, workspace] = await Promise.all([readDraft(tx, local), readInventoryArchiveFromTransaction(tx), readWorkspace(tx)]);
+    return { draft: reaction.draft, inventory, workspace };
   });
 
   const preview = () => consistentRead(async (tx, local): Promise<RestorePreview> => {
-    const [reaction, meta, counts, batches] = await Promise.all([
+    const [reaction, meta, counts, batches, workspace] = await Promise.all([
       readDraft(tx, local), metadata(tx),
       Promise.all(archiveStoreNames.map(async store => [store, await request(tx.objectStore(store).count())] as const)),
       request<ImportBatch[]>(tx.objectStore('importBatches').getAll()),
+      readWorkspace(tx),
     ]);
     const inventory = Object.fromEntries(counts) as Record<ArchiveStore, number>;
-    return { draft: reaction.draft, inventoryRevision: meta.inventoryRevision, local, inventory: { ...inventory, receipts: countReceipts(batches) } };
+    return { draft: reaction.draft, inventoryRevision: meta.inventoryRevision, local, inventory: { ...inventory, receipts: countReceipts(batches) },
+      ...(workspace ? { workspaceRevision: workspace.head.revision, workspaceCount: workspace.records.length } : {}) };
   });
 
   async function replace(data: FullBackupData, expected: RestorePreview) {
     const validated = validateFullBackupData(data);
     const archive = validated.inventory;
     assertLocal(expected.local);
-    const desiredDraft = parseReactionDraft({
+    let desiredDraft = parseReactionDraft({
       ...validated.reaction, revision: freshRevision(validated.reaction.revision, expected.draft?.revision ?? 0), updatedAt: new Date().toISOString(),
     });
     const inventoryRevision = freshRevision(archive.inventoryRevision, expected.inventoryRevision);
-    const journalText = serializeReactionDraft(desiredDraft);
     const layoutText = JSON.stringify({ version: 1, ...validated.layout });
     const preferencesText = JSON.stringify({ version: 1, ...validated.preferences });
     await run(stores, 'readwrite', async (tx, db) => {
       assertSchema(db);
-      const [reaction, meta] = await Promise.all([readDraft(tx, expected.local), metadata(tx)]);
+      const [reaction, meta, live] = await Promise.all([readDraft(tx, expected.local), metadata(tx), readWorkspace(tx)]);
       assertLocal(expected.local);
       if (meta.inventoryRevision !== expected.inventoryRevision) {
         throw new InventoryStoreError('stale-revision', '当前库存修订已变化，请重新预览');
       }
       if (draftIdentity(reaction.draft) !== draftIdentity(expected.draft)) throw new Error('当前草稿已变化，请重新预览');
+      if (live?.head.revision !== expected.workspaceRevision) throw new Error('项目工作区已变化，请重新预览');
+      if (validated.workspace) {
+        const restored = structuredClone(validated.workspace);
+        const active = restored.records.find(row => row.id === restored.head.activeId)!;
+        // 反应原修改日期来自文件。递增仅用于本机日志和冲突检查。
+        desiredDraft = { ...active.draft, revision: desiredDraft.revision };
+        active.draft = desiredDraft;
+        if (live) preserveCounters(restored.head, live.head);
+        restored.head.revision = Math.max(restored.head.revision, expected.workspaceRevision ?? 0);
+        bumpWorkspace(restored.head);
+        await request(tx.objectStore('reactionRecords').clear());
+        saveWorkspace(tx, restored, null);
+      } else if (live) {
+        const restored = structuredClone(live);
+        if (restored.records.some(row => row.id === desiredDraft.reactionId)) desiredDraft = { ...desiredDraft, reactionId: crypto.randomUUID() };
+        restored.head.activeId = desiredDraft.reactionId;
+        restored.records.push(reactionRecord(desiredDraft, { projectId: DEFAULT_PROJECT, seriesId: null }, new Date().toISOString()));
+        bumpWorkspace(restored.head);
+        saveWorkspace(tx, restored, live);
+      }
       await Promise.all(archiveStoreNames.map(store => request(tx.objectStore(store).clear())));
       for (const store of archiveStoreNames) {
         await addArchiveRecords(tx.objectStore(store), archive[archiveStores[store]]);
@@ -150,7 +175,7 @@ export function createFullBackupStorage(factory: IDBFactory, databaseName: strin
       const drafts = tx.objectStore('drafts');
       drafts.put({ draft: reaction.current ?? null, layoutText: expected.local.layout }, 'before-restore');
       drafts.put(desiredDraft, 'current');
-      drafts.put({ journalText, layoutText, preferencesText, inventoryRevision }, 'restore-pending');
+      drafts.put({ journalText: serializeReactionDraft(desiredDraft), layoutText, preferencesText, inventoryRevision }, 'restore-pending');
     }, { durability: 'strict' });
     return { draft: desiredDraft, inventoryRevision };
   }

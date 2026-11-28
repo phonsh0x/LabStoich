@@ -177,7 +177,8 @@ async function roundTrip(browser, isolatedUrl, ordinaryUrl) {
     const full = await download(from);
     await source.setOffline(false);
     const envelope = JSON.parse(full);
-    assert.equal(envelope.formatVersion, 2);
+    assert.equal(envelope.formatVersion, 5);
+    assert.equal(envelope.data.workspace.head.activeId, envelope.data.reaction.reactionId);
     assert.equal(envelope.kind, 'full');
     assert.match(envelope.integrity.digest, /^[a-f0-9]{64}$/);
     assert.equal(envelope.data.reaction.reagents[1].purity, null);
@@ -345,7 +346,7 @@ async function gate(browser, url, full) {
     await page.locator('#backup-confirm').dispatchEvent('click');
     assert.equal(await preview(page).isVisible(), true);
     const count = await page.evaluate(() => new Promise((resolve, reject) => {
-      const open = indexedDB.open('labstoich-reactions', 2);
+      const open = indexedDB.open('labstoich-reactions');
       open.onerror = () => reject(open.error);
       open.onsuccess = () => {
         const db = open.result, tx = db.transaction('inventoryItems');

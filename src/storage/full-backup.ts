@@ -4,6 +4,9 @@ import { validateInventoryArchive } from './inventory-integrity';
 import type { InventoryArchive } from './inventory-types';
 import type { ReactionDraft } from './reaction-draft';
 import type { LayoutState } from '../ui/model';
+import type { WorkspaceSnapshot } from '../history/workspace';
+import { parseWorkspace } from './workspace-validation';
+import { serializeReactionDraft } from './reaction-draft';
 
 export const MAX_FULL_BACKUP_BYTES = 64 * 1024 * 1024;
 const encoder = new TextEncoder();
@@ -13,14 +16,15 @@ export interface FullBackupData {
   readonly layout: LayoutState;
   readonly preferences: { readonly searchCollapsed: boolean };
   readonly inventory: InventoryArchive;
+  readonly workspace?: WorkspaceSnapshot;
 }
 
 interface FullBackupPayload {
   readonly format: 'LabStoich-Backup';
-  readonly formatVersion: 2 | 3;
+  readonly formatVersion: 2 | 3 | 5 | 7;
   readonly kind: 'full';
   readonly applicationVersion: string;
-  readonly databaseVersion: typeof DATABASE_VERSION;
+  readonly databaseVersion: 2 | typeof DATABASE_VERSION;
   readonly createdAt: string;
   readonly data: FullBackupData;
 }
@@ -74,7 +78,8 @@ function isoTimestamp(value: unknown): value is string {
 
 export function validateFullBackupData(value: unknown): FullBackupData {
   if (!backupObject(value)) throw new Error('完整备份数据无效');
-  backupKeys(value, ['reaction', 'layout', 'preferences', 'inventory']);
+  const fields = ['reaction', 'layout', 'preferences', 'inventory'];
+  backupKeys(value, Object.hasOwn(value, 'workspace') ? [...fields, 'workspace'] : fields);
   const reaction = parseBackupReaction(value.reaction);
   const layout = parseBackupLayout(value.layout);
   if (!backupObject(value.preferences) || typeof value.preferences.searchCollapsed !== 'boolean') throw new Error('侧栏配置无效');
@@ -83,7 +88,12 @@ export function validateFullBackupData(value: unknown): FullBackupData {
   backupKeys(value.inventory, ['schemaVersion', 'inventoryRevision', 'compounds', 'items', 'densityReferences', 'densityBindings', 'batches', 'origins']);
   const inventory = value.inventory as unknown as InventoryArchive;
   validateInventoryArchive(inventory);
-  return { reaction, layout, preferences: { searchCollapsed: value.preferences.searchCollapsed }, inventory };
+  const workspace = Object.hasOwn(value, 'workspace') ? parseWorkspace(value.workspace) : undefined;
+  if (workspace && (workspace.head.activeId !== reaction.reactionId || serializeReactionDraft(reaction) !==
+      serializeReactionDraft(workspace.records.find(row => row.id === workspace.head.activeId)!.draft))) {
+    throw new Error('完整备份的活动反应与项目记录不一致');
+  }
+  return { reaction, layout, preferences: { searchCollapsed: value.preferences.searchCollapsed }, inventory, ...(workspace ? { workspace } : {}) };
 }
 
 function serializePayload(payload: FullBackupPayload, signedZero: boolean): string {
@@ -105,8 +115,9 @@ async function digest(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 export async function encodeFullBackup(data: FullBackupData, createdAt = new Date().toISOString()) {
   const payload: FullBackupPayload = {
-    format: 'LabStoich-Backup', formatVersion: catalogFields(data) ? 3 : 2, kind: 'full', applicationVersion: '0.0.0',
-    databaseVersion: DATABASE_VERSION, createdAt, data,
+    format: 'LabStoich-Backup', formatVersion: chemistryFields(data) ? 7 : workspaceFields(data) ? 5 : catalogFields(data) ? 3 : 2,
+    kind: 'full', applicationVersion: chemistryFields(data) ? '1.4.0' : workspaceFields(data) ? '1.3.0' : '0.0.0',
+    databaseVersion: workspaceFields(data) ? DATABASE_VERSION : 2, createdAt, data,
   };
   if (!isoTimestamp(createdAt)) throw new Error('备份创建时间无效');
   const start = performance.now();
@@ -133,13 +144,13 @@ export async function parseWorkbenchBackup(json: string): Promise<WorkbenchBacku
   checkJsonSize(json);
   const value: unknown = JSON.parse(json);
   if (!backupObject(value) || value.format !== 'LabStoich-Backup') throw new Error('不支持的备份格式');
-  if (value.formatVersion === 1 || value.formatVersion === 4) {
+  if (value.formatVersion === 1 || value.formatVersion === 4 || value.formatVersion === 6 || value.formatVersion === 8) {
     if (byteLength > MAX_BACKUP_BYTES) throw new Error('反应备份超过10MiB限制');
     return parseLegacyBackup(value);
   }
-  if (value.formatVersion !== 2 && value.formatVersion !== 3) throw new Error('不支持的备份版本');
+  if (value.formatVersion !== 2 && value.formatVersion !== 3 && value.formatVersion !== 5 && value.formatVersion !== 7) throw new Error('不支持的备份版本');
   backupKeys(value, ['format', 'formatVersion', 'kind', 'applicationVersion', 'databaseVersion', 'createdAt', 'data', 'integrity']);
-  if (value.databaseVersion !== DATABASE_VERSION || value.kind !== 'full'
+  if (value.databaseVersion !== (value.formatVersion >= 5 ? DATABASE_VERSION : 2) || value.kind !== 'full'
     || typeof value.applicationVersion !== 'string' || !value.applicationVersion.trim()
     || !isoTimestamp(value.createdAt)) throw new Error('完整备份元数据或数据库版本无效');
   const signedZero = inspect(value);
@@ -150,10 +161,19 @@ export async function parseWorkbenchBackup(json: string): Promise<WorkbenchBacku
   const payload = unverified as unknown as FullBackupPayload;
   if (await digest(encoder.encode(serializePayload(payload, signedZero))) !== integrity.digest) throw new Error('SHA-256 校验不匹配，文件可能已损坏');
   const data = validateFullBackupData(payload.data);
+  if ((value.formatVersion === 7) !== chemistryFields(data)
+    || (value.formatVersion >= 5) !== workspaceFields(data)) throw new Error('工作区字段需要相应版本的完整备份');
   if (value.formatVersion === 2 && catalogFields(data)) throw new Error('化合物库字段需要新版完整备份');
   return { ...payload, integrity: { algorithm: 'SHA-256', digest: integrity.digest }, data };
 }
 
 function catalogFields(data: FullBackupData): boolean {
   return data.reaction.schemaVersion === 2 || data.inventory.compounds.some(compound => compound.catalogCategories !== undefined);
+}
+
+const workspaceFields = (data: FullBackupData) => !!data.workspace || data.reaction.schemaVersion >= 3;
+
+function chemistryFields(data: FullBackupData) {
+  return !!data.workspace?.head.recipes || data.reaction.schemaVersion === 4 || !!data.workspace?.records.some(row => row.draft.schemaVersion === 4 || !!row.experiment.yieldSetup || !!row.experiment.productMassPurity || !!row.experiment.automaticProductMmol || !!row.experiment.recipeUses)
+    || !!data.workspace?.head.templates.some(row => row.draft.schemaVersion === 4 || !!row.experiment.yieldSetup || !!row.experiment.productMassPurity || !!row.experiment.automaticProductMmol || !!row.experiment.recipeUses);
 }
