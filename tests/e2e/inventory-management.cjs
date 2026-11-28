@@ -211,7 +211,7 @@ async function productionGate(browser, url) {
   } finally { await page.context().close(); }
 }
 
-module.exports = { closure, ready, saved, readDownload, playwright };
+module.exports = { closure, ready, saved, readDownload, importFile, playwright };
 
 if (require.main === module) (async () => {
   const vite = await import('vite');

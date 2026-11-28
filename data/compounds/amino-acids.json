@@ -1,0 +1,410 @@
+[
+  {
+    "id": "pubchem:750",
+    "nameZh": "甘氨酸",
+    "nameEn": "Glycine",
+    "aliases": [],
+    "abbreviation": "Gly",
+    "cas": "56-40-6",
+    "formula": "C2H5NO2",
+    "mw": 75.07,
+    "smiles": "C(C(=O)O)N",
+    "inchiKey": "DHMQDGOQFOQNFH-UHFFFAOYSA-N",
+    "pubChemCid": 750,
+    "categories": [
+      "amino-acids"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "750",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/750",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "750",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/750",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15428 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15428",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:5950",
+    "nameZh": "L-丙氨酸",
+    "nameEn": "L-Alanine",
+    "aliases": [],
+    "abbreviation": "L-Ala",
+    "cas": "56-41-7",
+    "formula": "C3H7NO2",
+    "mw": 89.09,
+    "smiles": "C[C@@H](C(=O)O)N",
+    "inchiKey": "QNAYBMKLOCPYGJ-REOHCLBHSA-N",
+    "pubChemCid": 5950,
+    "categories": [
+      "amino-acids"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "L-Alanine",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "5950",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5950",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "5950",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5950",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16977 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16977",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:71080",
+    "nameZh": "D-丙氨酸",
+    "nameEn": "D-Alanine",
+    "aliases": [],
+    "abbreviation": "D-Ala",
+    "cas": "338-69-2",
+    "formula": "C3H7NO2",
+    "mw": 89.09,
+    "smiles": "C[C@H](C(=O)O)N",
+    "inchiKey": "QNAYBMKLOCPYGJ-UWTATZPHSA-N",
+    "pubChemCid": 71080,
+    "categories": [
+      "amino-acids"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "D-Alanine",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "71080",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/71080",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "71080",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/71080",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15570 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15570",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6287",
+    "nameZh": "L-缬氨酸",
+    "nameEn": "L-Valine",
+    "aliases": [],
+    "abbreviation": "L-Val",
+    "cas": "72-18-4",
+    "formula": "C5H11NO2",
+    "mw": 117.15,
+    "smiles": "CC(C)[C@@H](C(=O)O)N",
+    "inchiKey": "KZSNJWFQEVHDMF-BYPYZUCNSA-N",
+    "pubChemCid": 6287,
+    "categories": [
+      "amino-acids"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "L-Valine",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "6287",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6287",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "6287",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6287",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16414 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16414",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6140",
+    "nameZh": "L-苯丙氨酸",
+    "nameEn": "L-Phenylalanine",
+    "aliases": [],
+    "abbreviation": "L-Phe",
+    "cas": "63-91-2",
+    "formula": "C9H11NO2",
+    "mw": 165.19,
+    "smiles": "C1=CC=C(C=C1)C[C@@H](C(=O)O)N",
+    "inchiKey": "COLNVLDHVKWLRT-QMMMGPOBSA-N",
+    "pubChemCid": 6140,
+    "categories": [
+      "amino-acids"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "L-Phenylalanine",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "6140",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6140",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "6140",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6140",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17295 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17295",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:145742",
+    "nameZh": "L-脯氨酸",
+    "nameEn": "L-Proline",
+    "aliases": [],
+    "abbreviation": "L-Pro",
+    "cas": "147-85-3",
+    "formula": "C5H9NO2",
+    "mw": 115.13,
+    "smiles": "C1C[C@H](NC1)C(=O)O",
+    "inchiKey": "ONIBWKKTOPOVIA-BYPYZUCNSA-N",
+    "pubChemCid": 145742,
+    "categories": [
+      "amino-acids"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "L-Proline",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "145742",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/145742",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "145742",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/145742",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17203 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17203",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  }
+]

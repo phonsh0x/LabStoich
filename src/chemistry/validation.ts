@@ -1,6 +1,6 @@
 import type { Compound, CompoundDataField, CompoundValidationError, CompoundValidationErrorCode, CompoundValidationResult, DataSourceKind } from './types';
 
-const fields: readonly CompoundDataField[] = ['preferredName', 'nameZh', 'nameEn', 'abbreviation', 'aliases', 'cas', 'molecularFormula', 'averageMolarMass', 'monoisotopicMass', 'chemicalForm'];
+const fields: readonly CompoundDataField[] = ['preferredName', 'nameZh', 'nameEn', 'abbreviation', 'aliases', 'cas', 'molecularFormula', 'averageMolarMass', 'monoisotopicMass', 'chemicalForm', 'catalogCategories'];
 const statuses = ['external-verified', 'formula-calculated', 'user-input', 'unverified', 'conflict'];
 const sourceKinds = ['external-reference', 'user-input', 'formula-calculation'];
 const text = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
@@ -67,6 +67,14 @@ export function validateCompound(input: unknown): CompoundValidationResult {
     string(own(o, 'preferredName'), 'compound.preferredName');
     for (const key of ['nameZh', 'nameEn', 'abbreviation']) if (Object.hasOwn(o, key)) string(o[key], `compound.${key}`, true);
     list(own(o, 'aliases'), 'compound.aliases', false, (v, p) => string(v, p));
+    if (Object.hasOwn(o, 'catalogCategories')) {
+      list(o.catalogCategories, 'compound.catalogCategories', false, (v, p) => {
+        string(v, p);
+        if (typeof v === 'string' && v.length > 80) add('invalid-value', p);
+      });
+      if (Array.isArray(o.catalogCategories) && (o.catalogCategories.length > 32
+        || new Set(o.catalogCategories).size !== o.catalogCategories.length)) add('invalid-value', 'compound.catalogCategories');
+    }
     if (Object.hasOwn(o, 'cas')) {
       const cas = o.cas;
       string(cas, 'compound.cas', true);
@@ -95,7 +103,7 @@ export function validateCompound(input: unknown): CompoundValidationResult {
     const c = input as Compound;
     const filled = fields.filter(key => {
       if (key === 'chemicalForm') return c.chemicalForm.saltForm !== null || c.chemicalForm.hydrationState !== null;
-      if (key === 'aliases') return c.aliases.length > 0;
+      if (key === 'aliases' || key === 'catalogCategories') return (c[key]?.length ?? 0) > 0;
       if (key === 'averageMolarMass' || key === 'monoisotopicMass') return c[key]?.value != null;
       return c[key] != null;
     });

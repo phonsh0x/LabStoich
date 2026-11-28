@@ -3,7 +3,7 @@ import type { AverageMolarMass } from '../calculator/types';
 export type CompoundId = string;
 export type VerificationStatus = 'external-verified' | 'formula-calculated' | 'user-input' | 'unverified' | 'conflict';
 export type DataSourceKind = 'external-reference' | 'user-input' | 'formula-calculation';
-export type CompoundDataField = 'preferredName' | 'nameZh' | 'nameEn' | 'abbreviation' | 'aliases' | 'cas' | 'molecularFormula' | 'averageMolarMass' | 'monoisotopicMass' | 'chemicalForm';
+export type CompoundDataField = 'preferredName' | 'nameZh' | 'nameEn' | 'abbreviation' | 'aliases' | 'cas' | 'molecularFormula' | 'averageMolarMass' | 'monoisotopicMass' | 'chemicalForm' | 'catalogCategories';
 
 export interface CompoundDataSource {
   readonly sourceId: string;
@@ -25,6 +25,7 @@ export interface Compound {
   readonly nameEn?: string | null;
   readonly abbreviation?: string | null;
   readonly aliases: readonly string[];
+  readonly catalogCategories?: readonly string[];
   readonly cas?: string | null;
   readonly molecularFormula?: string | null;
   readonly averageMolarMass?: AverageMolarMass | null;

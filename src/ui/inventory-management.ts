@@ -1,4 +1,5 @@
 import type { Compound, CompoundDataField } from '../chemistry/types';
+import { regulationText } from '../catalog/regulation';
 import type { InventorySnapshot } from '../import/preview-types';
 import { findBottleDuplicate, inventoryCsv, manualBottle, setBottleArchived, type BottleFields } from '../inventory/management';
 import type { InventoryItem, InventoryPurity } from '../inventory/types';
@@ -80,6 +81,7 @@ export function mountInventoryManagement(databaseName: string, assertWritable: (
     form.reset();
     originalText.clear();
     form.hidden = false;
+    query('#manage-hazard').textContent = item ? regulationText(item.compoundId) || '安全分类待核实' : '';
     identityFilter.value = '';
     renderCompounds(item?.compoundId ?? '');
     identities.disabled = identityFilter.disabled = !!item;

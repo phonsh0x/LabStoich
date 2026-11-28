@@ -99,7 +99,7 @@ export function mountBackup(actions: BackupActions): void {
       if (file.size > MAX_FULL_BACKUP_BYTES) throw new Error('备份超过 64 MiB 限制');
       const json = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
       const backup = await parseWorkbenchBackup(json);
-      const full = backup.formatVersion === 2;
+      const full = 'kind' in backup;
       const restoreBlock = full ? actions.fullRestoreBlock() : null;
       acknowledgementLabel.hidden = !full || restoreBlock !== null;
       confirm.textContent = full ? '替换并恢复完整备份' : '替换当前反应并恢复';

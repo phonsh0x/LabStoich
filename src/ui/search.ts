@@ -8,8 +8,10 @@
 
 import { addRow, setMessage } from './model';
 import { openImportAccess } from './import/access';
+import { regulationText } from '../catalog/regulation';
 
 interface InventoryEntry {
+  readonly hazards: string;
   readonly name: string;
   readonly cas: string;
   readonly mw: number | null;
@@ -99,6 +101,7 @@ export function mountSearch(host: HTMLElement): void {
               entry.purity === null ? '纯度未填' : `${entry.purity}%`,
               entry.bottle === '' ? '' : `瓶 ${entry.bottle}`,
               entry.location,
+              entry.hazards,
             ].filter((value) => value !== '').join(' · ');
             return `<li class="search-item">
               <div class="search-item-main">
@@ -136,6 +139,7 @@ export function mountSearch(host: HTMLElement): void {
         const name = compound?.preferredName ?? item.originalImportName ?? '未关联化合物';
         const purity = item.purity && item.purity.kind !== 'other' ? item.purity : null;
         return {
+          hazards: regulationText(item.compoundId),
           name,
           cas: compound?.cas ?? '',
           mw: compound?.averageMolarMass?.value ?? null,

@@ -277,12 +277,13 @@ function cellHtml(id: ColumnId, ctx: RowContext, issue: string | null): string {
   const { row, index, baseline } = ctx;
   switch (id) {
     case 'name': {
+      const hazard = regulationText(row.compoundReference?.id);
       const flag = issue
         ? `<span class="row-flag" role="img" aria-label="数据缺失：${esc(issue)}" title="${esc(issue)}"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>`
         : '';
       const tag = baseline ? '<span class="baseline-tag" title="当前基准行，输入实际投料">基准</span>' : `<button type="button" class="baseline-choose" data-action="set-baseline" data-row="${row.id}" aria-label="设第 ${index + 1} 行为基准">设为基准</button>`;
       return `<td data-col="name" class="td td--left td--name${columnsFirst(id, ctx) ? ' td--first' : ''}">
-          <div class="name-cell">${flag}${tag}<input class="cell-input cell-input--text" data-field="name" data-row="${row.id}" data-focus="name:${row.id}" type="text" value="${esc(row.name)}" aria-label="第 ${index + 1} 行试剂名称" autocomplete="off" spellcheck="false"></div>
+          <div class="name-cell">${flag}${tag}<input class="cell-input cell-input--text" data-field="name" data-row="${row.id}" data-focus="name:${row.id}" type="text" value="${esc(row.name)}" aria-label="第 ${index + 1} 行试剂名称" autocomplete="off" spellcheck="false"><span class="catalog-hazard" title="${esc(hazard)}" ${hazard ? '' : 'hidden'}>${hazard ? '警示' : ''}</span></div>
         </td>`;
     }
     case 'cas':
@@ -476,6 +477,12 @@ export function refreshComputed(changedRowId: string | null = null): void {
     tr.title = rowDetails(result);
 
     const nameCell = tr.querySelector<HTMLElement>('[data-col="name"] .name-cell');
+    const badge = nameCell?.querySelector<HTMLElement>('.catalog-hazard');
+    if (badge) {
+      badge.title = regulationText(row.compoundReference?.id);
+      badge.textContent = badge.title ? '警示' : '';
+      badge.hidden = !badge.title;
+    }
     const existingFlag = nameCell?.querySelector<HTMLElement>('.row-flag') ?? null;
     if (nameCell) {
       if (issue && !existingFlag) {
@@ -724,6 +731,11 @@ function bindEvents(): void {
   const host = refs?.host;
   if (!host) return;
   host.addEventListener('input', onInput);
+  host.addEventListener('focusin', event => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    const rowId = event.target.dataset.row;
+    if (rowId) selectRow(rowId);
+  });
   host.addEventListener('change', event => {
     const target = event.target;
     if (target instanceof HTMLSelectElement && target.dataset.purityKind) {
@@ -758,3 +770,4 @@ export function mountTable(next: TableRefs): void {
   });
   observer.observe(next.host);
 }
+import { regulationText } from '../catalog/regulation';

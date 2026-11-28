@@ -1,0 +1,551 @@
+[
+  {
+    "id": "pubchem:5234",
+    "nameZh": "氯化钠",
+    "nameEn": "Sodium chloride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7647-14-5",
+    "formula": "ClNa",
+    "mw": 58.44,
+    "smiles": "[Na+].[Cl-]",
+    "inchiKey": "FAPWRFPIFSIZLT-UHFFFAOYSA-M",
+    "pubChemCid": 5234,
+    "categories": [
+      "inorganic"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "5234",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "5234",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5234",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:26710 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:26710",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:516892",
+    "nameZh": "碳酸氢钠",
+    "nameEn": "Sodium bicarbonate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "144-55-8",
+    "formula": "CHNaO3",
+    "mw": 84.007,
+    "smiles": "C(=O)(O)[O-].[Na+]",
+    "inchiKey": "UIIMBOGNXHQVGW-UHFFFAOYSA-M",
+    "pubChemCid": 516892,
+    "categories": [
+      "inorganic"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "516892",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/516892",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "516892",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/516892",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32139 · ChemIDplus, KEGG COMPOUND",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32139",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:10340",
+    "nameZh": "碳酸钠",
+    "nameEn": "Sodium carbonate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "497-19-8",
+    "formula": "CNa2O3",
+    "mw": 105.988,
+    "smiles": "C(=O)([O-])[O-].[Na+].[Na+]",
+    "inchiKey": "CDBYLPFSWZWCQE-UHFFFAOYSA-L",
+    "pubChemCid": 10340,
+    "categories": [
+      "inorganic"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "10340",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/10340",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "10340",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/10340",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:29377 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29377",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:11430",
+    "nameZh": "碳酸钾",
+    "nameEn": "Potassium carbonate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "584-08-7",
+    "formula": "CK2O3",
+    "mw": 138.205,
+    "smiles": "C(=O)([O-])[O-].[K+].[K+]",
+    "inchiKey": "BWHMMNNQKKPAPP-UHFFFAOYSA-L",
+    "pubChemCid": 11430,
+    "categories": [
+      "inorganic"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "11430",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11430",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "11430",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11430",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:131526 · ChemIDplus, KEGG DRUG, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:131526",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:33557",
+    "nameZh": "叠氮化钠",
+    "nameEn": "Sodium azide",
+    "aliases": [
+      "三氮化钠"
+    ],
+    "abbreviation": null,
+    "cas": "26628-22-8",
+    "formula": "N3Na",
+    "mw": 65.01,
+    "smiles": "[N-]=[N+]=[N-].[Na+]",
+    "inchiKey": "PXIPVTKHYLBLMZ-UHFFFAOYSA-N",
+    "pubChemCid": 33557,
+    "categories": [
+      "inorganic"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "33557",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/33557",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "33557",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/33557",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "政府发布的目录条目标识",
+        "record": "26628-22-8",
+        "url": "https://www.yw.gov.cn/art/2021/3/10/art_1229452554_1742898.html",
+        "licence": "official-document-fact",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:4311764",
+    "nameZh": "硼氢化钠",
+    "nameEn": "Sodium borohydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "16940-66-2",
+    "formula": "BH4Na",
+    "mw": 37.84,
+    "smiles": "[BH4-].[Na+]",
+    "inchiKey": "YOQDYZUWIQVZSF-UHFFFAOYSA-N",
+    "pubChemCid": 4311764,
+    "categories": [
+      "inorganic",
+      "oxidants-reductants"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "4311764",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4311764",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "4311764",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4311764",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "政府发布的目录条目标识",
+        "record": "16940-66-2",
+        "url": "https://dgsafety.dg.gov.cn/attachment/0/186/186941/4028196.pdf",
+        "licence": "official-document-fact",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:24436",
+    "nameZh": "硫酸钠",
+    "nameEn": "Sodium sulfate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7757-82-6",
+    "formula": "Na2O4S",
+    "mw": 142.04,
+    "smiles": "[O-]S(=O)(=O)[O-].[Na+].[Na+]",
+    "inchiKey": "PMZURENOXWZQFD-UHFFFAOYSA-L",
+    "pubChemCid": 24436,
+    "categories": [
+      "inorganic"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "24436",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/24436",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "24436",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/24436",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32149 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32149",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:24463",
+    "nameZh": "五水硫酸铜",
+    "nameEn": "Copper(II) sulfate pentahydrate",
+    "aliases": [
+      "胆矾"
+    ],
+    "abbreviation": null,
+    "cas": "7758-99-8",
+    "formula": "CuH10O9S",
+    "mw": 249.69,
+    "smiles": "O.O.O.O.O.[O-]S(=O)(=O)[O-].[Cu+2]",
+    "inchiKey": "JZCCFEFSEZPSOG-UHFFFAOYSA-L",
+    "pubChemCid": 24463,
+    "categories": [
+      "inorganic"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": "五水合物",
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "24463",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/24463",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "24463",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/24463",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:31440 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:31440",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  }
+]

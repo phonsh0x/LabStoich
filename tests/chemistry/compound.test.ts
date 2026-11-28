@@ -4,7 +4,7 @@ import type { Compound, CompoundDataField, CompoundValidationResult, Monoisotopi
 import type { AverageMolarMass } from '../../src/calculator/types';
 
 // 仅结构测试：名称/来源/物性是虚构声明；CAS只作校验位字符串，不关联实际化学品。
-const allFields = ['preferredName', 'nameZh', 'nameEn', 'abbreviation', 'aliases', 'cas', 'molecularFormula', 'averageMolarMass', 'monoisotopicMass', 'chemicalForm'] as const;
+const allFields = ['preferredName', 'nameZh', 'nameEn', 'abbreviation', 'aliases', 'cas', 'molecularFormula', 'averageMolarMass', 'monoisotopicMass', 'chemicalForm', 'catalogCategories'] as const;
 function fixture(): Compound {
   return {
     compoundId: 'fixture-1', preferredName: '虚构身份记录', aliases: [],

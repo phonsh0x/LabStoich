@@ -29,7 +29,7 @@ export function startWorkbench(): void {
     let reactionId: string = crypto.randomUUID();
     const databaseName = workbenchDatabaseName();
     const capture = (atRevision: number): ReactionDraft => ({
-      schemaVersion: 1, reactionId, reactionName: state.reactionName, reagents: structuredClone(state.rows),
+      schemaVersion: state.rows.some(row => row.compoundReference) ? 2 : 1, reactionId, reactionName: state.reactionName, reagents: structuredClone(state.rows),
       baselineReagentId: state.baseReagentId, updatedAt: new Date().toISOString(), revision: atRevision,
     });
     const fullStorage = () => createFullBackupStorage(window.indexedDB, databaseName, window.localStorage, LAYOUT_STORAGE_KEY, PREFERENCES_KEY);

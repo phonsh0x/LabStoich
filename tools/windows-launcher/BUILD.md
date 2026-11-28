@@ -10,7 +10,7 @@
 ```powershell
 npm ci
 npm run build
-node tools/build-windows.mjs LabStoich-1.1.0-windows-x64.exe --test
+node tools/build-windows.mjs LabStoich-1.2.0-windows-x64.exe --test
 ```
 
 若便携 Go 未添加到 PATH，可在输出路径之后传入 Go 可执行文件的路径。`--test` 会在 Windows 上运行启动器测试，然后生成 EXE。生产文件要通过 `approved-dist.json` 的 SHA-256 核对。构建器只复制清单内的文件与许可声明，并在独立临时目录使用 Go 标准库和 `embed` 构建。Go 依赖解析禁用网络，且不使用 cgo、工作区配置或 Git 元数据。相同工具链和输入可重现 EXE 的 SHA-256。

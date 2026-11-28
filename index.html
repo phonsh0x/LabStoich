@@ -93,6 +93,7 @@
         </div>
 
         <div class="toolbar" role="toolbar" aria-label="工作台操作">
+          <button type="button" id="btn-compound-library" class="btn btn--ghost">化合物库</button>
           <button type="button" id="btn-import" class="btn btn--ghost">
             <svg class="icon"><use href="#i-import" /></svg>导入库存
           </button>
@@ -257,6 +258,7 @@
         <button type="button" data-manage="add" class="btn">新增库存瓶</button>
       </div>
       <form id="manage-form" hidden>
+        <p id="manage-hazard"></p>
         <fieldset class="inventory-manage-fields">
           <label>筛选已有化合物 <input id="manage-compound-filter" type="search" placeholder="名称 / CAS"></label>
           <label>化合物 <select id="manage-compound"></select></label>
@@ -284,6 +286,62 @@
         </div>
       </form>
       <p id="manage-status" role="status"></p>
+    </dialog>
+    <dialog id="compound-library" aria-labelledby="catalog-title">
+      <h2 id="catalog-title">化合物库</h2>
+      <div class="catalog-controls">
+        <label>搜索 <input id="catalog-query" type="search" placeholder="名称、CAS、分子式、摩尔质量"></label>
+        <label>质量容差（g/mol） <input id="catalog-tolerance" type="number" min="0.001" max="50" step="any" value="1"></label>
+        <label>分类 <select id="catalog-category"></select></label>
+        <label>安全标签 <select id="catalog-regulation"></select></label>
+        <button type="button" class="btn" data-catalog="close">关闭</button>
+      </div>
+      <p id="catalog-version"></p>
+      <p id="catalog-target"></p>
+      <label class="catalog-picker">匹配候选 <select id="catalog-results" size="7"></select></label>
+      <p id="catalog-match-count"></p>
+      <div id="catalog-detail"></div>
+      <div class="catalog-controls">
+        <label id="catalog-density-label" hidden><input id="catalog-density" type="checkbox"> 已核对试剂形态、温度和适用条件，采用参考密度</label>
+        <button type="button" class="btn btn--primary" data-catalog="fill">填充选中投料行</button>
+      </div>
+      <fieldset>
+        <legend>本地库存瓶</legend>
+        <div class="catalog-controls">
+          <label>筛选 <input id="catalog-bottle-query" type="search" placeholder="瓶号、位置或名称"></label>
+          <label>库存瓶 <select id="catalog-bottles"></select></label>
+          <button type="button" class="btn" data-catalog="link">关联未关联瓶</button>
+          <button type="button" class="btn" data-catalog="unlink">解除关联</button>
+          <button type="button" class="btn" data-catalog="fill-bottle">从关联瓶填充</button>
+        </div>
+      </fieldset>
+      <div class="catalog-controls">
+        <button type="button" class="btn" data-catalog="new">新增自定义化合物</button>
+        <button type="button" class="btn" data-catalog="edit">编辑自定义化合物</button>
+        <button type="button" class="btn" data-catalog="remove">删除自定义化合物</button>
+        <button type="button" class="btn" data-catalog="export">导出自定义库</button>
+        <label>导入自定义 JSON <input id="catalog-import" type="file" accept=".json,application/json"></label>
+        <button type="button" class="btn" data-catalog="commit-import" disabled>确认导入</button>
+      </div>
+      <form id="catalog-custom" hidden>
+        <fieldset class="inventory-manage-fields">
+          <legend>自定义化合物</legend>
+          <label>中文名 <input name="nameZh" maxlength="512"></label>
+          <label>英文名 <input name="nameEn" maxlength="512"></label>
+          <label>简称 <input name="abbreviation" maxlength="80"></label>
+          <label>别名（每行一项） <textarea name="aliases" maxlength="4096"></textarea></label>
+          <label>分类（每行一项） <textarea name="categories" maxlength="2048"></textarea></label>
+          <label>CAS <input name="cas" maxlength="25"></label>
+          <label>分子式 <input name="formula" maxlength="256"></label>
+          <label>平均摩尔质量（g/mol） <input name="mw" inputmode="decimal"></label>
+          <label>盐型 <input name="salt" maxlength="128"></label>
+          <label>水合状态 <input name="hydrate" maxlength="128"></label>
+          <label>数据来源 <input name="reference" maxlength="1024" required></label>
+        </fieldset>
+        <button type="submit" class="btn btn--primary">保存化合物</button>
+        <button type="button" class="btn" data-catalog="cancel-form">取消</button>
+      </form>
+      <p id="catalog-status" role="status"></p>
     </dialog>
     <input id="backup-file" type="file" accept=".json,application/json" hidden>
     <dialog id="backup-preview" aria-labelledby="backup-title"><h2 id="backup-title">恢复备份预览</h2><p id="backup-summary"></p><label id="backup-ack-label" hidden><input id="backup-ack" type="checkbox"> 我确认替换当前工作台和全部本地库存</label><p id="backup-execution" role="status"></p><p id="backup-error" role="alert"></p><div class="backup-buttons"><button id="backup-cancel" type="button" class="btn">取消，不替换</button><button id="backup-confirm" type="button" class="btn btn--primary">替换当前反应并恢复</button></div></dialog>

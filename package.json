@@ -1,6 +1,6 @@
 {
   "name": "labstoich",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -12,6 +12,7 @@
     "build": "npm run typecheck && node tools/build-production.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "catalog:check": "node tools/check-compounds.mjs",
     "test:e2e": "node tests/e2e/int-001.cjs",
     "test:persist": "node tests/e2e/persist-001.cjs",
     "test:backup": "node tests/e2e/backup-001.cjs",

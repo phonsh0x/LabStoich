@@ -83,7 +83,7 @@ async function verifyLegacy(page) {
   assert.equal(await page.locator('#reaction-name').inputValue(), '合成 v1.0 草稿');
 }
 
-(async () => {
+if (require.main === module) (async () => {
   if (!oldZip || !target) throw Error('需要已解包的旧 ZIP 目录、新版 EXE、ZIP 目录或 -preview');
   let stop;
   const browsers = [], reports = [];
@@ -140,3 +140,5 @@ async function verifyLegacy(page) {
     await stop?.();
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+module.exports = { origin, download, choose, navigate, processServer, isolatedContext, legacyPage, verifyLegacy };

@@ -8,7 +8,7 @@ import type { DraftAutosave, DraftStore, ReactionDraft } from './reaction-draft'
 export const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 export interface BackupFile {
   readonly format: 'LabStoich-Backup';
-  readonly formatVersion: 1;
+  readonly formatVersion: 1 | 4;
   readonly createdAt: string;
   readonly applicationVersion: string;
   readonly data: { readonly reaction: ReactionDraft; readonly layout: LayoutState | null };
@@ -51,14 +51,17 @@ export function parseLegacyBackup(value: unknown): BackupFile {
   inspect(value);
   if (!backupObject(value)) throw new Error('备份根结构无效');
   backupKeys(value, ['format', 'formatVersion', 'createdAt', 'applicationVersion', 'data']);
-  if (value.format !== 'LabStoich-Backup' || value.formatVersion !== 1) throw new Error('不支持的备份格式或版本');
+  if (value.format !== 'LabStoich-Backup' || (value.formatVersion !== 1 && value.formatVersion !== 4)) throw new Error('不支持的备份格式或版本');
   if (typeof value.createdAt !== 'string' || !Number.isFinite(Date.parse(value.createdAt)) || typeof value.applicationVersion !== 'string' || !value.applicationVersion.trim() || !backupObject(value.data)) throw new Error('备份元数据无效');
   backupKeys(value.data, ['reaction', 'layout']);
-  return { format: 'LabStoich-Backup', formatVersion: 1, createdAt: value.createdAt, applicationVersion: value.applicationVersion,
-    data: { reaction: parseBackupReaction(value.data.reaction), layout: value.data.layout === null ? null : parseBackupLayout(value.data.layout) } };
+  const reaction = parseBackupReaction(value.data.reaction);
+  if (value.formatVersion === 1 && reaction.schemaVersion !== 1) throw new Error('反应草稿需要新版备份');
+  return { format: 'LabStoich-Backup', formatVersion: value.formatVersion, createdAt: value.createdAt, applicationVersion: value.applicationVersion,
+    data: { reaction, layout: value.data.layout === null ? null : parseBackupLayout(value.data.layout) } };
 }
 export function createBackup(reaction: ReactionDraft, layout: LayoutState, createdAt = new Date().toISOString()): BackupFile {
-  return parseBackup(JSON.stringify({ format: 'LabStoich-Backup', formatVersion: 1, createdAt, applicationVersion: '0.0.0', data: { reaction, layout } }));
+  return parseBackup(JSON.stringify({ format: 'LabStoich-Backup', formatVersion: reaction.schemaVersion === 2 ? 4 : 1,
+    createdAt, applicationVersion: '0.0.0', data: { reaction, layout } }));
 }
 /** UTC时间，文件名不含冒号；与createdAt统一时区。 */
 export function backupFilename(createdAt: string, full = false): string {

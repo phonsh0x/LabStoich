@@ -4,7 +4,7 @@ export { DATABASE_NAME } from './database';
 import type { ReagentRow } from '../ui/model';
 
 export interface ReactionDraft {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: 1 | 2;
   readonly reactionId: string;
   readonly reactionName: string;
   readonly reagents: readonly ReagentRow[];
@@ -18,7 +18,7 @@ const nullableNumber = (v: unknown) => v === null || typeof v === 'number' && Nu
 /** 草稿结构验证，不是计算有效性/物性核验；保留负值、0、null及非法数字原文。 */
 export function parseReactionDraft(value: unknown): ReactionDraft {
   if (!object(value)) throw new Error('反应草稿损坏');
-  if (value.schemaVersion !== 1) throw new Error('不支持的反应数据版本，原数据已保留');
+  if (value.schemaVersion !== 1 && value.schemaVersion !== 2) throw new Error('不支持的反应数据版本，原数据已保留');
   JSON.stringify(value, (_key, item: unknown) => {
     if (item === undefined || typeof item === 'number' && !Number.isFinite(item)) throw new Error('草稿包含不可无损保存的值');
     return item;
@@ -30,7 +30,18 @@ export function parseReactionDraft(value: unknown): ReactionDraft {
     const bad = () => { throw new Error(`反应试剂行[${index}]结构损坏，原数据已保留`); };
     if (!object(row) || !text(row.id) || ids.has(row.id)) bad();
     const r = row as Record<string, unknown>;
-    if (Object.keys(r).some(k => !['id', 'inventoryItemId', 'name', 'cas', 'bottle', 'note', 'mw', 'eq', 'purity', 'density', 'temp', 'actualMassMg', 'actualVolumeUL', 'mode', 'purityKind', 'rawInputs', 'densitySelection'].includes(k))) bad();
+    if (Object.keys(r).some(k => !['id', 'inventoryItemId', 'name', 'cas', 'bottle', 'note', 'mw', 'eq', 'purity', 'density', 'temp', 'actualMassMg', 'actualVolumeUL', 'mode', 'purityKind', 'rawInputs', 'densitySelection', 'compoundReference'].includes(k))) bad();
+    if (Object.hasOwn(r, 'compoundReference')) {
+      const ref = r.compoundReference;
+      if (value.schemaVersion !== 2 || !object(ref) || Object.keys(ref).some(k => !['id', 'source', 'density'].includes(k))
+        || !text(ref.id) || ref.id.length > 512 || !text(ref.source) || ref.source.length > 8192) bad();
+      if (object(ref) && Object.hasOwn(ref, 'density')) {
+        const entry = ref.density;
+        if (!object(entry) || Object.keys(entry).length !== 3 || !text(entry.source) || entry.source.length > 8192
+          || !text(entry.condition) || entry.condition.length > 1024 || typeof entry.temperatureC !== 'number'
+          || !Number.isFinite(entry.temperatureC) || typeof r.density !== 'number' || r.density <= 0) bad();
+      }
+    }
     ids.add(r.id as string);
     for (const key of ['name', 'cas', 'bottle', 'note']) if (typeof r[key] !== 'string') bad();
     for (const key of ['mw', 'eq', 'purity', 'density', 'temp', 'actualMassMg', 'actualVolumeUL']) if (!nullableNumber(r[key])) bad();
@@ -45,6 +56,9 @@ export function parseReactionDraft(value: unknown): ReactionDraft {
     }
   }
   if (value.baselineReagentId !== null && (!text(value.baselineReagentId) || !ids.has(value.baselineReagentId))) throw new Error('基准试剂关联损坏');
+  if (value.schemaVersion === 2 && !value.reagents.some(row => object(row) && Object.hasOwn(row, 'compoundReference'))) {
+    throw new Error('新版草稿缺少化合物身份关联');
+  }
   return structuredClone(value) as unknown as ReactionDraft;
 }
 /** BACKUP-001复用的版本化JSON边界；当前不提供导入覆盖UI。 */

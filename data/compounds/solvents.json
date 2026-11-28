@@ -1,0 +1,1016 @@
+[
+  {
+    "id": "pubchem:962",
+    "nameZh": "水",
+    "nameEn": "Water",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7732-18-5",
+    "formula": "H2O",
+    "mw": 18.015,
+    "smiles": "O",
+    "inchiKey": "XLYOFNOQVPJJNP-UHFFFAOYSA-N",
+    "pubChemCid": 962,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.9982,
+      "unit": "g/mL",
+      "temperatureC": 20,
+      "condition": "纯物质液相，表列 20 °C 参考值"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "962",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/962",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "962",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/962",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15377 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15377",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "density",
+          "physicalState"
+        ],
+        "provider": "美国 NBS／NIST 技术出版物",
+        "record": "NBS Circular 19 (2nd ed.) · Table 34（按水参考点取四位有效数字）",
+        "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/circ/nbscircular19e2.pdf",
+        "licence": "US-PD-NIST-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:887",
+    "nameZh": "甲醇",
+    "nameEn": "Methanol",
+    "aliases": [],
+    "abbreviation": "MeOH",
+    "cas": "67-56-1",
+    "formula": "CH4O",
+    "mw": 32.042,
+    "smiles": "CO",
+    "inchiKey": "OKKJLVBELUTLKV-UHFFFAOYSA-N",
+    "pubChemCid": 887,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.79101,
+      "unit": "g/mL",
+      "temperatureC": 20,
+      "condition": "纯物质液相，表列 20 °C 参考值"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "887",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/887",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "887",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/887",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "政府发布的目录条目标识",
+        "record": "67-56-1",
+        "url": "https://www.yw.gov.cn/art/2021/3/10/art_1229452554_1742898.html",
+        "licence": "official-document-fact",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "density",
+          "physicalState"
+        ],
+        "provider": "美国 NBS／NIST 技术出版物",
+        "record": "NIST TN 2162r1 · Table A1",
+        "url": "https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2162r1.pdf",
+        "licence": "US-PD-NIST-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:702",
+    "nameZh": "乙醇",
+    "nameEn": "Ethanol",
+    "aliases": [],
+    "abbreviation": "EtOH",
+    "cas": "64-17-5",
+    "formula": "C2H6O",
+    "mw": 46.07,
+    "smiles": "CCO",
+    "inchiKey": "LFQSCWFLJHTTHZ-UHFFFAOYSA-N",
+    "pubChemCid": 702,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.78967,
+      "unit": "g/mL",
+      "temperatureC": 20,
+      "condition": "纯物质液相，表列 20 °C 参考值"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "702",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/702",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "702",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/702",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "政府发布的目录条目标识",
+        "record": "64-17-5",
+        "url": "https://www.yw.gov.cn/art/2021/3/10/art_1229452554_1742898.html",
+        "licence": "official-document-fact",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "density",
+          "physicalState"
+        ],
+        "provider": "美国 NBS／NIST 技术出版物",
+        "record": "NIST TN 2162r1 · Table A1",
+        "url": "https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2162r1.pdf",
+        "licence": "US-PD-NIST-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:3776",
+    "nameZh": "异丙醇",
+    "nameEn": "Isopropanol",
+    "aliases": [],
+    "abbreviation": "IPA",
+    "cas": "67-63-0",
+    "formula": "C3H8O",
+    "mw": 60.1,
+    "smiles": "CC(C)O",
+    "inchiKey": "KFZMGEQAYNKOFK-UHFFFAOYSA-N",
+    "pubChemCid": 3776,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "3776",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3776",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "3776",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3776",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17824 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17824",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:180",
+    "nameZh": "丙酮",
+    "nameEn": "Acetone",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "67-64-1",
+    "formula": "C3H6O",
+    "mw": 58.08,
+    "smiles": "CC(=O)C",
+    "inchiKey": "CSCPPACGZOOCGX-UHFFFAOYSA-N",
+    "pubChemCid": 180,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.79027,
+      "unit": "g/mL",
+      "temperatureC": 20,
+      "condition": "纯物质液相，表列 20 °C 参考值"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "180",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/180",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "180",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/180",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15347 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15347",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "density",
+          "physicalState"
+        ],
+        "provider": "美国 NBS／NIST 技术出版物",
+        "record": "NIST TN 2162r1 · Table A1",
+        "url": "https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.2162r1.pdf",
+        "licence": "US-PD-NIST-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6342",
+    "nameZh": "乙腈",
+    "nameEn": "Acetonitrile",
+    "aliases": [
+      "ACN"
+    ],
+    "abbreviation": "MeCN",
+    "cas": "75-05-8",
+    "formula": "C2H3N",
+    "mw": 41.05,
+    "smiles": "CC#N",
+    "inchiKey": "WEVYAHXRMPXWCK-UHFFFAOYSA-N",
+    "pubChemCid": 6342,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.792914,
+      "unit": "g/mL",
+      "temperatureC": 10.0,
+      "condition": "纯物质饱和液相，源表 50 °F；按表列温度和饱和条件使用"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "6342",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6342",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "6342",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6342",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38472 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38472",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "physicalState",
+          "density"
+        ],
+        "provider": "美国海岸警卫队 CHRIS · NOAA CAMEO",
+        "record": "USCG CHRIS ATN §9.1 / §9.20 · 49.5 lb/ft³",
+        "url": "https://cameochemicals.noaa.gov/chris/ATN.pdf",
+        "licence": "US-PD-USCG-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:8028",
+    "nameZh": "四氢呋喃",
+    "nameEn": "Tetrahydrofuran",
+    "aliases": [],
+    "abbreviation": "THF",
+    "cas": "109-99-9",
+    "formula": "C4H8O",
+    "mw": 72.11,
+    "smiles": "C1CCOC1",
+    "inchiKey": "WYURNTSHIVDZCO-UHFFFAOYSA-N",
+    "pubChemCid": 8028,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.899917,
+      "unit": "g/mL",
+      "temperatureC": 10.0,
+      "condition": "纯物质饱和液相，源表 50 °F；按表列温度和饱和条件使用"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "8028",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8028",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "8028",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8028",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:26911 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:26911",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "physicalState",
+          "density"
+        ],
+        "provider": "美国海岸警卫队 CHRIS · NOAA CAMEO",
+        "record": "USCG CHRIS THF §9.1 / §9.20 · 56.18 lb/ft³",
+        "url": "https://cameochemicals.noaa.gov/chris/THF.pdf",
+        "licence": "US-PD-USCG-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:679",
+    "nameZh": "二甲基亚砜",
+    "nameEn": "Dimethyl sulfoxide",
+    "aliases": [],
+    "abbreviation": "DMSO",
+    "cas": "67-68-5",
+    "formula": "C2H6OS",
+    "mw": 78.14,
+    "smiles": "CS(=O)C",
+    "inchiKey": "IAZDPXIOMUYVGZ-UHFFFAOYSA-N",
+    "pubChemCid": 679,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "679",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/679",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "679",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/679",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:28262 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28262",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6228",
+    "nameZh": "N,N-二甲基甲酰胺",
+    "nameEn": "N,N-Dimethylformamide",
+    "aliases": [],
+    "abbreviation": "DMF",
+    "cas": "68-12-2",
+    "formula": "C3H7NO",
+    "mw": 73.09,
+    "smiles": "CN(C)C=O",
+    "inchiKey": "ZMXDDKWLCZADIW-UHFFFAOYSA-N",
+    "pubChemCid": 6228,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.959186,
+      "unit": "g/mL",
+      "temperatureC": 10.0,
+      "condition": "纯物质饱和液相，源表 50 °F；按表列温度和饱和条件使用"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "6228",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6228",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "6228",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6228",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17741 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17741",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "physicalState",
+          "density"
+        ],
+        "provider": "美国海岸警卫队 CHRIS · NOAA CAMEO",
+        "record": "USCG CHRIS DMF §9.1 / §9.20 · 59.88 lb/ft³",
+        "url": "https://cameochemicals.noaa.gov/chris/DMF.pdf",
+        "licence": "US-PD-USCG-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:8857",
+    "nameZh": "乙酸乙酯",
+    "nameEn": "Ethyl acetate",
+    "aliases": [],
+    "abbreviation": "EtOAc",
+    "cas": "141-78-6",
+    "formula": "C4H8O2",
+    "mw": 88.11,
+    "smiles": "CCOC(=O)C",
+    "inchiKey": "XEKOWRVHYACXOJ-UHFFFAOYSA-N",
+    "pubChemCid": 8857,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "8857",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8857",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "8857",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8857",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:27750 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:27750",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:1140",
+    "nameZh": "甲苯",
+    "nameEn": "Toluene",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "108-88-3",
+    "formula": "C7H8",
+    "mw": 92.14,
+    "smiles": "CC1=CC=CC=C1",
+    "inchiKey": "YXFVVABEGXRONW-UHFFFAOYSA-N",
+    "pubChemCid": 1140,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": "liquid",
+    "density": {
+      "value": 0.87589,
+      "unit": "g/mL",
+      "temperatureC": 10.0,
+      "condition": "纯物质饱和液相，源表 50 °F；按表列温度和饱和条件使用"
+    },
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "1140",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1140",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "1140",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1140",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17578 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17578",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "physicalState",
+          "density"
+        ],
+        "provider": "美国海岸警卫队 CHRIS · NOAA CAMEO",
+        "record": "USCG CHRIS TOL §9.1 / §9.20 · 54.68 lb/ft³",
+        "url": "https://cameochemicals.noaa.gov/chris/TOL.pdf",
+        "licence": "US-PD-USCG-factual",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:8078",
+    "nameZh": "环己烷",
+    "nameEn": "Cyclohexane",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-82-7",
+    "formula": "C6H12",
+    "mw": 84.16,
+    "smiles": "C1CCCCC1",
+    "inchiKey": "XDTMQSROBMDMFD-UHFFFAOYSA-N",
+    "pubChemCid": 8078,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "8078",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8078",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "8078",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8078",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:29005 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29005",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:8058",
+    "nameZh": "正己烷",
+    "nameEn": "n-Hexane",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-54-3",
+    "formula": "C6H14",
+    "mw": 86.18,
+    "smiles": "CCCCCC",
+    "inchiKey": "VLKZOEOYAKHREP-UHFFFAOYSA-N",
+    "pubChemCid": 8058,
+    "categories": [
+      "solvents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "8058",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8058",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "8058",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8058",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:29021 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29021",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  }
+]

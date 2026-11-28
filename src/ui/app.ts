@@ -24,6 +24,7 @@ import { preferences, setSearchCollapsed } from './preferences';
 import { selectRow, selectedRowId, subscribeSelection } from './selection';
 import { amountQuantity, calculationNotices, massQuantity, quantityText, volumeQuantity } from './format';
 import { mountReactionLocations } from './reaction-locations';
+import { workbenchDatabaseName } from './import/access';
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -86,6 +87,17 @@ export function initWorkbench(inventoryWriteBlock: () => string | null): void {
   mountInspector({ detail: byId<HTMLElement>('detail-panel'), issues: byId<HTMLElement>('issue-panel') }, locateRow);
   const reactionLocations = mountReactionLocations(searchPanel, byId('locator-top-status'), () => setSidebar(false), locateRow);
   byId<HTMLButtonElement>('btn-query-locations').addEventListener('click', () => { void reactionLocations.query(); });
+  const catalogButton = byId<HTMLButtonElement>('btn-compound-library');
+  let openCatalog: (() => void) | undefined;
+  catalogButton.onclick = async () => {
+    catalogButton.disabled = true;
+    try {
+      openCatalog ??= (await import('./compound-library')).mountCompoundLibrary(workbenchDatabaseName(), inventoryWriteBlock);
+      openCatalog();
+    } catch {
+      setMessage('化合物库载入失败，请重新打开工作台后重试。');
+    } finally { catalogButton.disabled = false; }
+  };
 
   function positionPanel(): void {
     const rect = columnsButton.getBoundingClientRect();

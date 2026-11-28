@@ -12,3 +12,7 @@
 | Go Windows 启动器所用运行时及标准库 | 1.27.4 | BSD 3-Clause 与随附声明 | Windows 版 [许可证索引](http://127.0.0.1:4173/licenses/) |
 
 Inter 使用 Google Fonts 的原始 Latin WOFF2 分发文件。字体声明在源码仓库的 `public/fonts/LICENSE-Inter.txt` 和离线包的 `dist/fonts/LICENSE-Inter.txt`。其余开发工具的许可证标识可在锁文件及对应 npm 包中查看。离线包仅分发构建后的应用和本机启动器。
+
+## 内置化合物数据
+
+数据字段涉及 ChEBI CC BY 4.0、PubChem 美国政府生成字段及物性参考来源。相应署名、许可证和转换说明随包分发。 [数据许可与署名](data/NOTICES.md) · [OpenFF MIT](data/OpenFF-LICENSE.txt)

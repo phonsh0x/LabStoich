@@ -55,6 +55,8 @@ try {
   const notices = [
     ['LabStoich-LICENSE.txt', join(root, 'LICENSE')],
     ['THIRD-PARTY-NOTICES.txt', join(root, 'THIRD-PARTY-NOTICES.md')],
+    ['Compound-Data-NOTICES.txt', join(root, 'data/NOTICES.md')],
+    ['OpenFF-LICENSE.txt', join(root, 'data/OpenFF-LICENSE.txt')],
     ['Inter-LICENSE.txt', join(root, 'public/fonts/LICENSE-Inter.txt')],
     ...['papaparse', 'xlsx', 'saxes', 'xmlchars'].map(name => [name + '.txt', join(root, 'third-party-licenses', name + '.txt')]),
     ...['LICENSE', 'PATENTS'].map(name => ['Go-' + name + '.txt', join(goRoot, name)]),

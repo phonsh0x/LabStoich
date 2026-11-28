@@ -1,0 +1,123 @@
+[
+  {
+    "id": "pubchem:15908",
+    "nameZh": "1-乙基-3-(3-二甲氨基丙基)碳二亚胺",
+    "nameEn": "1-Ethyl-3-(3-dimethylaminopropyl)carbodiimide",
+    "aliases": [
+      "EDCI"
+    ],
+    "abbreviation": "EDC",
+    "cas": null,
+    "formula": "C8H17N3",
+    "mw": 155.24,
+    "smiles": "CCN=C=NCCCN(C)C",
+    "inchiKey": "LMDZBCPBFSXMTL-UHFFFAOYSA-N",
+    "pubChemCid": 15908,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "15908",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/15908",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "15908",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/15908",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2723939",
+    "nameZh": "1-乙基-3-(3-二甲氨基丙基)碳二亚胺盐酸盐",
+    "nameEn": "1-Ethyl-3-(3-dimethylaminopropyl)carbodiimide hydrochloride",
+    "aliases": [
+      "EDCI",
+      "EDC HCl"
+    ],
+    "abbreviation": "EDC·HCl",
+    "cas": null,
+    "formula": "C8H18ClN3",
+    "mw": 191.7,
+    "smiles": "CCN=C=NCCCN(C)C.Cl",
+    "inchiKey": "FPQQSJJWHUJYPU-UHFFFAOYSA-N",
+    "pubChemCid": 2723939,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "盐酸盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "2723939",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2723939",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "record": "2723939",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2723939",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  }
+]

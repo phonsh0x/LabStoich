@@ -17,7 +17,7 @@ export interface FullBackupData {
 
 interface FullBackupPayload {
   readonly format: 'LabStoich-Backup';
-  readonly formatVersion: 2;
+  readonly formatVersion: 2 | 3;
   readonly kind: 'full';
   readonly applicationVersion: string;
   readonly databaseVersion: typeof DATABASE_VERSION;
@@ -105,7 +105,7 @@ async function digest(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
 
 export async function encodeFullBackup(data: FullBackupData, createdAt = new Date().toISOString()) {
   const payload: FullBackupPayload = {
-    format: 'LabStoich-Backup', formatVersion: 2, kind: 'full', applicationVersion: '0.0.0',
+    format: 'LabStoich-Backup', formatVersion: catalogFields(data) ? 3 : 2, kind: 'full', applicationVersion: '0.0.0',
     databaseVersion: DATABASE_VERSION, createdAt, data,
   };
   if (!isoTimestamp(createdAt)) throw new Error('备份创建时间无效');
@@ -133,11 +133,11 @@ export async function parseWorkbenchBackup(json: string): Promise<WorkbenchBacku
   checkJsonSize(json);
   const value: unknown = JSON.parse(json);
   if (!backupObject(value) || value.format !== 'LabStoich-Backup') throw new Error('不支持的备份格式');
-  if (value.formatVersion === 1) {
+  if (value.formatVersion === 1 || value.formatVersion === 4) {
     if (byteLength > MAX_BACKUP_BYTES) throw new Error('反应备份超过10MiB限制');
     return parseLegacyBackup(value);
   }
-  if (value.formatVersion !== 2) throw new Error('不支持的备份版本');
+  if (value.formatVersion !== 2 && value.formatVersion !== 3) throw new Error('不支持的备份版本');
   backupKeys(value, ['format', 'formatVersion', 'kind', 'applicationVersion', 'databaseVersion', 'createdAt', 'data', 'integrity']);
   if (value.databaseVersion !== DATABASE_VERSION || value.kind !== 'full'
     || typeof value.applicationVersion !== 'string' || !value.applicationVersion.trim()
@@ -149,5 +149,11 @@ export async function parseWorkbenchBackup(json: string): Promise<WorkbenchBacku
   backupKeys(integrity, ['algorithm', 'digest']);
   const payload = unverified as unknown as FullBackupPayload;
   if (await digest(encoder.encode(serializePayload(payload, signedZero))) !== integrity.digest) throw new Error('SHA-256 校验不匹配，文件可能已损坏');
-  return { ...payload, integrity: { algorithm: 'SHA-256', digest: integrity.digest }, data: validateFullBackupData(payload.data) };
+  const data = validateFullBackupData(payload.data);
+  if (value.formatVersion === 2 && catalogFields(data)) throw new Error('化合物库字段需要新版完整备份');
+  return { ...payload, integrity: { algorithm: 'SHA-256', digest: integrity.digest }, data };
+}
+
+function catalogFields(data: FullBackupData): boolean {
+  return data.reaction.schemaVersion === 2 || data.inventory.compounds.some(compound => compound.catalogCategories !== undefined);
 }

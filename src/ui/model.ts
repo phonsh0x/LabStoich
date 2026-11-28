@@ -196,7 +196,14 @@ function persistLayout(): void {
   }
 }
 
+export interface RowCompoundReference {
+  readonly id: string;
+  readonly source: string;
+  readonly density?: { readonly source: string; readonly temperatureC: number; readonly condition: string };
+}
+
 export interface ReagentRow extends CalculationRowInput {
+  compoundReference?: RowCompoundReference;
   purityKind: UiPurityKind;
   densitySelection: UiDensitySelection;
   rawInputs: Record<string, string>;
@@ -417,9 +424,24 @@ export function undoDelete(): boolean {
 export function updateRow(rowId: string, patch: Partial<ReagentRow>): void {
   const row = findRow(rowId);
   if (!row) return;
+  if (row.compoundReference && !Object.hasOwn(patch, 'compoundReference')) {
+    const identityChanged = (['name', 'cas', 'mw'] as const).some(key => patch[key] !== undefined && patch[key] !== row[key])
+      || patch.rawInputs?.mw !== undefined && patch.rawInputs.mw !== row.rawInputs.mw;
+    const densityChanged = patch.density !== undefined || patch.rawInputs?.density !== undefined && patch.rawInputs.density !== row.rawInputs.density;
+    const temperatureChanged = patch.temp !== undefined && patch.temp !== row.compoundReference.density?.temperatureC;
+    if (row.compoundReference.density && (identityChanged || densityChanged || temperatureChanged)) {
+      const { density: _, ...reference } = row.compoundReference;
+      row.compoundReference = reference;
+      if (!densityChanged) {
+        const { density: _raw, ...rawInputs } = patch.rawInputs ?? row.rawInputs;
+        patch = { ...patch, density: null, rawInputs };
+      }
+    }
+    if (identityChanged) delete row.compoundReference;
+  }
   if (!Object.hasOwn(patch, 'inventoryItemId') && ((patch.name !== undefined && patch.name !== row.name) || (patch.cas !== undefined && patch.cas !== row.cas) || (patch.bottle !== undefined && patch.bottle !== row.bottle))) patch = { ...patch, inventoryItemId: null };
   Object.assign(row, patch);
-  emit(patch.densitySelection ? 'structure' : 'value', rowId);
+  emit(patch.densitySelection || patch.compoundReference ? 'structure' : 'value', rowId);
 }
 
 export function setMode(rowId: string, mode: DoseMode): void {

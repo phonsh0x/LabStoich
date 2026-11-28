@@ -129,6 +129,7 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
         <span class="card-head-spacer"></span>
         <button type="button" class="btn btn--small btn--ghost" data-detail-action="locate">在表格中定位</button>
       </header>
+      ${row.compoundReference ? `<details><summary>已关联化合物来源</summary><p>${esc(row.compoundReference.id)} · ${esc(row.compoundReference.source)}</p>${row.compoundReference.density ? `<p>${esc(row.compoundReference.density.source)} · ${row.compoundReference.density.temperatureC} °C · ${esc(row.compoundReference.density.condition)}</p>` : ''}</details>` : ''}
       <div class="detail-grid">
         <label class="detail-field detail-field--wide">
           <span class="detail-label">试剂名称</span>
