@@ -47,6 +47,10 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   const topUndoButton = byId<HTMLButtonElement>('btn-undo-delete-top');
   const searchPanel = byId<HTMLElement>('search-panel');
   const searchToggle = byId<HTMLButtonElement>('btn-toggle-search');
+  const searchClose = byId<HTMLButtonElement>('btn-close-search');
+  const compactLayout = window.matchMedia('(max-width: 960px)');
+  let compactSearchOpen = false;
+  let searchOpener: HTMLElement = searchToggle;
   const reactionInput = byId<HTMLInputElement>('reaction-name');
   const summaryBaseName = byId<HTMLElement>('summary-base-name');
   const summaryBaseMeta = byId<HTMLElement>('summary-base-meta');
@@ -78,6 +82,7 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   function locateRow(rowId: string): void {
     const tr = tableHost.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(rowId)}"]`);
     if (!tr) return;
+    if (compactLayout.matches && compactSearchOpen) setSidebar(true, false);
     selectRow(rowId);
     tr.scrollIntoView({ block: 'nearest' });
     const input = tr.querySelector<HTMLInputElement>('input[data-field="name"]');
@@ -86,7 +91,11 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   }
   mountInspector({ detail: byId<HTMLElement>('detail-panel'), issues: byId<HTMLElement>('issue-panel') }, locateRow, editorBlocked);
   const reactionLocations = mountReactionLocations(searchPanel, byId('locator-top-status'), () => setSidebar(false), locateRow);
-  byId<HTMLButtonElement>('btn-query-locations').addEventListener('click', () => { void reactionLocations.query(); });
+  const queryLocationsButton = byId<HTMLButtonElement>('btn-query-locations');
+  queryLocationsButton.addEventListener('click', () => {
+    if (!compactSearchOpen) searchOpener = queryLocationsButton;
+    void reactionLocations.query();
+  });
   byId<HTMLButtonElement>('btn-reaction-concentration').onclick = () => {
     void import('./reaction-concentration-dialog').then(m => m.openReactionConcentration(editorBlocked))
       .catch(error => setMessage(error instanceof Error ? error.message : String(error)));
@@ -126,8 +135,8 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     renderColumnsPanel(panel, closePanel);
   }
 
-  function applySearchState(collapsed: boolean): void {
-    searchPanel.classList.toggle('is-closed', collapsed);
+  function applySearchState(): void {
+    const collapsed = compactLayout.matches ? !compactSearchOpen : preferences().searchCollapsed;
     document.body.classList.toggle('search-closed', collapsed);
     searchToggle.setAttribute('aria-expanded', String(!collapsed));
     searchToggle.setAttribute('aria-label', collapsed ? '展开库存检索' : '收起库存检索');
@@ -135,9 +144,17 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     searchToggle.dataset['collapsed'] = String(collapsed);
   }
 
-  function setSidebar(collapsed: boolean): void {
+  function setSidebar(collapsed: boolean, restoreFocus = true): void {
+    if (compactLayout.matches) {
+      if (compactSearchOpen === !collapsed) return;
+      compactSearchOpen = !collapsed;
+      applySearchState();
+      if (!collapsed) searchClose.focus();
+      else if (restoreFocus) searchOpener.focus();
+      return;
+    }
     if (preferences().searchCollapsed !== collapsed) setSearchCollapsed(collapsed);
-    applySearchState(collapsed);
+    applySearchState();
   }
 
   function renderStatus(): void {
@@ -252,7 +269,17 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     resetLayout();
   });
 
-  searchToggle.addEventListener('click', () => setSidebar(!preferences().searchCollapsed));
+  searchToggle.addEventListener('click', () => {
+    if (!compactSearchOpen) searchOpener = searchToggle;
+    setSidebar(compactLayout.matches ? compactSearchOpen : !preferences().searchCollapsed);
+  });
+  searchClose.addEventListener('click', () => setSidebar(true));
+  compactLayout.addEventListener('change', () => {
+    const focusWasInRail = searchPanel.contains(document.activeElement);
+    compactSearchOpen = false;
+    applySearchState();
+    if (focusWasInRail && (compactLayout.matches || preferences().searchCollapsed)) searchToggle.focus();
+  });
 
   autoUnit.addEventListener('change', () => {
     setAutoUnit(autoUnit.checked);
@@ -274,6 +301,8 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     if (event.key === 'Escape' && panelOpen) {
       closePanel();
       columnsButton.focus();
+    } else if (event.key === 'Escape' && compactSearchOpen && !document.querySelector('dialog:modal')) {
+      setSidebar(true);
     }
   });
 
@@ -281,8 +310,7 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     if (panelOpen) positionPanel();
   });
 
-  const renderPreferences = () => applySearchState(preferences().searchCollapsed);
-  window.addEventListener('labstoich:preferences-restored', renderPreferences);
-  renderPreferences();
+  window.addEventListener('labstoich:preferences-restored', applySearchState);
+  applySearchState();
   renderStatus();
 }

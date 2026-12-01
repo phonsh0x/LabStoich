@@ -787,6 +787,13 @@ button {
 .project-editor input:not([type=checkbox]), .project-editor select, .project-editor textarea { width: 100%; }
 .project-editor .project-toolbar { display: flex; gap: .5rem; margin-top: 1rem; }
 .project-editor fieldset { min-inline-size: 0; margin-block: .75rem; padding-block: .4rem; }
+.experiment-yield-entry { margin-block: var(--space-4); }
+.experiment-product-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 0 var(--space-5);
+}
+.project-editor .experiment-product-fields label { margin: var(--space-3) 0; }
 @media (min-width: 1440px) {
   .workspace.projects-open { grid-template-columns: var(--project-width, 230px) minmax(0, 1fr) var(--rail-w); }
   body.search-closed .workspace.projects-open { grid-template-columns: var(--project-width, 230px) minmax(0, 1fr); }
@@ -1158,6 +1165,7 @@ tr.row--selected .baseline-choose,
 
 .cell-input--dose {
   width: 70px;
+  min-width: 0;
   padding-right: 2px;
 }
 
@@ -1167,6 +1175,11 @@ tr.row--selected .baseline-choose,
   justify-content: flex-end;
   gap: 3px;
 }
+
+.quantity-line { line-height: 1.2; white-space: nowrap; }
+.quantity-basis { color: var(--muted); font-size: 10px; margin-inline-end: 3px; white-space: nowrap; }
+.quantity-actual { color: var(--ink-2); font-size: 11px; }
+.quantity-subline { display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; }
 
 .density-edit {
   display: inline-flex;
@@ -1372,6 +1385,8 @@ tr.row--selected .row-delete,
   background: var(--surface-rail);
   border-left: 1px solid var(--hairline);
 }
+
+.rail-compact-controls { display: none; }
 
 .rail-section {
   min-width: 0;
@@ -2237,6 +2252,25 @@ dialog::backdrop {
     --rail-w: 300px;
   }
 
+  .topbar {
+    gap: 10px;
+    grid-template-columns: auto minmax(0, 140px) minmax(0, 1fr);
+  }
+
+  .toolbar > .btn:not(.btn--icon),
+  .backup-menu > summary,
+  .locator-toolbar > .btn { padding-inline: 7px; }
+
+  .locator-toolbar { flex: none; }
+
+  .reaction-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .brand-sub,
   .locator-top-status {
     display: none;
@@ -2253,7 +2287,22 @@ dialog::backdrop {
   }
 
   .rail {
-    display: none;
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 9;
+    width: min(100%, var(--rail-w));
+    box-shadow: var(--shadow-pop);
+  }
+
+  .rail-search { max-height: none; }
+  .rail-detail { min-height: 0; max-height: 30%; }
+  .rail-issues { max-height: 18%; }
+
+  .rail-compact-controls {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-2) var(--space-5);
+    border-bottom: 1px solid var(--hairline);
   }
 
   .topbar {

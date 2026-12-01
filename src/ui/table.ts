@@ -214,12 +214,28 @@ function purityAssumptionNote(assumption: RowCalculation['purityAssumption']): s
 }
 
 function mmolMarkup(ctx: RowContext): string {
-  const value = amountQuantity(ctx.result.mmol);
-  return quantityMarkup(value, 'mmol', ctx.result.issue) + (value && ctx.baseline ? purityAssumptionNote(ctx.result.purityAssumption) : '');
+  const { row, result, baseline } = ctx;
+  const showPlan = !baseline || state.plan?.baseline || state.plan?.fixed.some(item => item.rowId === row.id);
+  const actual = amountQuantity(result.actualMmol);
+  const actualLabel = '<span class="quantity-basis">实际</span>';
+  if (!showPlan) {
+    return actualLabel + quantityMarkup(actual, 'mmol', result.issue)
+      + (actual ? purityAssumptionNote(result.purityAssumption) : '');
+  }
+  const actualTitle = actual ? purityAssumptionText(result.purityAssumption) ?? '实际有效量' : '缺少实际用量或有效量计算依据';
+  return '<div class="quantity-line"><span class="quantity-basis">计划</span>' + quantityMarkup(amountQuantity(result.mmol), 'mmol', result.issue)
+    + `</div><div class="quantity-line quantity-actual" title="${esc(actualTitle)}">${actualLabel}${esc(quantityText(actual))}</div>`;
 }
 function doseMarkup(ctx: RowContext, issue: string | null): string {
-  const value = ctx.row.mode === 'volume' ? volumeQuantity(ctx.result.volumeUL, state.autoUnit) : massQuantity(ctx.result.massMg, state.autoUnit);
-  return quantityMarkup(value, ctx.row.mode, issue) + (value ? purityAssumptionNote(ctx.result.purityAssumption) : '');
+  const { row, result } = ctx;
+  const volume = row.mode === 'volume';
+  const value = volume ? volumeQuantity(result.volumeUL, state.autoUnit) : massQuantity(result.massMg, state.autoUnit);
+  const actual = volume ? volumeQuantity(row.actualVolumeUL, state.autoUnit) : massQuantity(row.actualMassMg, state.autoUnit);
+  const note = value ? purityAssumptionNote(result.purityAssumption) : '';
+  return '<div class="quantity-line"><span class="quantity-basis">计划</span>' + quantityMarkup(value, row.mode, issue) + '</div>'
+    + (actual
+      ? `<div class="quantity-line quantity-subline">${note}<span class="quantity-actual"><span class="quantity-basis">实际</span>${esc(quantityText(actual))}</span></div>`
+      : note);
 }
 function headerCell(id: ColumnId, columns: readonly ColumnId[]): string {
   const def = column(id);
@@ -304,6 +320,7 @@ function cellHtml(id: ColumnId, ctx: RowContext, issue: string | null): string {
             : `第 ${index + 1} 行实际体积，单位微升`;
         return `<td data-col="dose" class="td td--right td--dose td--baseline-dose${columnsFirst(id, ctx) ? ' td--first' : ''}">
             <div class="dose-edit">
+              <span class="quantity-basis">实际</span>
               <input class="cell-input cell-input--num cell-input--dose" data-field="actual" data-row="${row.id}" data-focus="actual:${row.id}" type="text" inputmode="decimal" value="${esc(value)}" aria-label="${label}" placeholder="待填写" autocomplete="off">
               <span class="cell-unit">${unit}</span>
             </div>
@@ -433,7 +450,7 @@ export function renderTable(): void {
       : state.rows.map((row, index) => bodyRow(row, index, results.get(row.id)!, columns)).join('');
 
   container.innerHTML = `<table class="dose-table" style="width:${total}px;min-width:${total}px">
-      <caption class="visually-hidden">投料表格：明确选定基准行并填写实际投料；其余行显示计划称量或体积。用 Tab 进入单元格，聚焦表头手柄后按 Alt 加左右方向键移动列。</caption>
+      <caption class="visually-hidden">投料表格：物质的量区分计划量与实际有效量。投料结果区分计划用量与实际称量或体积。用 Tab 进入单元格，聚焦表头手柄后按 Alt 加左右方向键移动列。</caption>
       <colgroup>${colgroup}<col style="width:${ACTION_WIDTH}px"></colgroup>
       <thead>
         <tr>${head}<th scope="col" class="th th--actions"><span class="visually-hidden">行操作</span></th></tr>

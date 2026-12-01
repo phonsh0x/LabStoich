@@ -69,7 +69,7 @@
 }
 .structure-canvas canvas:active { cursor: grabbing; }
 .structure-inspector {
-  min-height: 300px; max-height: min(71vh, 670px); overflow: auto;
+  min-width: 0;
   border-left: 1px solid var(--hairline);
 }
 .structure-inspector figure { margin: 5px 0; }
@@ -100,9 +100,39 @@
 .structure-calculation th, .structure-calculation td { text-align: left; border-bottom: 1px solid var(--hairline); padding: 4px; font-size: 12px; }
 .structure-calculation output { display: block; margin-top: 8px; color: var(--mass); font-weight: 650; }
 .structure-calculation > label { max-width: 250px; }
+@media (min-width: 981px) and (min-height: 600px) {
+  .structure-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .structure-workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .structure-nav { overflow: auto; }
+  .structure-preview, .structure-canvas {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .structure-canvas { flex: 1 1 auto; }
+  .structure-canvas canvas { flex: 1 1 auto; min-height: 0; }
+  .structure-inspector {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .structure-material figure img { height: 70px; }
+  .structure-material .structure-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 6px;
+  }
+}
 @media (max-width: 980px) {
   .structure-workspace { grid-template-columns: minmax(160px, .62fr) minmax(0, 1.38fr); }
-  .structure-inspector { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hairline); max-height: none; }
+  .structure-inspector { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hairline); }
 }
 @media (max-width: 590px) {
   .structure-dialog, .structure-calculation { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 10px; }

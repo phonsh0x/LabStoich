@@ -80,9 +80,17 @@ function withScale(draft: ReactionDraft, scale: PlannedAmount | null): ReactionD
   return { ...draft, schemaVersion: draft.schemaVersion === 4 ? 4 : 3, plan: { ...draft.plan, baseline: scale, fixed: draft.plan?.fixed ?? [] } };
 }
 
+const productInputLabels: Partial<Record<ExperimentField, string>> = {
+  productMass: '实际收得质量（mg）',
+  productAmount: '手动记录的实际产物量（mmol）',
+  theoreticalYield: '手动记录的理论产物量（mmol）',
+  automaticProductMmol: '自动产率用产物量（mmol，代替收得质量）',
+  yieldBasis: '手动产率的参考底物及计量关系',
+};
+
 function fieldsForExperiment(experiment: Experiment, keys: readonly ExperimentField[]): Field[] {
   return keys.map(key => ({
-    key, label: experimentLabels[key], value: experiment[key] ?? '',
+    key, label: productInputLabels[key] ?? experimentLabels[key], value: experiment[key] ?? '',
     kind: key === 'date' ? 'date' : numericExperimentFields.has(key) ? 'number'
       : ['number', 'product', 'formula'].includes(key) ? 'text' : 'textarea',
     group: key.startsWith('planned') ? '计划条件' : key.startsWith('actual') ? '实际条件'
@@ -362,6 +370,13 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     const workspace = actions.blocked() ? snapshot! : await actions.savedSnapshot();
     record = workspace.records.find(row => row.id === record.id) ?? record;
     let setup: YieldSetup | undefined = record.experiment.yieldSetup;
+    const read = (data: FormData) => {
+      const details = readExperiment(data, experimentFields);
+      if (setup && details.productMass !== undefined && details.automaticProductMmol !== undefined) {
+        throw new Error('自动产率只能填写收得质量或替代产物量中的一项。');
+      }
+      return details;
+    };
     const { mountReactionYield } = await import('./reaction-yield');
     const project = workspace.head.projects.find(item => item.id === record.projectId)!;
     const series = workspace.head.series.find(item => item.id === record.seriesId);
@@ -373,10 +388,9 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       { key: 'status', label: '实验状态', value: record.experiment.status ?? '草稿',
         choices: reactionStatuses.map(status => [status, status]), group: '实验信息' },
       ...fieldsForExperiment(record.experiment, experimentFields),
-    ], '保存实验详情', summary, actions.blocked(), data => readExperiment(data, experimentFields),
+    ], '保存实验详情', summary, actions.blocked(), read,
     host => {
-      mountReactionYield(host, record, data => readExperiment(data, experimentFields),
-        () => setup, next => { setup = next; }, toolCompounds, actions.blocked());
+      mountReactionYield(host, record, read, () => setup, next => { setup = next; }, toolCompounds, actions.blocked());
       if (origin) appendRouteExperimentSummary(host, origin);
       if (record.experiment.recipeUses?.length) {
         const recipes = node('fieldset');
@@ -397,13 +411,10 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       }
     });
     if (!form) return;
-    const details = readExperiment(form, experimentFields);
+    const details = read(form);
     if (setup) details.yieldSetup = setup;
     if (record.experiment.recipeUses) details.recipeUses = structuredClone(record.experiment.recipeUses);
     if (origin) details.routeSnapshot = origin;
-    if (setup && details.productMass !== undefined && details.automaticProductMmol !== undefined) {
-      throw new Error('自动产率只能选择一个实际产物用量输入。');
-    }
     await mutate(data => {
       const item = data.records.find(candidate => candidate.id === record.id)!;
       item.experiment = details;
