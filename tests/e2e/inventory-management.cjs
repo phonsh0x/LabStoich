@@ -162,7 +162,7 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     assert.equal(inventory.batches.length, production ? 2 : 1);
     if (production) {
       assert.ok(inventory.items.some(item => item.bottleNumber === 'XLSX-A1'));
-      assert.deepEqual(await page.evaluate(async () => (await indexedDB.databases()).map(database => [database.name, database.version])), [['labstoich-reactions', 3]]);
+      assert.deepEqual(await page.evaluate(async () => (await indexedDB.databases()).map(database => [database.name, database.version])), [['labstoich-reactions', 4]]);
       const second = await context.newPage();
       await second.goto(url);
       await ready(second);
