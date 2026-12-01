@@ -1,12 +1,13 @@
-import { DATABASE_VERSION, INVENTORY_META_KEY, INVENTORY_STORES } from './database';
+import { DATABASE_VERSION, INVENTORY_META_KEY, INVENTORY_STORES, ROUTE_STORE } from './database';
 import { validateFullBackupData, type FullBackupData } from './full-backup';
 import { inventoryTransactions, metadata, readInventoryArchiveFromTransaction, request } from './inventory-transactions';
 import { InventoryStoreError, type ImportBatch, type InventoryArchive } from './inventory-types';
 import { JOURNAL_KEY, parseReactionDraft, reconcileReactionDraft, serializeReactionDraft, type ReactionDraft } from './reaction-draft';
 import { DEFAULT_PROJECT, preserveCounters, reactionRecord } from '../history/workspace';
 import { bumpWorkspace, readWorkspace, saveWorkspace, workspaceStores } from './workspace-storage';
+import { requireRouteArchive } from './route-evidence';
 
-const stores = [...workspaceStores, ...INVENTORY_STORES] as const;
+const stores = [...workspaceStores, ROUTE_STORE, ...INVENTORY_STORES] as const;
 const archiveStores = {
   compounds: 'compounds', inventoryItems: 'items', densityReferences: 'densityReferences',
   inventoryDensityBindings: 'densityBindings', importBatches: 'batches', importOrigins: 'origins',
@@ -59,6 +60,7 @@ export interface RestorePreview {
   readonly local: LocalState;
   readonly workspaceRevision?: number;
   readonly workspaceCount?: number;
+  readonly routeCount?: number;
 }
 
 function draftIdentity(draft: ReactionDraft | null): string | null {
@@ -113,8 +115,10 @@ export function createFullBackupStorage(factory: IDBFactory, databaseName: strin
   }
 
   const snapshot = () => consistentRead(async (tx, local) => {
-    const [reaction, inventory, workspace] = await Promise.all([readDraft(tx, local), readInventoryArchiveFromTransaction(tx), readWorkspace(tx)]);
-    return { draft: reaction.draft, inventory, workspace };
+    const [reaction, inventory, workspace, evidence] = await Promise.all([readDraft(tx, local), readInventoryArchiveFromTransaction(tx),
+      readWorkspace(tx), request(tx.objectStore(ROUTE_STORE).getAll())]);
+    const routes = requireRouteArchive(evidence, workspace?.head.routes ?? []);
+    return { draft: reaction.draft, inventory, workspace, routes };
   });
 
   const preview = () => consistentRead(async (tx, local): Promise<RestorePreview> => {
@@ -126,7 +130,8 @@ export function createFullBackupStorage(factory: IDBFactory, databaseName: strin
     ]);
     const inventory = Object.fromEntries(counts) as Record<ArchiveStore, number>;
     return { draft: reaction.draft, inventoryRevision: meta.inventoryRevision, local, inventory: { ...inventory, receipts: countReceipts(batches) },
-      ...(workspace ? { workspaceRevision: workspace.head.revision, workspaceCount: workspace.records.length } : {}) };
+      ...(workspace ? { workspaceRevision: workspace.head.revision, workspaceCount: workspace.records.length,
+        routeCount: workspace.head.routes?.length ?? 0 } : {}) };
   });
 
   async function replace(data: FullBackupData, expected: RestorePreview) {
@@ -157,7 +162,9 @@ export function createFullBackupStorage(factory: IDBFactory, databaseName: strin
         if (live) preserveCounters(restored.head, live.head);
         restored.head.revision = Math.max(restored.head.revision, expected.workspaceRevision ?? 0);
         bumpWorkspace(restored.head);
-        await request(tx.objectStore('reactionRecords').clear());
+        const routes = tx.objectStore(ROUTE_STORE);
+        await Promise.all([request(tx.objectStore('reactionRecords').clear()), request(routes.clear())]);
+        await addArchiveRecords(routes, validated.routes ?? []);
         saveWorkspace(tx, restored, null);
       } else if (live) {
         const restored = structuredClone(live);

@@ -26,7 +26,11 @@ export function mountReactionYield(form: HTMLFormElement, record: ReactionRecord
     void Promise.resolve().then(execute).catch(e => { result.textContent = e instanceof Error ? e.message : String(e); });
   });
   if (!readOnly) {
-    let productSource: string | undefined;
+    const source = record.experiment.routeSnapshot;
+    let productSource = source && source.target.name === record.experiment.product
+      && (source.target.formula ?? '') === (record.experiment.formula ?? '')
+      && source.target.mw === Number(record.experiment.productMw)
+      ? '路线 ' + source.name + ' · 步骤 ' + source.stepId + ' · 已确认产物快照' : undefined;
     form.addEventListener('input', event => {
       const field = event.target;
       if (!(field instanceof HTMLInputElement) || !['product', 'formula', 'productMw'].includes(field.name)) return;
@@ -86,6 +90,9 @@ async function confirmReactionBasis(record: ReactionRecord, previous: YieldSetup
     return coefficient === undefined ? [] : [{ row, coefficient: quantity(coefficient, '原料化学计量系数') }];
   });
   if (!selected.length || selected.length > 100) throw new Error('请选择 1–100 个参与计算的反应物');
+  if (record.experiment.routeSnapshot && !selected.some(({ row }) => row.id === draft.baselineReagentId)) {
+    throw new Error('请先在投料表选定参考底物，并填写该行的产率计量系数。');
+  }
   const catalog = selected.some(({ row }) => row.compoundReference) ? await load() : [];
   const reactants: YieldReactantSnapshot[] = selected.map(({ row, coefficient }) => {
     const actual = basis === 'actual' ? effectiveActual(row) : null;

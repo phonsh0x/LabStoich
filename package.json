@@ -1,6 +1,6 @@
 {
   "name": "labstoich",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -24,6 +24,7 @@
   },
   "devDependencies": {
     "@types/papaparse": "5.5.2",
+    "openchemlib": "9.26.0",
     "typescript": "7.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.0"

@@ -1,5 +1,6 @@
 import { validRecipeUses, type RecipeUse } from './recipes';
 import { validYieldSetup, type YieldSetup } from './yield-record';
+import { validRouteExperimentSnapshot, type RouteExperimentSnapshot } from './structure-route';
 
 export const reactionStatuses = ['草稿', '计划中', '进行中', '已完成', '已终止'] as const;
 export const experimentLabels = {
@@ -16,7 +17,7 @@ export const experimentLabels = {
   yield: '实际产率（%，手动记录）', yieldBasis: '产率依据（参考底物及化学计量关系）', appearance: '产物状态与外观',
 } as const;
 export type ExperimentField = keyof typeof experimentLabels;
-export type Experiment = Partial<Record<ExperimentField, string>> & { status?: typeof reactionStatuses[number]; yieldSetup?: YieldSetup; recipeUses?: RecipeUse[] };
+export type Experiment = Partial<Record<ExperimentField, string>> & { status?: typeof reactionStatuses[number]; yieldSetup?: YieldSetup; recipeUses?: RecipeUse[]; routeSnapshot?: RouteExperimentSnapshot };
 export const experimentFields = Object.keys(experimentLabels) as ExperimentField[];
 export const reusableFields = ['purpose', 'plannedTemperature', 'plannedTime', 'plannedSolvent', 'plannedAtmosphere', 'plannedNotes'] as const;
 export const numericExperimentFields = new Set<ExperimentField>(['productMw', 'productMass', 'productAmount', 'theoreticalYield', 'yield', 'productMassPurity', 'automaticProductMmol']);
@@ -36,6 +37,7 @@ export function validExperiment(value: unknown): value is Experiment {
   return Object.entries(value).every(([key, input]) => {
     if (key === 'recipeUses') return validRecipeUses(input);
     if (key === 'yieldSetup') return validYieldSetup(input);
+    if (key === 'routeSnapshot') return validRouteExperimentSnapshot(input);
     if (key === 'status') return reactionStatuses.some(status => status === input);
     if (!Object.hasOwn(experimentLabels, key) || typeof input !== 'string' || input.length > 8192) return false;
     if (key === 'date') return validDate(input);

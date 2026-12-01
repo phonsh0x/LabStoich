@@ -95,7 +95,8 @@ func (site *staticSite) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	contentType := map[string]string{
 		".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
-		".js": "text/javascript; charset=utf-8", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
+		".js": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8",
+		".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8",
 	}[path.Ext(target)]
 	if contentType == "" {
 		http.Error(w, "资源不存在", http.StatusNotFound)

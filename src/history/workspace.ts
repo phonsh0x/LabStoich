@@ -2,6 +2,7 @@ import type { Recipe } from './recipes';
 import type { ReactionDraft } from '../storage/reaction-draft';
 import type { Experiment } from './experiment';
 import { exact } from './reaction-plan';
+import type { RouteReference, StructureRoute } from './structure-route';
 
 export const DEFAULT_PROJECT = 'default-project';
 export const projectShort = /^[A-Za-z0-9][A-Za-z0-9_-]{0,15}$/;
@@ -27,6 +28,7 @@ export interface ReactionRecord {
   favorite: boolean;
   archived: boolean;
   experiment: Experiment;
+  route?: RouteReference;
   draft: ReactionDraft;
 }
 export interface ReactionTemplate {
@@ -50,6 +52,7 @@ export interface WorkspaceHead {
   counters: ReactionNamingCounter[];
   templates: ReactionTemplate[];
   recipes?: Recipe[];
+  routes?: StructureRoute[];
   panel: { hidden: boolean; width: number; collapsed: string[]; compactOpen?: boolean };
 }
 export interface WorkspaceSnapshot { head: WorkspaceHead; records: ReactionRecord[] }
@@ -114,6 +117,7 @@ export function removeProject(workspace: WorkspaceSnapshot, projectId: string): 
     record.projectId = DEFAULT_PROJECT;
     record.seriesId = null;
   }
+  for (const route of workspace.head.routes ?? []) if (route.projectId === projectId) route.projectId = DEFAULT_PROJECT;
   workspace.head.projects = workspace.head.projects.filter(item => item.id !== projectId);
   for (const series of workspace.head.series.filter(item => item.projectId === projectId)) removeSeries(workspace, series.id);
   workspace.head.panel.collapsed = workspace.head.panel.collapsed.filter(id => id !== projectId);

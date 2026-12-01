@@ -41,7 +41,7 @@ try {
     copyFileSync(join(source, name), join(stage, name));
   }
   for (const [name, hash] of Object.entries(manifest)) {
-    if (!/^dist\/(?:index\.html|assets\/[A-Za-z0-9_-]+\.(?:js|css)|fonts\/[A-Za-z0-9_.-]+\.(?:txt|woff2))$/.test(name)) {
+    if (!/^dist\/(?:index\.html|assets\/[A-Za-z0-9_-]+\.(?:js|css)|assets\/resources-[A-Za-z0-9_-]+\.json|fonts\/[A-Za-z0-9_.-]+\.(?:txt|woff2))$/.test(name)) {
       throw new Error('无效的生产资源路径：' + name);
     }
     const bytes = readFileSync(join(root, name));
@@ -59,7 +59,7 @@ try {
     ['Compound-Data-NOTICES.txt', join(root, 'data/NOTICES.md')],
     ['OpenFF-LICENSE.txt', join(root, 'data/OpenFF-LICENSE.txt')],
     ['Inter-LICENSE.txt', join(root, 'public/fonts/LICENSE-Inter.txt')],
-    ...['papaparse', 'xlsx', 'saxes', 'xmlchars'].map(name => [name + '.txt', join(root, 'third-party-licenses', name + '.txt')]),
+    ...['papaparse', 'xlsx', 'saxes', 'xmlchars', 'openchemlib-js', 'openchemlib-core'].map(name => [name + '.txt', join(root, 'third-party-licenses', name + '.txt')]),
     ...['LICENSE', 'PATENTS'].map(name => ['Go-' + name + '.txt', join(goRoot, name)]),
     ...['crypto', 'net', 'sys', 'text'].flatMap(module => ['LICENSE', 'PATENTS'].map(name =>
       ['Go-x-' + module + '-' + name + '.txt', join(goRoot, 'src/vendor/golang.org/x', module, name)]))

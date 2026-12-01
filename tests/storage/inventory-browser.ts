@@ -1,4 +1,4 @@
-import { DATABASE_NAME, DATABASE_VERSION, INVENTORY_STORES, REACTION_STORES, openDatabase } from '../../src/storage/database';
+import { DATABASE_NAME, DATABASE_VERSION, INVENTORY_STORES, REACTION_STORES, ROUTE_STORE, openDatabase } from '../../src/storage/database';
 import { createInventoryRepository } from '../../src/storage/inventory-repository';
 import { defaultLayout, LAYOUT_STORAGE_KEY, state } from '../../src/ui/model';
 import { batchPlan, bottle, compound, density } from './inventory-fixtures';
@@ -126,7 +126,7 @@ export async function exerciseRepository() {
   const repo = createInventoryRepository(indexedDB, repoName);
   const db = await openDatabase(indexedDB, repoName);
   same(db.version, DATABASE_VERSION, '新建数据库直接使用当前版本');
-  same([...db.objectStoreNames].sort(), ['drafts', ...INVENTORY_STORES, ...REACTION_STORES].sort(), '新建对象仓库完整');
+  same([...db.objectStoreNames].sort(), ['drafts', ...INVENTORY_STORES, ...REACTION_STORES, ROUTE_STORE].sort(), '新建对象仓库完整');
   const indexes = db.transaction(['compounds', 'inventoryItems', 'importBatches', 'importOrigins'], 'readonly');
   same(indexes.objectStore('compounds').index('cas').unique, false, 'CAS 无唯一约束');
   same(indexes.objectStore('importBatches').index('planFingerprint').unique, true, '导入计划唯一');

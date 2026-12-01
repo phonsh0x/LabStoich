@@ -10,10 +10,27 @@ import { aliasesByIdentity, defaultReactionSearch, findReactions, type ReactionS
 import type { Compound } from '../chemistry/types';
 import type { PlannedAmount, ReactionPlan } from '../history/reaction-plan';
 import type { ReactionDraft } from '../storage/reaction-draft';
+import type { StructureRoute } from '../history/structure-route';
+import type { StructureConfirmationSnapshot } from '../structure-import/session';
+import { encodeRouteEvidence, type RouteSave } from '../storage/route-evidence';
 import { calculateWorkbench } from './calculation';
 import { blankReactionRow, setReactionPlan, state } from './model';
 import { copyPlanDraft } from './reaction-copy';
 import { button, formDialog, node, value, type Field } from './project-dialog';
+
+function appendRouteExperimentSummary(host: HTMLElement, origin: NonNullable<Experiment['routeSnapshot']>) {
+  const section = node('fieldset'), details = node('details');
+  section.append(node('legend', '路线材料快照'));
+  details.append(node('summary', origin.file + ' · ' + origin.engine));
+  const materials = [origin.target, ...origin.reactants.map(entry => entry.material)];
+  for (const [index, material] of materials.entries()) {
+    const form = Object.values(material.form).filter(Boolean).join(' · ') || '图示形态';
+    const status = { 'user-reviewed': '图示身份已复核', candidate: '身份候选', withheld: '身份待核对' }[material.identityStatus];
+    details.append(node('p', [index ? '原料' : '目标产物', material.name, material.formula ?? '仅有质量依据',
+      material.mw + ' g/mol', form, status, material.sourceText].filter(Boolean).join(' · ')));
+  }
+  section.append(details); host.append(section);
+}
 
 type Change = (snapshot: WorkspaceSnapshot) => void;
 export interface ProjectPanelActions {
@@ -21,6 +38,9 @@ export interface ProjectPanelActions {
   change(update: Change): Promise<void>;
   savedSnapshot(): Promise<WorkspaceSnapshot>;
   compounds(): Promise<readonly Compound[]>;
+  routeWriteBlock(): string | null;
+  loadRoute(id: string): Promise<{ summary: StructureRoute; snapshot: StructureConfirmationSnapshot }>;
+  changeRoutes(update: Change, save?: RouteSave): Promise<void>;
 }
 
 function addReaction(snapshot: WorkspaceSnapshot, target: Destination, reusable?: ReactionDraft,
@@ -185,6 +205,72 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       },
     });
   });
+  document.getElementById('btn-structure-import')!.onclick = () => run(() => openStructure());
+  async function openStructure(projectId?: string, routeId?: string) {
+    const [{ openStructureImport }, stored] = await Promise.all([
+      import('./structure-import/index'), routeId ? actions.loadRoute(routeId) : Promise.resolve(undefined),
+    ]);
+    openStructureImport(async () => {
+      const [{ loadCatalog }, { isCustomCompound }] = await Promise.all([import('../catalog/library'), import('../catalog/custom')]);
+      const catalog = loadCatalog().entries;
+      const local = (await actions.compounds()).filter(isCustomCompound);
+      return [
+        ...catalog.map(entry => ({ origin: 'builtin-catalog' as const, compound: entry.compound,
+          ...(entry.record?.form.solvate ? { solvate: entry.record.form.solvate } : {}) })),
+        ...local.map(compound => ({ origin: 'custom-catalog' as const, compound })),
+      ];
+    }, {
+      ...(projectId ? { projectId } : {}), ...(stored ? { stored } : {}),
+      editor: {
+        projects: () => snapshot?.head.projects ?? [],
+        blocked: actions.routeWriteBlock,
+        save: async (confirmation, projectId, name, previous) => {
+          const summary: StructureRoute = { id: confirmation.sessionId, projectId, name, archived: false,
+            revision: (previous?.revision ?? 0) + 1, stepIds: confirmation.steps.map(step => step.id) };
+          await actions.changeRoutes(() => {}, { summary, expected: previous?.revision ?? null,
+            evidence: encodeRouteEvidence(summary.id, confirmation) });
+          return summary;
+        },
+        create: async (route, stepId, ids, requestId) => {
+          const [{ StructureImportSession }, { createRouteExperiment }, stored] = await Promise.all([
+            import('../structure-import/session'), import('../structure-import/route-experiment'), actions.loadRoute(route.id),
+          ]);
+          if (stored.summary.revision !== route.revision) throw new Error('路线已变更，请重新打开后新建实验。');
+          const session = StructureImportSession.resume(stored.snapshot);
+          await actions.changeRoutes(data => { createRouteExperiment(data, route, session, stepId, ids, requestId); closeCompact(data); });
+        },
+        experiments: (routeId, stepId) => snapshot?.records.filter(record => record.route?.routeId === routeId
+          && record.route.stepId === stepId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) ?? [],
+        openExperiment: record => run(() => experiment(record)),
+      },
+    });
+  }
+
+  function routeList(project: Project, routes: readonly StructureRoute[]) {
+    const group = node('details');
+    group.open = true;
+    group.append(node('summary', '合成路线 · ' + routes.length + ' 条'));
+    if (!project.archived) group.append(button('导入路线到此项目', () => run(() => openStructure(project.id))));
+    const list = node('ul');
+    for (const route of routes) {
+      const entry = node('li');
+      const open = button('打开路线 · ' + route.name, () => run(() => openStructure(project.id, route.id)));
+      open.dataset.panelFocus = 'route:' + route.id;
+      const archive = button(route.archived ? '恢复路线' : '归档路线', () => run(() => actions.changeRoutes(data => {
+        const current = data.head.routes?.find(item => item.id === route.id);
+        if (!current || current.revision !== route.revision || data.head.projects.find(item => item.id === current.projectId)?.archived) {
+          throw new Error('路线或项目已变化，请重新打开。');
+        }
+        current.archived = !current.archived;
+        current.revision++;
+      })));
+      archive.disabled = actions.routeWriteBlock() !== null || project.archived;
+      entry.append(open, node('small', route.stepIds.length + ' 步' + (route.archived ? ' · 已归档' : '')), archive);
+      list.append(entry);
+    }
+    group.append(list);
+    return group;
+  }
   const toolbar = (...items: HTMLElement[]) => { const group = node('div'); group.className = 'project-toolbar'; group.append(...items); return group; };
   const active = () => snapshot?.records.find(row => row.id === snapshot?.head.activeId);
   const localCompact = () => compactOverride ?? snapshot?.head.panel.compactOpen ?? false;
@@ -279,7 +365,9 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     const { mountReactionYield } = await import('./reaction-yield');
     const project = workspace.head.projects.find(item => item.id === record.projectId)!;
     const series = workspace.head.series.find(item => item.id === record.seriesId);
-    const summary = [project.name, series?.name, '建立 ' + new Date(record.createdAt).toLocaleString(),
+    const origin = record.experiment.routeSnapshot;
+    const summary = [project.name, series?.name, origin ? '来源 ' + origin.name + ' · 步骤 ' + origin.stepId : '',
+      '建立 ' + new Date(record.createdAt).toLocaleString(),
       '修改 ' + new Date(lastModified(record)).toLocaleString()].filter(Boolean).join(' · ');
     const form = await formDialog('实验详情 · ' + record.draft.reactionName, [
       { key: 'status', label: '实验状态', value: record.experiment.status ?? '草稿',
@@ -289,6 +377,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     host => {
       mountReactionYield(host, record, data => readExperiment(data, experimentFields),
         () => setup, next => { setup = next; }, toolCompounds, actions.blocked());
+      if (origin) appendRouteExperimentSummary(host, origin);
       if (record.experiment.recipeUses?.length) {
         const recipes = node('fieldset');
         recipes.append(node('legend', '关联配方快照'));
@@ -311,6 +400,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     const details = readExperiment(form, experimentFields);
     if (setup) details.yieldSetup = setup;
     if (record.experiment.recipeUses) details.recipeUses = structuredClone(record.experiment.recipeUses);
+    if (origin) details.routeSnapshot = origin;
     if (setup && details.productMass !== undefined && details.automaticProductMmol !== undefined) {
       throw new Error('自动产率只能选择一个实际产物用量输入。');
     }
@@ -676,6 +766,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     else for (const [index, project] of head.projects.entries()) {
       if (project.archived && !showArchived) continue;
       const entries = records.filter(row => row.projectId === project.id);
+      const routes = (head.routes ?? []).filter(route => route.projectId === project.id);
       const group = node('details');
       const summary = node('summary', project.name + ' · ' + entries.length + ' 条' + (project.archived ? ' · 已归档' : ''));
       setCollapsed(group, summary, 'project:' + project.id);
@@ -697,8 +788,10 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
         })),
         command('删除项目', async () => {
           const nSeries = head.series.filter(series => series.projectId === project.id).length;
-          if (window.confirm('将 ' + entries.length + ' 条反应迁移至默认项目并删除此项目及 ' + nSeries + ' 个系列？')) {
-            await mutate(data => removeProject(data, project.id));
+          if (window.confirm('将 ' + entries.length + ' 条反应及 ' + routes.length + ' 条路线迁移至默认项目，再删除此项目及 ' + nSeries + ' 个系列？')) {
+            const migrate = (data: WorkspaceSnapshot) => removeProject(data, project.id);
+            if (routes.length) await actions.changeRoutes(migrate);
+            else await mutate(migrate);
           }
         }),
       ));
@@ -708,6 +801,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
         dropTarget(summary, target);
         group.append(toolbar(command('在此项目新建反应', () => create(target)), command('新建系列', () => editSeries(project))));
       }
+      group.append(routeList(project, routes.filter(route => showArchived || !route.archived)));
       for (const series of head.series.filter(item => item.projectId === project.id)) {
         group.append(seriesGroup(project, series, entries.filter(record => record.seriesId === series.id), command));
       }

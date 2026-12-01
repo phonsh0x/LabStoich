@@ -7,11 +7,15 @@
 | Papa Parse | 5.7.1 | MIT | [许可证](third-party-licenses/papaparse.txt) |
 | saxes | 6.0.0 | ISC | [许可证](third-party-licenses/saxes.txt) |
 | xmlchars（saxes 依赖） | 2.2.0 | MIT | [许可证](third-party-licenses/xmlchars.txt) |
+| OpenChemLib JS | 9.26.0 | BSD 3-Clause | [许可证](third-party-licenses/openchemlib-js.txt) |
+| OpenChemLib 核心 | 随 OpenChemLib JS 分发 | BSD 3-Clause | [许可证](third-party-licenses/openchemlib-core.txt) |
 | SheetJS Community Edition | 0.20.3 | Apache-2.0 | [许可证](third-party-licenses/xlsx.txt) |
 | Inter Latin WOFF2 | 4.001 | SIL Open Font License 1.1 | `LICENSE-Inter.txt` |
 | Go Windows 启动器所用运行时及标准库 | 1.27.4 | BSD 3-Clause 与随附声明 | Windows 版 [许可证索引](http://127.0.0.1:4173/licenses/) |
 
 Inter 使用 Google Fonts 的原始 Latin WOFF2 分发文件。字体声明在源码仓库的 `public/fonts/LICENSE-Inter.txt` 和离线包的 `dist/fonts/LICENSE-Inter.txt`。其余开发工具的许可证标识可在锁文件及对应 npm 包中查看。离线包仅分发构建后的应用和本机启动器。
+
+OpenChemLib 的可选 JSON 资源随同锁定的 npm 版本构建，包含库的 MMFF94 参数及 COD 统计等上游资源。随附 JavaScript 外层和核心许可分别适用。 [OpenChemLib JS](https://github.com/cheminfo/openchemlib-js/blob/v9.26.0/LICENSE) · [OpenChemLib 核心](https://github.com/Actelion/openchemlib/blob/master/LICENSE)
 
 ## 内置化合物数据
 

@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 LabStoich-*-windows-x64.exe
+LabStoich-*-offline.zip
 test-results/
 playwright-report/
 .playwright/
@@ -17,6 +18,8 @@ playwright-report/
 *.sqlite
 *.sqlite3
 *.db
+*.[cC][dD][xX]
+*.[cC][dD][xX][mM][lL]
 *.[xX][lL][sS]
 *.[xX][lL][sS][xX]
 *.[xX][lL][sS][mM]

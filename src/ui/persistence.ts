@@ -14,6 +14,7 @@ import { mountInventoryManagement } from './inventory-management';
 import { workspaceRepository } from '../storage/workspace-storage';
 import { mountProjectPanel } from './project-panel';
 import { DEFAULT_PROJECT, reactionRecord, type WorkspaceSnapshot } from '../history/workspace';
+import type { RouteSave } from '../storage/route-evidence';
 
 /** 一个来源只允许一个自动保存编辑页；其他页仍可查看/编辑内存，但明确禁止写入。 */
 export function startWorkbench(): void {
@@ -115,7 +116,13 @@ export function startWorkbench(): void {
       const block = inventoryWriteBlock();
       if (block) throw new Error(block);
     }
-    async function changeWorkspace(change: (snapshot: WorkspaceSnapshot) => void): Promise<string | null> {
+    const routeWriteBlock = () => !inventoryWritesAllowed() ? '合成路线保存需要固定离线地址或隔离验收环境。'
+      : !autosave || paused ? '合成路线写入需要持有编辑锁，且当前工作区可保存。' : null;
+    function assertRouteWritable() {
+      const reason = routeWriteBlock();
+      if (reason) throw new Error(reason);
+    }
+    async function changeWorkspace(change: (snapshot: WorkspaceSnapshot) => void, route?: RouteSave): Promise<string | null> {
       const current = editor();
       paused = true;
       shell.inert = true;
@@ -124,7 +131,7 @@ export function startWorkbench(): void {
         await current.autosave.flushStrict();
         const saved = parseReactionDraft(await current.store.read());
         if (saved.reactionId !== reactionId || saved.revision !== revision) throw new Error('当前草稿已被修改，请重新打开');
-        const result = await repository.mutate(saved, change);
+        const result = await repository.mutate(saved, change, route);
         workspace = result.next;
         if (result.switched) {
           safe = false;
@@ -159,6 +166,13 @@ export function startWorkbench(): void {
         return saved;
       },
       compounds: async () => (await openImportAccess().getSnapshot()).compounds,
+      routeWriteBlock,
+      loadRoute: repository.loadRoute,
+      changeRoutes: async (change, route) => {
+        assertRouteWritable();
+        const warning = await changeWorkspace(change, route);
+        if (warning) throw new Error(warning);
+      },
       change: async change => {
         const warning = await changeWorkspace(change);
         if (warning) throw new Error(warning);
@@ -168,29 +182,35 @@ export function startWorkbench(): void {
     monitorInventoryRevision(databaseName, openImportAccess().getInventoryRevision);
     mountInventoryManagement(databaseName, assertInventoryWritable, inventoryWriteBlock);
     mountBackup({
+      routeWriteBlock,
       fullRestoreBlock: () => {
         if (!inventoryWritesAllowed()) return '完整恢复写入仅在隔离验收环境开放或正式离线构建的固定地址可用。当前页面可查看预览。';
         return inventoryWriteBlock();
       },
       exportReaction: async () => {
         await autosave?.flush();
-        return createBackup(capture(Math.max(1, revision)), state.layout);
+        const latest = await repository.load();
+        const experiment = latest?.records.find(row => row.id === reactionId)?.experiment;
+        return createBackup(capture(Math.max(1, revision)), state.layout, undefined, experiment);
       },
       exportFull: async () => {
         await editor().autosave.flushStrict();
-        const { draft, inventory, workspace: savedWorkspace } = await fullStorage().snapshot();
+        const { draft, inventory, workspace: savedWorkspace, routes } = await fullStorage().snapshot();
         return encodeFullBackup({
           reaction: draft ?? capture(1), layout: state.layout, preferences: preferences(), inventory,
-          ...(savedWorkspace ? { workspace: savedWorkspace } : {}),
+          ...(savedWorkspace ? { workspace: savedWorkspace } : {}), ...(routes.length ? { routes } : {}),
         });
       },
       previewFull: () => fullStorage().preview(),
       restoreReaction: async backup => {
-        if (backup.formatVersion === 8) {
+        if (backup.formatVersion === 8 || backup.formatVersion === 10) {
+          if (backup.formatVersion === 10) assertRouteWritable();
           return changeWorkspace(data => {
             const now = new Date().toISOString();
             const draft = { ...backup.data.reaction, reactionId: crypto.randomUUID(), revision: 1, updatedAt: now };
-            data.records.push(reactionRecord(draft, { projectId: DEFAULT_PROJECT, seriesId: null }, now));
+            const record = reactionRecord(draft, { projectId: DEFAULT_PROJECT, seriesId: null }, now);
+            if (backup.data.experiment) record.experiment = structuredClone(backup.data.experiment);
+            data.records.push(record);
             data.head.activeId = draft.reactionId;
           });
         }

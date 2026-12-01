@@ -1,5 +1,6 @@
 export const DATABASE_NAME = 'labstoich-reactions';
-export const DATABASE_VERSION = 3;
+export const DATABASE_VERSION = 4;
+export const ROUTE_STORE = 'synthesisRoutes';
 export const REACTION_STORES = ['reactionWorkspace', 'reactionRecords'] as const;
 export const INVENTORY_SCHEMA_VERSION = 1;
 export const INVENTORY_STORES = [
@@ -43,6 +44,7 @@ function upgradeDatabase(db: IDBDatabase, tx: IDBTransaction, oldVersion: number
     db.createObjectStore('reactionWorkspace');
     db.createObjectStore('reactionRecords', { keyPath: 'id' });
   }
+  if (oldVersion <= 3) db.createObjectStore(ROUTE_STORE, { keyPath: 'id' });
 }
 
 /** 连接只在当前操作期间持有。收到升级通知时结束现有事务后关闭。 */

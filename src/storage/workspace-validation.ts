@@ -2,6 +2,7 @@ import { DEFAULT_PROJECT, checkProject, validSource, type Project, type Reaction
   type WorkspaceHead, type WorkspaceSnapshot } from '../history/workspace';
 import { reusableExperiment, validExperiment } from '../history/experiment';
 import { exact, object } from '../history/reaction-plan';
+import { validRouteReference, validRouteSummary, type StructureRoute } from '../history/structure-route';
 import { validRecipe } from '../history/recipes';
 import { parseReactionDraft, type ReactionDraft } from './reaction-draft';
 
@@ -32,7 +33,7 @@ export function parseWorkspace(value: unknown): WorkspaceSnapshot {
   require(exact(value, ['head', 'records']));
   const h = value.head;
   const headKeys = ['version', 'revision', 'activeId', 'projects', 'series', 'counters', 'templates', 'panel'];
-  require(object(h) && exact(h, Object.hasOwn(h, 'recipes') ? [...headKeys, 'recipes'] : headKeys));
+  require(object(h) && exact(h, [...headKeys, ...['recipes', 'routes'].filter(key => Object.hasOwn(h, key))]));
   if (Object.hasOwn(h, 'recipes')) {
     const recipes = h.recipes;
     require(Array.isArray(recipes) && recipes.length <= 2000 && recipes.every(validRecipe)
@@ -52,6 +53,14 @@ export function parseWorkspace(value: unknown): WorkspaceSnapshot {
     if (project.id === DEFAULT_PROJECT) { require(!project.archived); defaultExists = true; }
   }
   require(defaultExists);
+  const routes = new Map<string, StructureRoute>();
+  if (Object.hasOwn(h, 'routes')) {
+    require(Array.isArray(h.routes) && h.routes.length > 0);
+    for (const route of h.routes) {
+      require(validRouteSummary(route) && ids.has(route.projectId) && !routes.has(route.id));
+      routes.set(route.id, route);
+    }
+  }
   const seriesById = new Map<string, string>();
   for (const series of h.series) {
     require(exact(series, ['id', 'projectId', 'name', 'description']) && id(series.id) && id(series.projectId)
@@ -86,11 +95,17 @@ export function parseWorkspace(value: unknown): WorkspaceSnapshot {
   const records = new Set<string>();
   for (const row of value.records) {
     const fields = ['id', 'projectId', 'seriesId', 'createdAt', 'accessedAt', 'source', 'favorite', 'archived', 'experiment', 'draft'];
-    require((exact(row, fields) || exact(row, [...fields, 'modifiedAt']) && time(row.modifiedAt))
+    require(object(row) && exact(row, [...fields, ...['modifiedAt', 'route'].filter(key => Object.hasOwn(row, key))])
+      && (!Object.hasOwn(row, 'modifiedAt') || time(row.modifiedAt))
       && id(row.id) && id(row.projectId) && ids.has(row.projectId)
       && (row.seriesId === null || (id(row.seriesId) && seriesById.get(row.seriesId) === row.projectId))
       && time(row.createdAt) && time(row.accessedAt) && validSource(row.source)
       && flag(row.favorite) && flag(row.archived) && validExperiment(row.experiment));
+    if (Object.hasOwn(row, 'route')) {
+      require(validRouteReference(row.route) && routes.get(row.route.routeId)?.stepIds.includes(row.route.stepId)
+        && row.experiment.routeSnapshot?.routeId === row.route.routeId && row.experiment.routeSnapshot.stepId === row.route.stepId
+        && row.experiment.routeSnapshot.revision <= routes.get(row.route.routeId)!.revision);
+    }
     claim(records, row.id);
     require(workspaceDraft(row.draft).reactionId === row.id);
   }

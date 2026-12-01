@@ -1,0 +1,113 @@
+.structure-dialog {
+  width: min(1470px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 18px;
+  font: inherit;
+}
+.structure-dialog h2, .structure-dialog h3, .structure-calculation h2 { margin: 0; }
+.structure-dialog h2, .structure-calculation h2 { font-size: 20px; }
+.structure-dialog h3 { font-size: 14px; font-weight: 650; }
+.structure-dialog p { margin: 5px 0; overflow-wrap: anywhere; }
+.structure-header, .structure-controls {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+.structure-header { justify-content: space-between; }
+.structure-drop {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 9px;
+  padding: 8px; border: 1px dashed var(--hairline-strong);
+  background: var(--surface-2); margin-block: 9px;
+}
+.structure-drop.is-dragging { border-color: var(--focus); background: var(--color-primary-soft); }
+.structure-file-label { cursor: pointer; position: relative; }
+.structure-file-label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.structure-file-label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.structure-file-summary { color: var(--ink); font-variant-numeric: tabular-nums; }
+.structure-route-form { display: flex; flex-wrap: wrap; align-items: end; gap: 7px 12px; }
+.structure-route-form[hidden] { display: none; }
+.structure-route-form label { display: grid; gap: 3px; color: var(--ink-2); font-size: 12px; min-width: 0; }
+.structure-route-form input, .structure-route-form select { max-width: min(34ch, 65vw); }
+.structure-route-form small { color: var(--muted); }
+.structure-route-actions fieldset { display: grid; gap: 5px; margin: 9px 0; border: 1px solid var(--hairline); }
+.structure-route-actions button { justify-self: start; }
+.structure-status { min-height: 19px; color: var(--ok); }
+.structure-status[data-error='true'] { color: var(--danger); }
+.structure-hint { color: var(--muted); font-size: 12px; }
+.structure-workspace {
+  display: grid; grid-template-columns: minmax(170px, .63fr) minmax(340px, 2fr) minmax(290px, 1.05fr);
+  align-items: stretch; border: 1px solid var(--hairline); border-radius: var(--radius-md);
+}
+.structure-workspace[hidden] { display: none; }
+.structure-nav, .structure-preview, .structure-inspector { min-width: 0; padding: 10px; }
+.structure-nav {
+  background: var(--surface-rail); border-right: 1px solid var(--hairline);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.structure-nav > label, .structure-inspector label, .structure-calculation label {
+  display: grid; gap: 3px; color: var(--ink-2); font-size: 12px; min-width: 0;
+}
+.structure-nav select, .structure-inspector input:not([type='checkbox']), .structure-inspector select, .structure-calculation input,
+.structure-calculation select {
+  min-width: 0; width: 100%; color: var(--ink); background: var(--surface); padding: 5px 7px;
+  border: 1px solid var(--hairline-strong); border-radius: var(--radius); font: inherit;
+}
+.structure-nav ul { list-style: none; padding: 0; margin: 0; max-height: 210px; overflow: auto; }
+.structure-nav li + li { margin-top: 4px; }
+.structure-nav li button {
+  display: grid; text-align: left; justify-content: stretch; width: 100%; white-space: normal; overflow-wrap: anywhere;
+}
+.structure-nav li button[aria-pressed='true'] {
+  background: var(--color-primary-soft); border-color: var(--focus); color: var(--ink);
+}
+.structure-nav small { color: var(--muted); font-size: 11px; font-weight: 500; }
+.structure-preview { background: var(--surface-2); }
+.structure-preview h3 { margin-bottom: 7px; }
+.structure-canvas canvas {
+  display: block; width: 100%; height: min(56vh, 530px); min-height: 240px;
+  margin-top: 6px; border: 1px solid var(--hairline); border-radius: var(--radius);
+  background: #f8faf7; cursor: grab; touch-action: none;
+}
+.structure-canvas canvas:active { cursor: grabbing; }
+.structure-inspector {
+  min-height: 300px; max-height: min(71vh, 670px); overflow: auto;
+  border-left: 1px solid var(--hairline);
+}
+.structure-inspector figure { margin: 5px 0; }
+.structure-inspector figure img { display: block; max-width: 100%; width: 100%; height: 86px; object-fit: contain; }
+.structure-inspector figcaption { text-align: center; color: var(--muted); font-size: 11px; }
+.structure-material dl {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px; margin: 8px 0;
+}
+.structure-material dt { color: var(--muted); font-size: 11px; }
+.structure-material dd { margin: 0; overflow-wrap: anywhere; }
+.structure-material details, .structure-material form { margin-block: 7px; border-top: 1px solid var(--hairline); padding-top: 5px; }
+.structure-material summary { cursor: pointer; font-weight: 600; }
+.structure-material fieldset { border: 0; padding: 0; margin: 0 0 5px; }
+.structure-inspector label:has(input[type='checkbox']) { display: flex; align-items: center; gap: 5px; }
+.structure-diagnostics {
+  margin: 6px 0; padding: 5px 6px 5px 20px; color: var(--warn); background: var(--warn-bg); font-size: 12px; overflow-wrap: anywhere;
+}
+.structure-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 7px; }
+.structure-fields label:last-child { grid-column: 1 / -1; }
+.structure-role-list { max-height: 280px; overflow: auto; margin: 8px 0; padding-right: 3px; }
+.structure-role-list label { margin-bottom: 5px; }
+.structure-calculation { width: min(820px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); }
+.structure-calc-inputs { max-height: 38vh; overflow: auto; margin: 8px 0; }
+.structure-calc-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.structure-calc-inputs fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; border: 1px solid var(--hairline); }
+.structure-calculation table { width: 100%; margin: 7px 0; border-collapse: collapse; }
+.structure-calculation th, .structure-calculation td { text-align: left; border-bottom: 1px solid var(--hairline); padding: 4px; font-size: 12px; }
+.structure-calculation output { display: block; margin-top: 8px; color: var(--mass); font-weight: 650; }
+.structure-calculation > label { max-width: 250px; }
+@media (max-width: 980px) {
+  .structure-workspace { grid-template-columns: minmax(160px, .62fr) minmax(0, 1.38fr); }
+  .structure-inspector { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hairline); max-height: none; }
+}
+@media (max-width: 590px) {
+  .structure-dialog, .structure-calculation { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 10px; }
+  .structure-workspace { grid-template-columns: minmax(0, 1fr); }
+  .structure-nav { border-right: 0; border-bottom: 1px solid var(--hairline); }
+  .structure-nav ul { max-height: 130px; }
+  .structure-calc-inputs fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
