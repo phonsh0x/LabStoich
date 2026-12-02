@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.11.28.2",
-  "regulationVersion": "CN-2026.11.28.2",
+  "catalogVersion": "2026.12.02.1",
+  "regulationVersion": "CN-2026.12.01.1",
   "compatibleUpdateSchema": 1,
-  "verifiedOn": "2026-11-28"
+  "verifiedOn": "2026-12-02"
 }

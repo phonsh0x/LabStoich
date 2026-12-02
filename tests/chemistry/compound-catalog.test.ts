@@ -22,7 +22,7 @@ const customFields = {
 describe('离线化合物库', () => {
   it('独立版本化，所有收录条目有双语名称、平均摩尔质量和字段来源', () => {
     expect(manifest.catalogVersion).not.toBe(manifest.regulationVersion);
-    expect(entries.length).toBeGreaterThanOrEqual(300);
+    expect(entries.length).toBeGreaterThanOrEqual(1000);
     expect(new Set(entries.map(entry => entry.compound.compoundId)).size).toBe(entries.length);
     expect(entries.every(entry => entry.record!.sources.some(source => source.fields.includes('mw')))).toBe(true);
     expect(find(15908).record!.form.salt).not.toBe(find(2723939).record!.form.salt);
@@ -35,7 +35,9 @@ describe('离线化合物库', () => {
 
   it('提供精确 CAS、分子式、名称、别名、前缀及拼写近似结果', () => {
     expect(search('121–44–8')[0]).toMatchObject({ entry: find(8471), reason: 'CAS' });
-    expect(search('C6H15N')[0]).toMatchObject({ entry: find(8471), reason: '分子式' });
+    const formulaMatches = search('C6H15N').filter(match => match.reason === '分子式');
+    expect(formulaMatches.map(match => match.entry)).toEqual(expect.arrayContaining([find(8471), find(7912)]));
+    expect(find(8471).record!.inchiKey).not.toBe(find(7912).record!.inchiKey);
     expect(search('c6h15n').some(match => match.reason === '分子式')).toBe(false);
     for (const query of ['Et3N', '三乙胺', 'Triethylamine', 'triethyla', 'triethlamine']) {
       expect(search(query)[0]?.entry).toBe(find(8471));
@@ -80,6 +82,24 @@ describe('离线化合物库', () => {
     expect(hexahydrate.record?.form.hydrate).toBe('六水合物');
     expect(hexahydrate.record?.inchiKey).not.toBe(magnesium.record?.inchiKey);
     expect((hexahydrate.record?.mw ?? 0) - (magnesium.record?.mw ?? 0)).toBeCloseTo(108.09, 1);
+  });
+
+  it('位置异构体分开检索，保留明确的氘代与水合物组成', () => {
+    const positions = [
+      { id: 67970, name: '邻氟苯甲醛', key: 'ZWDVQMVZZYIAHO-UHFFFAOYSA-N' },
+      { id: 68009, name: '间氟苯甲醛', key: 'PIKNVEVCWAAOMJ-UHFFFAOYSA-N' },
+      { id: 68023, name: '对氟苯甲醛', key: 'UOQXIWFBQSVDPP-UHFFFAOYSA-N' },
+    ];
+    for (const { id, name, key } of positions) {
+      expect(search(name)[0]?.entry).toBe(find(id));
+      expect(find(id).record).toMatchObject({ inchiKey: key, formula: 'C7H5FO', mw: 124.11 });
+    }
+    expect(search('456-48-4')[0]?.entry).toBe(find(68009));
+    const labelled = search('DMSO-d6')[0]?.entry.record;
+    expect(labelled!.formula).toContain('[2H]6');
+    expect(labelled!.mw).toBeCloseTo(84.17, 1);
+    expect(labelled!.inchiKey).not.toBe(find(679).record!.inchiKey);
+    expect(find(71474).record).toMatchObject({ formula: 'C6H5Na3O7·2H2O', form: { hydrate: '二水合物' } });
   });
 
   it('记录纯物质实测密度证据并将行政分类与 GHS 分别检索', () => {

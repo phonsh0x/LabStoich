@@ -1,5 +1,701 @@
 [
   {
+    "id": "chebi:167482",
+    "nameZh": "戊二酸酐",
+    "nameEn": "glutaric anhydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "108-55-4",
+    "formula": "C5H6O3",
+    "mw": 114.1,
+    "smiles": "O=C1CCCC(=O)O1",
+    "inchiKey": "VANNPISTIUFMLH-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:167482",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:167482",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:167482",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:167482",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:167482 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:167482",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:36595",
+    "nameZh": "琥珀酸酐",
+    "nameEn": "succinic anhydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "108-30-5",
+    "formula": "C4H4O3",
+    "mw": 100.073,
+    "smiles": "O=C1CCC(=O)O1",
+    "inchiKey": "RINCXYDBBGOEEQ-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36595",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36595",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:36595",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36595",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36595 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36595",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:36605",
+    "nameZh": "邻苯二甲酸酐",
+    "nameEn": "phthalic anhydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "85-44-9",
+    "formula": "C8H4O3",
+    "mw": 148.117,
+    "smiles": "O=C1OC(=O)c2ccccc21",
+    "inchiKey": "LGRFSURHDFAFJT-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36605",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36605",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:36605",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36605",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36605 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36605",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:36610",
+    "nameZh": "乙酸酐",
+    "nameEn": "acetic anhydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "108-24-7",
+    "formula": "C4H6O3",
+    "mw": 102.089,
+    "smiles": "CC(=O)OC(C)=O",
+    "inchiKey": "WFDIJRYMOXRFFG-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36610",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36610",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:36610",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36610",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36610 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36610",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:38815",
+    "nameZh": "苯甲酸酐",
+    "nameEn": "benzoic anhydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "93-97-0",
+    "formula": "C14H10O3",
+    "mw": 226.231,
+    "smiles": "O=C(OC(=O)c1ccccc1)c1ccccc1",
+    "inchiKey": "CHIHQLCVLOXUJW-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38815",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38815",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:38815",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38815",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38815 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38815",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:474859",
+    "nameZh": "马来酸酐",
+    "nameEn": "maleic anhydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "108-31-6",
+    "formula": "C4H2O3",
+    "mw": 98.057,
+    "smiles": "O=C1C=CC(=O)O1",
+    "inchiKey": "FPYJFEHAWHCUMM-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:474859",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:474859",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:474859",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:474859",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:474859 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:474859",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:53092",
+    "nameZh": "N,N′-二异丙基碳二亚胺",
+    "nameEn": "N,N'-diisopropylcarbodiimide",
+    "aliases": [
+      "1,3-diisopropylcarbodiimide"
+    ],
+    "abbreviation": "DIC",
+    "cas": "693-13-0",
+    "formula": "C7H14N2",
+    "mw": 126.203,
+    "smiles": "CC(C)N=C=NC(C)C",
+    "inchiKey": "BDNKZNFMNDZQMI-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:53092",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53092",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:53092",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53092",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:53092 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53092",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:10868",
+    "nameZh": "N,N′-二环己基碳二亚胺",
+    "nameEn": "N,N'-dicyclohexylcarbodiimide",
+    "aliases": [
+      "Dicyclohexylcarbodiimide"
+    ],
+    "abbreviation": "DCC",
+    "cas": "538-75-0",
+    "formula": "C13H22N2",
+    "mw": 206.33,
+    "smiles": "C1CCC(CC1)N=C=NC2CCCCC2",
+    "inchiKey": "QOSSAOTZNIDXMA-UHFFFAOYSA-N",
+    "pubChemCid": 10868,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "10868",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/10868",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "10868",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/10868",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID1023817",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID1023817",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "aliases"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID1023817",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID1023817",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:123414",
+    "nameZh": "叠氮磷酸二苯酯",
+    "nameEn": "diphenyl phosphoryl azide",
+    "aliases": [
+      "DPPA"
+    ],
+    "abbreviation": null,
+    "cas": "26386-88-9",
+    "formula": "C12H10N3O3P",
+    "mw": 275.2,
+    "smiles": "C1=CC=C(C=C1)OP(=O)(N=[N+]=[N-])OC2=CC=CC=C2",
+    "inchiKey": "SORGEQQSQGNZFI-UHFFFAOYSA-N",
+    "pubChemCid": 123414,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 123414",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/123414",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 123414",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID10949274 · CID 123414",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID10949274",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:15540",
+    "nameZh": "2-硝基苯磺酰氯",
+    "nameEn": "2-nitrobenzenesulfonyl chloride",
+    "aliases": [
+      "o-NsCl"
+    ],
+    "abbreviation": null,
+    "cas": "1694-92-4",
+    "formula": "C6H4ClNO4S",
+    "mw": 221.62,
+    "smiles": "C1=CC=C(C(=C1)[N+](=O)[O-])S(=O)(=O)Cl",
+    "inchiKey": "WPHUUIODWRNJLO-UHFFFAOYSA-N",
+    "pubChemCid": 15540,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 15540",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/15540",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 15540",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID4061888 · CID 15540",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID4061888",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
     "id": "pubchem:15908",
     "nameZh": "1-乙基-3-(3-二甲氨基丙基)碳二亚胺",
     "nameEn": "1-Ethyl-3-(3-dimethylaminopropyl)carbodiimide",
@@ -7,7 +703,7 @@
       "EDCI"
     ],
     "abbreviation": "EDC",
-    "cas": null,
+    "cas": "1892-57-5",
     "formula": "C8H17N3",
     "mw": 155.24,
     "smiles": "CCN=C=NCCCN(C)C",
@@ -51,9 +747,204 @@
           "categories",
           "form"
         ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "provider": "LabStoich 名称、形态与分类复核",
         "record": "15908",
         "url": "https://pubchem.ncbi.nlm.nih.gov/compound/15908",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID60865258",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID60865258",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:167069",
+    "nameZh": "2-氯-1-甲基吡啶鎓碘化物",
+    "nameEn": "2-chloro-1-methylpyridinium iodide",
+    "aliases": [
+      "Mukaiyama reagent"
+    ],
+    "abbreviation": null,
+    "cas": "14338-32-0",
+    "formula": "C6H7ClIN",
+    "mw": 255.48,
+    "smiles": "C[N+]1=CC=CC=C1Cl.[I-]",
+    "inchiKey": "ABFPKTQEQNICFT-UHFFFAOYSA-M",
+    "pubChemCid": 167069,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 167069",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/167069",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 167069",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID6022260 · CID 167069",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID6022260",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:181649",
+    "nameZh": "1-羟基-7-氮杂苯并三唑",
+    "nameEn": "1-hydroxy-7-azabenzotriazole",
+    "aliases": [],
+    "abbreviation": "HOAt",
+    "cas": null,
+    "formula": "C5H4N4O",
+    "mw": 136.11,
+    "smiles": "C1=CC2=C(N=C1)N(N=N2)O",
+    "inchiKey": "FPIRBHDGWMWJEP-UHFFFAOYSA-N",
+    "pubChemCid": 181649,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "181649",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/181649",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "181649",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/181649",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:18450",
+    "nameZh": "2-氯-4,6-二甲氧基-1,3,5-三嗪",
+    "nameEn": "2-chloro-4,6-dimethoxy-1,3,5-triazine",
+    "aliases": [],
+    "abbreviation": "CDMT",
+    "cas": null,
+    "formula": "C5H6ClN3O2",
+    "mw": 175.57,
+    "smiles": "COC1=NC(=NC(=N1)Cl)OC",
+    "inchiKey": "GPIQOFWTZXXOOV-UHFFFAOYSA-N",
+    "pubChemCid": 18450,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "18450",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/18450",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "18450",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/18450",
         "licence": "LabStoich-MIT",
         "verifiedOn": "2026-11-28"
       }
@@ -65,10 +956,11 @@
     "nameEn": "1-Ethyl-3-(3-dimethylaminopropyl)carbodiimide hydrochloride",
     "aliases": [
       "EDCI",
-      "EDC HCl"
+      "EDC HCl",
+      "1-Ethyl-3-(3'-dimethylaminopropyl)carbodiimide hydrochloride"
     ],
     "abbreviation": "EDC·HCl",
-    "cas": null,
+    "cas": "25952-53-8",
     "formula": "C8H18ClN3",
     "mw": 191.7,
     "smiles": "CCN=C=NCCCN(C)C.Cl",
@@ -112,11 +1004,1441 @@
           "categories",
           "form"
         ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "provider": "LabStoich 名称、形态与分类复核",
         "record": "2723939",
         "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2723939",
         "licence": "LabStoich-MIT",
         "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID50880076",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID50880076",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "aliases"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID50880076",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID50880076",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2724699",
+    "nameZh": "PyBOP 苯并三唑氧基磷鎓六氟磷酸盐",
+    "nameEn": "PyBOP",
+    "aliases": [],
+    "abbreviation": "PyBOP",
+    "cas": null,
+    "formula": "C18H28F6N6OP2",
+    "mw": 520.4,
+    "smiles": "C1CCN(C1)[P+](N2CCCC2)(N3CCCC3)ON4C5=CC=CC=C5N=N4.F[P-](F)(F)(F)(F)F",
+    "inchiKey": "VIAFLMPQBHAMLI-UHFFFAOYSA-N",
+    "pubChemCid": 2724699,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "六氟磷酸盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "2724699",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2724699",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "2724699",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2724699",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2733084",
+    "nameZh": "HBTU 四甲基脲鎓六氟磷酸盐",
+    "nameEn": "HBTU",
+    "aliases": [],
+    "abbreviation": "HBTU",
+    "cas": null,
+    "formula": "C11H16F6N5OP",
+    "mw": 379.24,
+    "smiles": "CN(C)C(=[N+](C)C)ON1C2=CC=CC=C2N=N1.F[P-](F)(F)(F)(F)F",
+    "inchiKey": "UQYZFNUUOSSNKT-UHFFFAOYSA-N",
+    "pubChemCid": 2733084,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "六氟磷酸盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "2733084",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2733084",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "2733084",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2733084",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2733207",
+    "nameZh": "TBTU 四甲基脲鎓四氟硼酸盐",
+    "nameEn": "TBTU",
+    "aliases": [],
+    "abbreviation": "TBTU",
+    "cas": null,
+    "formula": "C11H16BF4N5O",
+    "mw": 321.08,
+    "smiles": "[B-](F)(F)(F)F.CN(C)C(=[N+](C)C)ON1C2=CC=CC=C2N=N1",
+    "inchiKey": "JKEKMBGUVUKMQB-UHFFFAOYSA-N",
+    "pubChemCid": 2733207,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "四氟硼酸盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "2733207",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2733207",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "2733207",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2733207",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:3520574",
+    "nameZh": "N-羟基磺基琥珀酰亚胺钠盐",
+    "nameEn": "N-hydroxysulfosuccinimide sodium salt",
+    "aliases": [
+      "sulfo-NHS"
+    ],
+    "abbreviation": null,
+    "cas": "106627-54-7",
+    "formula": "C4H4NNaO6S",
+    "mw": 217.13,
+    "smiles": "C1C(C(=O)N(C1=O)O)S(=O)(=O)[O-].[Na+]",
+    "inchiKey": "RPENMORRBUTCPR-UHFFFAOYSA-M",
+    "pubChemCid": 3520574,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 3520574",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3520574",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 3520574",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID00393267 · CID 3520574",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID00393267",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:42624899",
+    "nameZh": "HCTU 氯代苯并三唑脲鎓六氟磷酸盐",
+    "nameEn": "HCTU",
+    "aliases": [],
+    "abbreviation": "HCTU",
+    "cas": null,
+    "formula": "C11H15ClF6N5OP",
+    "mw": 413.69,
+    "smiles": "CN(C)C(=[N+](C)C)ON1C2=C(C=CC(=C2)Cl)N=N1.F[P-](F)(F)(F)(F)F",
+    "inchiKey": "ZHHGTMQHUWDEJF-UHFFFAOYSA-N",
+    "pubChemCid": 42624899,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "六氟磷酸盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "42624899",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/42624899",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "42624899",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/42624899",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:5363146",
+    "nameZh": "偶氮二甲酸二异丙酯",
+    "nameEn": "diisopropyl azodicarboxylate",
+    "aliases": [
+      "DIAD"
+    ],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C8H14N2O4",
+    "mw": 202.21,
+    "smiles": "CC(C)OC(=O)/N=N/C(=O)OC(C)C",
+    "inchiKey": "VVWRJUBEIPHGQF-MDZDMXLPSA-N",
+    "pubChemCid": 5363146,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "结构中已指定的立体中心或双键构型",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 5363146",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5363146",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 5363146",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:5462977",
+    "nameZh": "偶氮二甲酸二乙酯",
+    "nameEn": "diethyl azodicarboxylate",
+    "aliases": [
+      "DEAD"
+    ],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C6H10N2O4",
+    "mw": 174.15,
+    "smiles": "CCOC(=O)/N=N/C(=O)OCC",
+    "inchiKey": "FAMRKDQNMBBFBR-BQYQJAHWSA-N",
+    "pubChemCid": 5462977,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "结构中已指定的立体中心或双键构型",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 5462977",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/5462977",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 5462977",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6400537",
+    "nameZh": "(2Z)-氰基(羟亚氨基)乙酸乙酯",
+    "nameEn": "ethyl (2Z)-cyano(hydroxyimino)acetate",
+    "aliases": [
+      "Oxyma Pure"
+    ],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C5H6N2O3",
+    "mw": 142.11,
+    "smiles": "CCOC(=O)/C(=N/O)/C#N",
+    "inchiKey": "LCFXLZAXGXOXAP-QPJJXVBHSA-N",
+    "pubChemCid": 6400537,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "结构中已指定的立体中心或双键构型",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 6400537",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6400537",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 6400537",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6409673",
+    "nameZh": "HATU 四甲基脲鎓六氟磷酸盐",
+    "nameEn": "HATU",
+    "aliases": [],
+    "abbreviation": "HATU",
+    "cas": null,
+    "formula": "C10H15F6N6OP",
+    "mw": 380.23,
+    "smiles": "CN(C)C(=[N+](C)C)N1C2=C(N=CC=C2)[N+](=N1)[O-].F[P-](F)(F)(F)(F)F",
+    "inchiKey": "FKBFHOSFPRWJNV-UHFFFAOYSA-N",
+    "pubChemCid": 6409673,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "六氟磷酸盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "6409673",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6409673",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "6409673",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6409673",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6420",
+    "nameZh": "三氯乙酰氯",
+    "nameEn": "trichloroacetyl chloride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "76-02-8",
+    "formula": "C2Cl4O",
+    "mw": 181.8,
+    "smiles": "C(=O)(C(Cl)(Cl)Cl)Cl",
+    "inchiKey": "PVFOMCVHYWHZJE-UHFFFAOYSA-N",
+    "pubChemCid": 6420,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 6420",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6420",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 6420",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID9034070 · CID 6420",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID9034070",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:67749",
+    "nameZh": "三氟甲磺酸酐",
+    "nameEn": "trifluoromethanesulfonic anhydride",
+    "aliases": [
+      "Tf2O"
+    ],
+    "abbreviation": null,
+    "cas": "358-23-6",
+    "formula": "C2F6O5S2",
+    "mw": 282.14,
+    "smiles": "C(F)(F)(F)S(=O)(=O)OS(=O)(=O)C(F)(F)F",
+    "inchiKey": "WJKHJLXJJJATHN-UHFFFAOYSA-N",
+    "pubChemCid": 67749,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 67749",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/67749",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 67749",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID501014629 · CID 67749",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID501014629",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:68263",
+    "nameZh": "1,1′-羰基二咪唑",
+    "nameEn": "1,1'-carbonyldiimidazole",
+    "aliases": [],
+    "abbreviation": "CDI",
+    "cas": "530-62-1",
+    "formula": "C7H6N4O",
+    "mw": 162.15,
+    "smiles": "C1=CN(C=N1)C(=O)N2C=CN=C2",
+    "inchiKey": "PFKFTWBEEFSNDU-UHFFFAOYSA-N",
+    "pubChemCid": 68263,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "68263",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/68263",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "68263",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/68263",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID9038761",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID9038761",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:7404",
+    "nameZh": "4-硝基苯磺酰氯",
+    "nameEn": "4-nitrobenzenesulfonyl chloride",
+    "aliases": [
+      "p-NsCl"
+    ],
+    "abbreviation": null,
+    "cas": "98-74-8",
+    "formula": "C6H4ClNO4S",
+    "mw": 221.62,
+    "smiles": "C1=CC(=CC=C1[N+](=O)[O-])S(=O)(=O)Cl",
+    "inchiKey": "JXRGUPLJCCDGKG-UHFFFAOYSA-N",
+    "pubChemCid": 7404,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 7404",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7404",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 7404",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID4059178 · CID 7404",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID4059178",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:75567",
+    "nameZh": "4-(吡咯烷-1-基)吡啶",
+    "nameEn": "4-pyrrolidinopyridine",
+    "aliases": [
+      "PPY"
+    ],
+    "abbreviation": null,
+    "cas": "2456-81-7",
+    "formula": "C9H12N2",
+    "mw": 148.2,
+    "smiles": "C1CCN(C1)C2=CC=NC=C2",
+    "inchiKey": "RGUKYNXWOWSRET-UHFFFAOYSA-N",
+    "pubChemCid": 75567,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 75567",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/75567",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 75567",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID90179299 · CID 75567",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID90179299",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:75771",
+    "nameZh": "1-羟基苯并三唑",
+    "nameEn": "1-hydroxybenzotriazole",
+    "aliases": [],
+    "abbreviation": "HOBt",
+    "cas": "2592-95-2",
+    "formula": "C6H5N3O",
+    "mw": 135.12,
+    "smiles": "C1=CC=C2C(=C1)N=NN2O",
+    "inchiKey": "ASOKPJOREAFHNY-UHFFFAOYSA-N",
+    "pubChemCid": 75771,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "75771",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/75771",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "75771",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/75771",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID3044627",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID3044627",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:80170",
+    "nameZh": "N-羟基琥珀酰亚胺",
+    "nameEn": "N-hydroxysuccinimide",
+    "aliases": [
+      "NHS"
+    ],
+    "abbreviation": null,
+    "cas": "6066-82-6",
+    "formula": "C4H5NO3",
+    "mw": 115.09,
+    "smiles": "C1CC(=O)N(C1=O)O",
+    "inchiKey": "NQTADLQHYWFPDB-UHFFFAOYSA-N",
+    "pubChemCid": 80170,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 80170",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/80170",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 80170",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID7064102 · CID 80170",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID7064102",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:80264",
+    "nameZh": "1,1′-硫羰基二咪唑",
+    "nameEn": "1,1'-thiocarbonyldiimidazole",
+    "aliases": [],
+    "abbreviation": "TCDI",
+    "cas": null,
+    "formula": "C7H6N4S",
+    "mw": 178.22,
+    "smiles": "C1=CN(C=N1)C(=S)N2C=CN=C2",
+    "inchiKey": "RAFNCPHFRHZCPS-UHFFFAOYSA-N",
+    "pubChemCid": 80264,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "80264",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/80264",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "80264",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/80264",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:81560",
+    "nameZh": "甲磺酸酐",
+    "nameEn": "methanesulfonic anhydride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7143-01-3",
+    "formula": "C2H6O5S2",
+    "mw": 174.2,
+    "smiles": "CS(=O)(=O)OS(=O)(=O)C",
+    "inchiKey": "IZDROVVXIHRYMH-UHFFFAOYSA-N",
+    "pubChemCid": 81560,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 81560",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/81560",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 81560",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID70864010 · CID 81560",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID70864010",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:82129",
+    "nameZh": "氯甲酸对硝基苯酯",
+    "nameEn": "4-nitrophenyl chloroformate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7693-46-1",
+    "formula": "C7H4ClNO4",
+    "mw": 201.56,
+    "smiles": "C1=CC(=CC=C1[N+](=O)[O-])OC(=O)Cl",
+    "inchiKey": "NXLNNXIXOYSCMB-UHFFFAOYSA-N",
+    "pubChemCid": 82129,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "82129",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/82129",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "82129",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/82129",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID3064772",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID3064772",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:97268",
+    "nameZh": "偶氮二甲酸二叔丁酯",
+    "nameEn": "di-tert-butyl azodicarboxylate",
+    "aliases": [
+      "DBAD"
+    ],
+    "abbreviation": null,
+    "cas": "870-50-8",
+    "formula": "C10H18N2O4",
+    "mw": 230.26,
+    "smiles": "CC(C)(C)OC(=O)N=NC(=O)OC(C)(C)C",
+    "inchiKey": "QKSQWQOAUQFORH-UHFFFAOYSA-N",
+    "pubChemCid": 97268,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 97268",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/97268",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 97268",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID201306310 · CID 97268",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID201306310",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:9845",
+    "nameZh": "三氟乙酸酐",
+    "nameEn": "trifluoroacetic anhydride",
+    "aliases": [
+      "TFAA"
+    ],
+    "abbreviation": null,
+    "cas": "407-25-0",
+    "formula": "C4F6O3",
+    "mw": 210.03,
+    "smiles": "C(=O)(C(F)(F)F)OC(=O)C(F)(F)F",
+    "inchiKey": "QAEDZJGFFMLHHQ-UHFFFAOYSA-N",
+    "pubChemCid": 9845,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 9845",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9845",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 9845",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID90861920 · CID 9845",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID90861920",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:9965",
+    "nameZh": "对甲苯磺酰氟",
+    "nameEn": "tosyl fluoride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "455-16-3",
+    "formula": "C7H7FO2S",
+    "mw": 174.19,
+    "smiles": "CC1=CC=C(C=C1)S(=O)(=O)F",
+    "inchiKey": "IZZYABADQVQHLC-UHFFFAOYSA-N",
+    "pubChemCid": 9965,
+    "categories": [
+      "coupling-reagents"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 9965",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9965",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 9965",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID0060014 · CID 9965",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID0060014",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
       }
     ]
   }

@@ -19,7 +19,7 @@ OpenChemLib 的可选 JSON 资源随同锁定的 npm 版本构建，包含库的
 
 ## 内置化合物数据
 
-数据字段涉及 ChEBI CC BY 4.0、PubChem 美国政府生成字段及物性参考来源。相应署名、许可证和转换说明随包分发。 [数据许可与署名](data/NOTICES.md) · [OpenFF MIT](data/OpenFF-LICENSE.txt)
+数据字段涉及 ChEBI CC BY 4.0、PubChem 美国政府生成字段、EPA DSSTox 开放数据及物性参考来源。相应署名、许可证和转换说明随包分发。 [数据许可与署名](data/NOTICES.md) · [OpenFF MIT](data/OpenFF-LICENSE.txt)
 
 ## 元素质量参考数据
 

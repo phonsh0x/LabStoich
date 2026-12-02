@@ -1,5 +1,6150 @@
 [
   {
+    "id": "chebi:132106",
+    "nameZh": "丙酸钠",
+    "nameEn": "sodium propionate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "137-40-6",
+    "formula": "C3H5NaO2",
+    "mw": 96.061,
+    "smiles": "CCC(=O)[O-].[Na+]",
+    "inchiKey": "JXKPEJDQGNYQSM-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:132106",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:132106",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:132106",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:132106 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:132106",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:143266",
+    "nameZh": "二异丙醇胺",
+    "nameEn": "diisopropanolamine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-97-4",
+    "formula": "C6H15NO2",
+    "mw": 133.191,
+    "smiles": "CC(O)CNCC(C)O",
+    "inchiKey": "LVTYICIALWPMFW-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:143266",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:143266",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:143266",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:143266 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:143266",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:15671",
+    "nameZh": "L-酒石酸",
+    "nameEn": "L-tartaric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C4H6O6",
+    "mw": 150.086,
+    "smiles": "O=C(O)[C@H](O)[C@@H](O)C(=O)O",
+    "inchiKey": "FEWJPZIEWOKRBE-JCYAYHJZSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "L",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15671",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15671",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:15671",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15671",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:15741",
+    "nameZh": "丁二酸",
+    "nameEn": "succinic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-15-6",
+    "formula": "C4H6O4",
+    "mw": 118.088,
+    "smiles": "O=C(O)CCC(=O)O",
+    "inchiKey": "KDYFGRWQOYBRFD-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15741",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15741",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:15741",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15741",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15741 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15741",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:16000",
+    "nameZh": "乙醇胺",
+    "nameEn": "ethanolamine",
+    "aliases": [],
+    "abbreviation": "MEA",
+    "cas": "141-43-5",
+    "formula": "C2H7NO",
+    "mw": 61.084,
+    "smiles": "NCCO",
+    "inchiKey": "HZAXFHJVJLSVMW-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16000",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16000",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:16000",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16000",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16000 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16000",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:16135",
+    "nameZh": "异丁酸",
+    "nameEn": "isobutyric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "79-31-2",
+    "formula": "C4H8O2",
+    "mw": 88.106,
+    "smiles": "CC(C)C(=O)O",
+    "inchiKey": "KQNPFQTWMSNSAP-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16135",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16135",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:16135",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16135",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16135 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16135",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:16995",
+    "nameZh": "草酸",
+    "nameEn": "oxalic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "144-62-7",
+    "formula": "C2H2O4",
+    "mw": 90.034,
+    "smiles": "O=C(O)C(=O)O",
+    "inchiKey": "MUBZPKHOEPUJKR-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16995",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16995",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:16995",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16995",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16995 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16995",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:17418",
+    "nameZh": "戊酸",
+    "nameEn": "valeric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "109-52-4",
+    "formula": "C5H10O2",
+    "mw": 102.133,
+    "smiles": "CCCCC(=O)O",
+    "inchiKey": "NQPDZGIKBAWPEJ-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17418",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17418",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:17418",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17418",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17418 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17418",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:17859",
+    "nameZh": "戊二酸",
+    "nameEn": "glutaric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-94-1",
+    "formula": "C5H8O4",
+    "mw": 132.115,
+    "smiles": "O=C(O)CCCC(=O)O",
+    "inchiKey": "JFCQEDHGNNZCLN-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17859",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17859",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:17859",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17859",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:17859 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:17859",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:18012",
+    "nameZh": "富马酸",
+    "nameEn": "fumaric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-17-8",
+    "formula": "C4H4O4",
+    "mw": 116.072,
+    "smiles": "O=C(O)/C=C/C(=O)O",
+    "inchiKey": "VZCYOOQTPOCHFL-OWOJBTEDSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "结构指定立体化学，见 SMILES / InChIKey",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:18012",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18012",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:18012",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18012",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:18012 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18012",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:18049",
+    "nameZh": "哌啶",
+    "nameEn": "piperidine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-89-4",
+    "formula": "C5H11N",
+    "mw": 85.15,
+    "smiles": "C1CCNCC1",
+    "inchiKey": "NQRYJNQNLNOLGT-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:18049",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18049",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:18049",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18049",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:18049 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18049",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:18300",
+    "nameZh": "马来酸",
+    "nameEn": "maleic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-16-7",
+    "formula": "C4H4O4",
+    "mw": 116.072,
+    "smiles": "O=C(O)/C=C\\C(=O)O",
+    "inchiKey": "VZCYOOQTPOCHFL-UPHRSURJSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "结构指定立体化学，见 SMILES / InChIKey",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:18300",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18300",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:18300",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18300",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:18300 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:18300",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:26078",
+    "nameZh": "磷酸",
+    "nameEn": "orthophosphoric acid",
+    "aliases": [
+      "phosphoric acid"
+    ],
+    "abbreviation": null,
+    "cas": "7664-38-2",
+    "formula": "H3O4P",
+    "mw": 97.994,
+    "smiles": "[H]OP(=O)(O[H])O[H]",
+    "inchiKey": "NBIIXXVUZAFLBC-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:26078",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:26078",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:26078",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:26078",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:26078 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:26078",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:27376",
+    "nameZh": "甲磺酸",
+    "nameEn": "methanesulfonic acid",
+    "aliases": [],
+    "abbreviation": "MSA",
+    "cas": "75-75-2",
+    "formula": "CH4O3S",
+    "mw": 96.107,
+    "smiles": "CS(=O)(=O)O",
+    "inchiKey": "AFVFQIVMOAPDHO-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:27376",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:27376",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:27376",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:27376",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:27376 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:27376",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:27869",
+    "nameZh": "氯乙酸",
+    "nameEn": "chloroacetic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "79-11-8",
+    "formula": "C2H3ClO2",
+    "mw": 94.497,
+    "smiles": "O=C(O)CCl",
+    "inchiKey": "FOCAUTSVDIKZOP-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:27869",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:27869",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:27869",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:27869 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:27869",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:28123",
+    "nameZh": "二乙醇胺",
+    "nameEn": "diethanolamine",
+    "aliases": [],
+    "abbreviation": "DEA",
+    "cas": "111-42-2",
+    "formula": "C4H11NO2",
+    "mw": 105.137,
+    "smiles": "OCCNCCO",
+    "inchiKey": "ZBCBWPMODOFKDW-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:28123",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28123",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:28123",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28123",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:28123 · ChemIDplus, KEGG COMPOUND",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28123",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:28837",
+    "nameZh": "辛酸",
+    "nameEn": "octanoic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "124-07-2",
+    "formula": "C8H16O2",
+    "mw": 144.214,
+    "smiles": "CCCCCCCC(=O)O",
+    "inchiKey": "WWZKQHOCKIZLMA-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:28837",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28837",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:28837",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28837",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:28837 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28837",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:29221",
+    "nameZh": "高氯酸",
+    "nameEn": "perchloric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7601-90-3",
+    "formula": "ClHO4",
+    "mw": 100.457,
+    "smiles": "[H]OCl(=O)(=O)=O",
+    "inchiKey": "VLTRZXGMWDSKGL-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:29221",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29221",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:29221",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29221",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:29221 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:29221",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30768",
+    "nameZh": "丙酸",
+    "nameEn": "propionic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "79-09-4",
+    "formula": "C3H6O2",
+    "mw": 74.079,
+    "smiles": "CCC(=O)O",
+    "inchiKey": "XBDQKXXYIPTUBI-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30768",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30768",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30768",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30768",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30768 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30768",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30772",
+    "nameZh": "丁酸",
+    "nameEn": "butyric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "107-92-6",
+    "formula": "C4H8O2",
+    "mw": 88.106,
+    "smiles": "CCCC(=O)O",
+    "inchiKey": "FERIUCNNQQJTOY-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30772",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30772",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30772",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30772",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30772 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30772",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30776",
+    "nameZh": "己酸",
+    "nameEn": "hexanoic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "142-62-1",
+    "formula": "C6H12O2",
+    "mw": 116.16,
+    "smiles": "CCCCCC(=O)O",
+    "inchiKey": "FUZZWVXGSFPDMH-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30776",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30776",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30776",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30776",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30776 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30776",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30794",
+    "nameZh": "丙二酸",
+    "nameEn": "malonic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "141-82-2",
+    "formula": "C3H4O4",
+    "mw": 104.061,
+    "smiles": "O=C(O)CC(=O)O",
+    "inchiKey": "OFOBLEOULBTSOW-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30794",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30794",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30794",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30794",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30794 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30794",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30797",
+    "nameZh": "L-苹果酸",
+    "nameEn": "L-malic acid",
+    "aliases": [
+      "(S)-malic acid"
+    ],
+    "abbreviation": null,
+    "cas": "97-67-6",
+    "formula": "C4H6O5",
+    "mw": 134.087,
+    "smiles": "O=C(O)C[C@H](O)C(=O)O",
+    "inchiKey": "BJEPYKJPYRNKOW-REOHCLBHSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": "L",
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30797",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30797",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30797",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30797",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30797 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30797",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30813",
+    "nameZh": "癸酸",
+    "nameEn": "decanoic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "334-48-5",
+    "formula": "C10H20O2",
+    "mw": 172.268,
+    "smiles": "CCCCCCCCCC(=O)O",
+    "inchiKey": "GHVNFZFCNZKVNT-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30813",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30813",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30813",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30813",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30813 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30813",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30832",
+    "nameZh": "己二酸",
+    "nameEn": "adipic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "124-04-9",
+    "formula": "C6H10O4",
+    "mw": 146.142,
+    "smiles": "O=C(O)CCCCC(=O)O",
+    "inchiKey": "WNLRTRBMVRJNCN-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30832",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30832",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30832",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30832",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30832 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30832",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30956",
+    "nameZh": "三氯乙酸",
+    "nameEn": "trichloroacetic acid",
+    "aliases": [],
+    "abbreviation": "TCA",
+    "cas": "76-03-9",
+    "formula": "C2HCl3O2",
+    "mw": 163.387,
+    "smiles": "O=C(O)C(Cl)(Cl)Cl",
+    "inchiKey": "YNJBWRMUSHSURL-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30956",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30956",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30956",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30956",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30956 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30956",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:32548",
+    "nameZh": "2,6-二甲基吡啶",
+    "nameEn": "2,6-lutidine",
+    "aliases": [
+      "2,6-dimethylpyridine"
+    ],
+    "abbreviation": null,
+    "cas": "108-48-5",
+    "formula": "C7H9N",
+    "mw": 107.156,
+    "smiles": "Cc1cccc(C)n1",
+    "inchiKey": "OISVCGZHLKNMSJ-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32548",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32548",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:32548",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32548",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32548 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32548",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:33118",
+    "nameZh": "硼酸",
+    "nameEn": "boric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "10043-35-3",
+    "formula": "BH3O3",
+    "mw": 61.833,
+    "smiles": "[H]OB(O[H])O[H]",
+    "inchiKey": "KGBXLFKZBHKPEV-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:33118",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:33118",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:33118",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:33118",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "危险化学品目录官方条目",
+        "record": "1609",
+        "url": "https://www.sh.msa.gov.cn/u/cms/www1613638724409.pdf#page=73",
+        "licence": "official-document-fact",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:33979",
+    "nameZh": "氢氧化锂",
+    "nameEn": "lithium hydroxide",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "1310-65-2",
+    "formula": "HLiO",
+    "mw": 23.948,
+    "smiles": "[Li+].[OH-]",
+    "inchiKey": "WMFOQBRAJBCJND-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:33979",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:33979",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:33979",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:33979 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:33979",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:33988",
+    "nameZh": "氢氧化铯",
+    "nameEn": "cesium hydroxide",
+    "aliases": [
+      "caesium hydroxide"
+    ],
+    "abbreviation": null,
+    "cas": "21351-79-1",
+    "formula": "CsHO",
+    "mw": 149.912,
+    "smiles": "[Cs+].[OH-]",
+    "inchiKey": "HUCVOHYBFXVBRW-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:33988",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:33988",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:33988",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:33988 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:33988",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:34856",
+    "nameZh": "吗啉",
+    "nameEn": "morpholine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-91-8",
+    "formula": "C4H9NO",
+    "mw": 87.122,
+    "smiles": "C1COCCN1",
+    "inchiKey": "YNAVUWVOSKDBBP-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:34856",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:34856",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:34856",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:34856",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:34856 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:34856",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:36386",
+    "nameZh": "二氯乙酸",
+    "nameEn": "dichloroacetic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "79-43-6",
+    "formula": "C2H2Cl2O2",
+    "mw": 128.942,
+    "smiles": "O=C(O)C(Cl)Cl",
+    "inchiKey": "JXTHNDFMNIQAHM-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36386",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36386",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:36386",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36386 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36386",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:38420",
+    "nameZh": "奎宁环",
+    "nameEn": "quinuclidine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "100-76-5",
+    "formula": "C7H13N",
+    "mw": 111.188,
+    "smiles": "C1CN2CCC1CC2",
+    "inchiKey": "SBYHFKPVCBCYGV-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38420",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38420",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:38420",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38420",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38420 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38420",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:38880",
+    "nameZh": "三正丙胺",
+    "nameEn": "tripropylamine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "102-69-2",
+    "formula": "C9H21N",
+    "mw": 143.274,
+    "smiles": "CCCN(CCC)CCC",
+    "inchiKey": "YFTHZRPMJXBUME-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38880",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38880",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:38880",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38880 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38880",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:38905",
+    "nameZh": "三正丁胺",
+    "nameEn": "tributylamine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "102-82-9",
+    "formula": "C12H27N",
+    "mw": 185.355,
+    "smiles": "CCCCN(CCCC)CCCC",
+    "inchiKey": "IMFACGCPASFAPR-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38905",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38905",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:38905",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38905",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:38905 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:38905",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:39041",
+    "nameZh": "N,N-双(2-羟乙基)-2-氨基乙磺酸",
+    "nameEn": "BES",
+    "aliases": [
+      "2-[bis(2-hydroxyethyl)amino]ethanesulfonic acid"
+    ],
+    "abbreviation": null,
+    "cas": "10191-18-1",
+    "formula": "C6H15NO5S",
+    "mw": 213.255,
+    "smiles": "O=S(=O)(O)CCN(CCO)CCO",
+    "inchiKey": "AJTVSSFTXWNIRG-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39041",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39041",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:39041",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39041 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39041",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:39426",
+    "nameZh": "全氟丁酸",
+    "nameEn": "perfluorobutanoic acid",
+    "aliases": [
+      "PFBA",
+      "perfluorobutyric acid"
+    ],
+    "abbreviation": null,
+    "cas": "375-22-4",
+    "formula": "C4HF7O2",
+    "mw": 214.036,
+    "smiles": "O=C(O)C(F)(F)C(F)(F)C(F)(F)F",
+    "inchiKey": "YPJUNDFVDDCYIH-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39426",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39426",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:39426",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39426 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39426",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:39475",
+    "nameZh": "五甲基二乙烯三胺",
+    "nameEn": "pentamethyldiethylenetriamine",
+    "aliases": [
+      "PMDETA"
+    ],
+    "abbreviation": null,
+    "cas": "3030-47-5",
+    "formula": "C9H23N3",
+    "mw": 173.304,
+    "smiles": "CN(C)CCN(C)CCN(C)C",
+    "inchiKey": "UKODFQOELJFMII-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39475",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39475",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:39475",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39475 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39475",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:41250",
+    "nameZh": "双(2-羟乙基)氨基三(羟甲基)甲烷",
+    "nameEn": "Bis-Tris",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "6976-37-0",
+    "formula": "C8H19NO5",
+    "mw": 209.242,
+    "smiles": "OCCN(CCO)C(CO)(CO)CO",
+    "inchiKey": "OWMVSZAMULFTJU-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:41250",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:41250",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:41250",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:41250 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:41250",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:41865",
+    "nameZh": "癸二酸",
+    "nameEn": "sebacic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "111-20-6",
+    "formula": "C10H18O4",
+    "mw": 202.25,
+    "smiles": "O=C(O)CCCCCCCCC(=O)O",
+    "inchiKey": "CXMXRPHRNRROMY-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:41865",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:41865",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:41865",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:41865",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:41865 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:41865",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:42298",
+    "nameZh": "4-(2-羟乙基)哌嗪-1-丙磺酸",
+    "nameEn": "HEPPS",
+    "aliases": [
+      "EPPS"
+    ],
+    "abbreviation": null,
+    "cas": "16052-06-5",
+    "formula": "C9H20N2O4S",
+    "mw": 252.336,
+    "smiles": "O=S(=O)(O)CCCN1CCN(CCO)CC1",
+    "inchiKey": "OWXMKDGYPWMGEB-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:42298",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:42298",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:42298",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:42298 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:42298",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:45133",
+    "nameZh": "新戊酸",
+    "nameEn": "pivalic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "75-98-9",
+    "formula": "C5H10O2",
+    "mw": 102.133,
+    "smiles": "CC(C)(C)C(=O)O",
+    "inchiKey": "IUGYQRQAERSCNH-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:45133",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:45133",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:45133",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:45133",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:45133 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:45133",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:45892",
+    "nameZh": "三氟乙酸",
+    "nameEn": "trifluoroacetic acid",
+    "aliases": [],
+    "abbreviation": "TFA",
+    "cas": "76-05-1",
+    "formula": "C2HF3O2",
+    "mw": 114.022,
+    "smiles": "O=C(O)C(F)(F)F",
+    "inchiKey": "DTQVDTLACAAQTR-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:45892",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:45892",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:45892",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:45892",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:45892 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:45892",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:47264",
+    "nameZh": "溴乙酸",
+    "nameEn": "bromoacetic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "79-08-3",
+    "formula": "C2H3BrO2",
+    "mw": 138.948,
+    "smiles": "O=C(O)CBr",
+    "inchiKey": "KDPAWGWELVVRCH-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:47264",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:47264",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:47264",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID7021495",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID7021495",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:48107",
+    "nameZh": "硝酸",
+    "nameEn": "nitric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7697-37-2",
+    "formula": "HNO3",
+    "mw": 63.012,
+    "smiles": "O=[N+]([O-])O",
+    "inchiKey": "GRYLNZFGIOXLOG-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:48107",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:48107",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:48107",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:48107",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:48107 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:48107",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:52096",
+    "nameZh": "乙醇钠",
+    "nameEn": "sodium ethoxide",
+    "aliases": [
+      "NaOEt"
+    ],
+    "abbreviation": null,
+    "cas": "141-52-6",
+    "formula": "C2H5NaO",
+    "mw": 68.051,
+    "smiles": "CC[O-].[Na+]",
+    "inchiKey": "QDRKDTQENPPHOJ-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:52096",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:52096",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:52096",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:52096 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:52096",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:55317",
+    "nameZh": "四甲基溴化铵",
+    "nameEn": "tetramethylammonium bromide",
+    "aliases": [
+      "TMAB"
+    ],
+    "abbreviation": null,
+    "cas": "64-20-0",
+    "formula": "C4H12BrN",
+    "mw": 154.051,
+    "smiles": "C[N+](C)(C)C.[Br-]",
+    "inchiKey": "DDFYFBUWEBINLX-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:55317",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:55317",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:55317",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:55317 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:55317",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:62965",
+    "nameZh": "甲酸钠",
+    "nameEn": "sodium formate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "141-53-7",
+    "formula": "CHNaO2",
+    "mw": 68.007,
+    "smiles": "[H]C(=O)[O-].[Na+]",
+    "inchiKey": "HLBBKKJFGFRGMU-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:62965",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:62965",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:62965",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:62965 · NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:62965",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:63045",
+    "nameZh": "乙酸锂",
+    "nameEn": "lithium acetate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "546-89-4",
+    "formula": "C2H3LiO2",
+    "mw": 65.985,
+    "smiles": "CC(=O)[O-].[Li+]",
+    "inchiKey": "XIXADJRWDQXREU-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:63045",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:63045",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:63045",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:63045 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:63045",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:85259",
+    "nameZh": "二乙胺",
+    "nameEn": "diethylamine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "109-89-7",
+    "formula": "C4H11N",
+    "mw": 73.139,
+    "smiles": "CCNCC",
+    "inchiKey": "HPNMFZURTQLUMO-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:85259",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:85259",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:85259",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:85259",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:85259 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:85259",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:9300",
+    "nameZh": "辛二酸",
+    "nameEn": "suberic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "505-48-6",
+    "formula": "C8H14O4",
+    "mw": 174.196,
+    "smiles": "O=C(O)CCCCCCC(=O)O",
+    "inchiKey": "TYFQFVWCELRYAO-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:9300",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:9300",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:9300",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:9300",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:9300 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:9300",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:9330",
+    "nameZh": "氨基磺酸",
+    "nameEn": "sulfamic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "5329-14-6",
+    "formula": "H3NO3S",
+    "mw": 97.095,
+    "smiles": "NS(=O)(=O)O",
+    "inchiKey": "IIACRCGMVDHOTQ-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:9330",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:9330",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:9330",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:9330 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:9330",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:1049",
+    "nameZh": "吡啶",
+    "nameEn": "Pyridine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "110-86-1",
+    "formula": "C5H5N",
+    "mw": 79.1,
+    "smiles": "C1=CC=NC=C1",
+    "inchiKey": "JUJWROOIHBZHMG-UHFFFAOYSA-N",
+    "pubChemCid": 1049,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "1049",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1049",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "1049",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1049",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:16227 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16227",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:109333",
+    "nameZh": "3-(N-吗啉)-2-羟基丙磺酸",
+    "nameEn": "MOPSO",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "68399-77-9",
+    "formula": "C7H15NO5S",
+    "mw": 225.27,
+    "smiles": "C1COCCN1CC(CS(=O)(=O)O)O",
+    "inchiKey": "NUFBIAUZAMHTSP-UHFFFAOYSA-N",
+    "pubChemCid": 109333,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 109333",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/109333",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 109333",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID40887352 · CID 109333",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID40887352",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:121591",
+    "nameZh": "3-[三(羟甲基)甲基氨基]丙磺酸",
+    "nameEn": "TAPS",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "29915-38-6",
+    "formula": "C7H17NO6S",
+    "mw": 243.28,
+    "smiles": "C(CNC(CO)(CO)CO)CS(=O)(=O)O",
+    "inchiKey": "YNLCVAQJIKOXER-UHFFFAOYSA-N",
+    "pubChemCid": 121591,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 121591",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/121591",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 121591",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID3067528 · CID 121591",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID3067528",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:12291",
+    "nameZh": "N-甲基哌啶",
+    "nameEn": "N-methylpiperidine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "626-67-5",
+    "formula": "C6H13N",
+    "mw": 99.17,
+    "smiles": "CN1CCCCC1",
+    "inchiKey": "PAMIQIKDUOTOBW-UHFFFAOYSA-N",
+    "pubChemCid": 12291,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 12291",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/12291",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 12291",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID8060822 · CID 12291",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID8060822",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:13035",
+    "nameZh": "2,2,6,6-四甲基哌啶",
+    "nameEn": "2,2,6,6-tetramethylpiperidine",
+    "aliases": [
+      "TMP"
+    ],
+    "abbreviation": null,
+    "cas": "768-66-1",
+    "formula": "C9H19N",
+    "mw": 141.25,
+    "smiles": "CC1(CCCC(N1)(C)C)C",
+    "inchiKey": "RKMGAJGJIURJSJ-UHFFFAOYSA-N",
+    "pubChemCid": 13035,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 13035",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/13035",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 13035",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID0061113 · CID 13035",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID0061113",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:14013",
+    "nameZh": "碳酸氢铵",
+    "nameEn": "ammonium bicarbonate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "CH5NO3",
+    "mw": 79.056,
+    "smiles": "C(=O)(O)[O-].[NH4+]",
+    "inchiKey": "ATRRKUHOCOJYRX-UHFFFAOYSA-N",
+    "pubChemCid": 14013,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 14013",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/14013",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 14013",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:14284",
+    "nameZh": "4-二甲氨基吡啶",
+    "nameEn": "4-dimethylaminopyridine",
+    "aliases": [],
+    "abbreviation": "DMAP",
+    "cas": "1122-58-3",
+    "formula": "C7H10N2",
+    "mw": 122.17,
+    "smiles": "CN(C)C1=CC=NC=C1",
+    "inchiKey": "VHYFNPMBLIVWCW-UHFFFAOYSA-N",
+    "pubChemCid": 14284,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "14284",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/14284",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "14284",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/14284",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID0044369",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID0044369",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:168937",
+    "nameZh": "一水合氢氧化锂",
+    "nameEn": "lithium hydroxide monohydrate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "1310-66-3",
+    "formula": "HLiO·H2O",
+    "mw": 42.0,
+    "smiles": "[Li+].O.[OH-]",
+    "inchiKey": "GLXDVVHUTZTUQK-UHFFFAOYSA-M",
+    "pubChemCid": 168937,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": "一水合物",
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 168937",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/168937",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 168937",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID8051382",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID8051382",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:176",
+    "nameZh": "乙酸",
+    "nameEn": "Acetic acid",
+    "aliases": [
+      "醋酸"
+    ],
+    "abbreviation": "AcOH",
+    "cas": "64-19-7",
+    "formula": "C2H4O2",
+    "mw": 60.05,
+    "smiles": "CC(=O)O",
+    "inchiKey": "QTBSBXVTEAMEQO-UHFFFAOYSA-N",
+    "pubChemCid": 176,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "176",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/176",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "176",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/176",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:15366 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15366",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:22230",
+    "nameZh": "一水合柠檬酸",
+    "nameEn": "citric acid monohydrate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C6H8O7·H2O",
+    "mw": 210.14,
+    "smiles": "C(C(=O)O)C(CC(=O)O)(C(=O)O)O.O",
+    "inchiKey": "YASYEJJMZJALEJ-UHFFFAOYSA-N",
+    "pubChemCid": 22230,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": "一水合物",
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 22230",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/22230",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 22230",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:23664618",
+    "nameZh": "甲醇钾",
+    "nameEn": "potassium methoxide",
+    "aliases": [
+      "KOMe"
+    ],
+    "abbreviation": null,
+    "cas": "865-33-8",
+    "formula": "CH3KO",
+    "mw": 70.132,
+    "smiles": "C[O-].[K+]",
+    "inchiKey": "BDAWXSQJJCIFIK-UHFFFAOYSA-N",
+    "pubChemCid": 23664618,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 23664618",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/23664618",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 23664618",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID1029627 · CID 23664618",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID1029627",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:23665647",
+    "nameZh": "叔丁醇钾",
+    "nameEn": "potassium tert-butoxide",
+    "aliases": [
+      "KOtBu"
+    ],
+    "abbreviation": null,
+    "cas": "865-47-4",
+    "formula": "C4H9KO",
+    "mw": 112.21,
+    "smiles": "CC(C)(C)[O-].[K+]",
+    "inchiKey": "LPNYRYFBWFDTMA-UHFFFAOYSA-N",
+    "pubChemCid": 23665647,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 23665647",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/23665647",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 23665647",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID2061220 · CID 23665647",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID2061220",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:243",
+    "nameZh": "苯甲酸",
+    "nameEn": "Benzoic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "65-85-0",
+    "formula": "C7H6O2",
+    "mw": 122.12,
+    "smiles": "C1=CC=C(C=C1)C(=O)O",
+    "inchiKey": "WPYMKLBDIGXBTP-UHFFFAOYSA-N",
+    "pubChemCid": 243,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "243",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/243",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "243",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/243",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30746 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30746",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2724682",
+    "nameZh": "二异丙基氨基锂",
+    "nameEn": "lithium diisopropylamide",
+    "aliases": [
+      "LDA"
+    ],
+    "abbreviation": null,
+    "cas": "4111-54-0",
+    "formula": "C6H14LiN",
+    "mw": 107.1,
+    "smiles": "[Li+].CC(C)[N-]C(C)C",
+    "inchiKey": "ZCSHNCUQKCANBX-UHFFFAOYSA-N",
+    "pubChemCid": 2724682,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 2724682",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2724682",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 2724682",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID6063305 · CID 2724682",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID6063305",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2733832",
+    "nameZh": "六甲基二硅基氨基锂",
+    "nameEn": "lithium hexamethyldisilazide",
+    "aliases": [
+      "LiHMDS"
+    ],
+    "abbreviation": null,
+    "cas": "4039-32-1",
+    "formula": "C6H18LiNSi2",
+    "mw": 167.4,
+    "smiles": "[Li+].C[Si](C)(C)[N-][Si](C)(C)C",
+    "inchiKey": "YNESATAKKCNGOF-UHFFFAOYSA-N",
+    "pubChemCid": 2733832,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 2733832",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2733832",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 2733832",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID2044426 · CID 2733832",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID2044426",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:284",
+    "nameZh": "甲酸",
+    "nameEn": "Formic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "64-18-6",
+    "formula": "CH2O2",
+    "mw": 46.025,
+    "smiles": "C(=O)O",
+    "inchiKey": "BDAGIHXWWSANSR-UHFFFAOYSA-N",
+    "pubChemCid": 284,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "284",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/284",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "284",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/284",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30751 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30751",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:3083938",
+    "nameZh": "六水合琥珀酸二钠",
+    "nameEn": "sodium succinate dibasic hexahydrate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C4H4Na2O4·6H2O",
+    "mw": 270.14,
+    "smiles": "C(CC(=O)[O-])C(=O)[O-].O.O.O.O.O.O.[Na+].[Na+]",
+    "inchiKey": "ZBTUYCUNQBRXOR-UHFFFAOYSA-L",
+    "pubChemCid": 3083938,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": "六水合物",
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 3083938",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3083938",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 3083938",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:311",
+    "nameZh": "柠檬酸",
+    "nameEn": "Citric acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "77-92-9",
+    "formula": "C6H8O7",
+    "mw": 192.12,
+    "smiles": "C(C(=O)O)C(CC(=O)O)(C(=O)O)O",
+    "inchiKey": "KRKNYBCHXYNGOX-UHFFFAOYSA-N",
+    "pubChemCid": 311,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "311",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/311",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "311",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/311",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30769 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30769",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:3251421",
+    "nameZh": "六甲基二硅基氨基钾",
+    "nameEn": "potassium hexamethyldisilazide",
+    "aliases": [
+      "KHMDS"
+    ],
+    "abbreviation": null,
+    "cas": "40949-94-8",
+    "formula": "C6H18KNSi2",
+    "mw": 199.48,
+    "smiles": "C[Si](C)(C)[N-][Si](C)(C)C.[K+]",
+    "inchiKey": "IUBQJLUDMLPAGT-UHFFFAOYSA-N",
+    "pubChemCid": 3251421,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 3251421",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/3251421",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 3251421",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID00390655 · CID 3251421",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID00390655",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:517019",
+    "nameZh": "三氟乙酸钠",
+    "nameEn": "sodium trifluoroacetate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "2923-18-4",
+    "formula": "C2F3NaO2",
+    "mw": 136.0,
+    "smiles": "C(=O)(C(F)(F)F)[O-].[Na+]",
+    "inchiKey": "UYCAUPASBSROMS-UHFFFAOYSA-M",
+    "pubChemCid": 517019,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 517019",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/517019",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 517019",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID0062715 · CID 517019",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID0062715",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:61373",
+    "nameZh": "二水合草酸",
+    "nameEn": "oxalic acid dihydrate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C2H2O4·2H2O",
+    "mw": 126.07,
+    "smiles": "C(=O)(C(=O)O)O.O.O",
+    "inchiKey": "GEVPUGOOGXGPIO-UHFFFAOYSA-N",
+    "pubChemCid": 61373,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": "二水合物",
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 61373",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/61373",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 61373",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:62406",
+    "nameZh": "三氟甲磺酸",
+    "nameEn": "trifluoromethanesulfonic acid",
+    "aliases": [
+      "TfOH"
+    ],
+    "abbreviation": null,
+    "cas": "1493-13-6",
+    "formula": "CHF3O3S",
+    "mw": 150.08,
+    "smiles": "C(F)(F)(F)S(=O)(=O)O",
+    "inchiKey": "ITMCEJHCFYSIIV-UHFFFAOYSA-N",
+    "pubChemCid": 62406,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 62406",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/62406",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 62406",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID2044397 · CID 62406",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID2044397",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:6285",
+    "nameZh": "四乙基溴化铵",
+    "nameEn": "tetraethylammonium bromide",
+    "aliases": [
+      "TEAB"
+    ],
+    "abbreviation": null,
+    "cas": "71-91-0",
+    "formula": "C8H20BrN",
+    "mw": 210.16,
+    "smiles": "CC[N+](CC)(CC)CC.[Br-]",
+    "inchiKey": "HWCKGOZZJDHMNC-UHFFFAOYSA-M",
+    "pubChemCid": 6285,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 6285",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6285",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 6285",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID9044457 · CID 6285",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID9044457",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:66460",
+    "nameZh": "1,1,3,3-四甲基胍",
+    "nameEn": "1,1,3,3-tetramethylguanidine",
+    "aliases": [
+      "TMG"
+    ],
+    "abbreviation": null,
+    "cas": "80-70-6",
+    "formula": "C5H13N3",
+    "mw": 115.18,
+    "smiles": "CN(C)C(=N)N(C)C",
+    "inchiKey": "KYVBNYUBXIEUFW-UHFFFAOYSA-N",
+    "pubChemCid": 66460,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 66460",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/66460",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 66460",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID2058835 · CID 66460",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID2058835",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:67553",
+    "nameZh": "四丁基碘化铵",
+    "nameEn": "tetrabutylammonium iodide",
+    "aliases": [
+      "TBAI"
+    ],
+    "abbreviation": null,
+    "cas": "311-28-4",
+    "formula": "C16H36IN",
+    "mw": 369.37,
+    "smiles": "CCCC[N+](CCCC)(CCCC)CCCC.[I-]",
+    "inchiKey": "DPKBAXPHAYBPRL-UHFFFAOYSA-M",
+    "pubChemCid": 67553,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 67553",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/67553",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 67553",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID30878092 · CID 67553",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID30878092",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:68510",
+    "nameZh": "2,6-二叔丁基吡啶",
+    "nameEn": "2,6-di-tert-butylpyridine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "585-48-8",
+    "formula": "C13H21N",
+    "mw": 191.31,
+    "smiles": "CC(C)(C)C1=NC(=CC=C1)C(C)(C)C",
+    "inchiKey": "UWKQJZCTQGMHKD-UHFFFAOYSA-N",
+    "pubChemCid": 68510,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 68510",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/68510",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 68510",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID80207217 · CID 68510",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID80207217",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:70815",
+    "nameZh": "3-(环己氨基)丙磺酸",
+    "nameEn": "CAPS",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "1135-40-6",
+    "formula": "C9H19NO3S",
+    "mw": 221.32,
+    "smiles": "C1CCC(CC1)NCCCS(=O)(=O)O",
+    "inchiKey": "PJWWRFATQTVXHA-UHFFFAOYSA-N",
+    "pubChemCid": 70815,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 70815",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/70815",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 70815",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID3061554 · CID 70815",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID3061554",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:71474",
+    "nameZh": "二水合柠檬酸三钠",
+    "nameEn": "trisodium citrate dihydrate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C6H5Na3O7·2H2O",
+    "mw": 294.1,
+    "smiles": "C(C(=O)[O-])C(CC(=O)[O-])(C(=O)[O-])O.O.O.[Na+].[Na+].[Na+]",
+    "inchiKey": "NLJMYIDDQXHKNR-UHFFFAOYSA-K",
+    "pubChemCid": 71474,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": "二水合物",
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 71474",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/71474",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 71474",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:7525",
+    "nameZh": "N-乙基吗啉",
+    "nameEn": "N-ethylmorpholine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "100-74-3",
+    "formula": "C6H13NO",
+    "mw": 115.17,
+    "smiles": "CCN1CCOCC1",
+    "inchiKey": "HVCNXQOWACZAFN-UHFFFAOYSA-N",
+    "pubChemCid": 7525,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 7525",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7525",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 7525",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID5025312 · CID 7525",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID5025312",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:7618",
+    "nameZh": "三乙醇胺",
+    "nameEn": "Triethanolamine",
+    "aliases": [],
+    "abbreviation": "TEA",
+    "cas": "102-71-6",
+    "formula": "C6H15NO3",
+    "mw": 149.19,
+    "smiles": "C(CO)N(CCO)CCO",
+    "inchiKey": "GSEJCLTVZPLZKY-UHFFFAOYSA-N",
+    "pubChemCid": 7618,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "7618",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7618",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "7618",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7618",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:28621 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28621",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:76349",
+    "nameZh": "1,5-二氮杂双环[4.3.0]壬-5-烯",
+    "nameEn": "1,5-diazabicyclo[4.3.0]non-5-ene",
+    "aliases": [],
+    "abbreviation": "DBN",
+    "cas": null,
+    "formula": "C7H12N2",
+    "mw": 124.18,
+    "smiles": "C1CC2=NCCCN2C1",
+    "inchiKey": "SGUVLZREKBPKCE-UHFFFAOYSA-N",
+    "pubChemCid": 76349,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "76349",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/76349",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "76349",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/76349",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:7912",
+    "nameZh": "二异丙胺",
+    "nameEn": "diisopropylamine",
+    "aliases": [
+      "DIPA"
+    ],
+    "abbreviation": null,
+    "cas": "108-18-9",
+    "formula": "C6H15N",
+    "mw": 101.19,
+    "smiles": "CC(C)NC(C)C",
+    "inchiKey": "UAOMVDZJSHZZME-UHFFFAOYSA-N",
+    "pubChemCid": 7912,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 7912",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7912",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 7912",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID9025085 · CID 7912",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID9025085",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:7936",
+    "nameZh": "2,4-二甲基吡啶",
+    "nameEn": "2,4-lutidine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "108-47-4",
+    "formula": "C7H9N",
+    "mw": 107.15,
+    "smiles": "CC1=CC(=NC=C1)C",
+    "inchiKey": "JYYNAJVZFGKDEQ-UHFFFAOYSA-N",
+    "pubChemCid": 7936,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 7936",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7936",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 7936",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID2051556 · CID 7936",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID2051556",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:7953",
+    "nameZh": "2,4,6-三甲基吡啶",
+    "nameEn": "2,4,6-collidine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C8H11N",
+    "mw": 121.18,
+    "smiles": "CC1=CC(=NC(=C1)C)C",
+    "inchiKey": "BWZVCCNYKMEVEX-UHFFFAOYSA-N",
+    "pubChemCid": 7953,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 7953",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7953",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 7953",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:79723",
+    "nameZh": "哌嗪-N,N′-双(2-乙磺酸)",
+    "nameEn": "PIPES",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "5625-37-6",
+    "formula": "C8H18N2O6S2",
+    "mw": 302.4,
+    "smiles": "C1CN(CCN1CCS(=O)(=O)O)CCS(=O)(=O)O",
+    "inchiKey": "IHPYMWDTONKSCO-UHFFFAOYSA-N",
+    "pubChemCid": 79723,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 79723",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/79723",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 79723",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID8063965 · CID 79723",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID8063965",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:8037",
+    "nameZh": "四甲基乙二胺",
+    "nameEn": "tetramethylethylenediamine",
+    "aliases": [
+      "TMEDA",
+      "N,N,N',N'-Tetramethylethylenediamine",
+      "N,N,N',N'-tetramethylethylenediamine"
+    ],
+    "abbreviation": null,
+    "cas": "110-18-9",
+    "formula": "C6H16N2",
+    "mw": 116.2,
+    "smiles": "CN(C)CCN(C)C",
+    "inchiKey": "KWYHDKDOAIKMQN-UHFFFAOYSA-N",
+    "pubChemCid": 8037,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 8037",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8037",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 8037",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID5026122 · CID 8037",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID5026122",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "aliases"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID5026122",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID5026122",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:81184",
+    "nameZh": "1,8-二氮杂双环[5.4.0]十一碳-7-烯",
+    "nameEn": "1,8-diazabicyclo[5.4.0]undec-7-ene",
+    "aliases": [],
+    "abbreviation": "DBU",
+    "cas": "6674-22-2",
+    "formula": "C9H16N2",
+    "mw": 152.24,
+    "smiles": "C1CCC2=NCCCN2CC1",
+    "inchiKey": "GQHTUMJGOHRCHB-UHFFFAOYSA-N",
+    "pubChemCid": 81184,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "81184",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/81184",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "81184",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/81184",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID2049424",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID2049424",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:81531",
+    "nameZh": "N,N-二异丙基乙胺",
+    "nameEn": "N,N-diisopropylethylamine",
+    "aliases": [
+      "Hünig's base"
+    ],
+    "abbreviation": "DIPEA",
+    "cas": "7087-68-5",
+    "formula": "C8H19N",
+    "mw": 129.24,
+    "smiles": "CCN(C(C)C)C(C)C",
+    "inchiKey": "JGFZNNIVVJXRND-UHFFFAOYSA-N",
+    "pubChemCid": 81531,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "81531",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/81531",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "81531",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/81531",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "危险化学品目录官方条目",
+        "record": "710",
+        "url": "https://www.sh.msa.gov.cn/u/cms/www1613638724409.pdf#page=35",
+        "licence": "official-document-fact",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:81832",
+    "nameZh": "N-(2-乙酰氨基)-2-氨基乙磺酸",
+    "nameEn": "ACES",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7365-82-4",
+    "formula": "C4H10N2O4S",
+    "mw": 182.2,
+    "smiles": "C(CS(=O)(=O)O)NCC(=O)N",
+    "inchiKey": "DBXNUXBLKRLWFA-UHFFFAOYSA-N",
+    "pubChemCid": 81832,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 81832",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/81832",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 81832",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID8064644 · CID 81832",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID8064644",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:8454",
+    "nameZh": "N-甲基吡咯烷",
+    "nameEn": "N-methylpyrrolidine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "120-94-5",
+    "formula": "C5H11N",
+    "mw": 85.15,
+    "smiles": "CN1CCCC1",
+    "inchiKey": "AVFZOVWCLRSYKC-UHFFFAOYSA-N",
+    "pubChemCid": 8454,
+    "categories": [
+      "acids-bases"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 8454",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8454",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 8454",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID8042210 · CID 8454",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID8042210",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
     "id": "pubchem:8471",
     "nameZh": "三乙胺",
     "nameEn": "Triethylamine",
@@ -56,7 +6201,7 @@
           "categories",
           "form"
         ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
+        "provider": "LabStoich 名称、形态与分类复核",
         "record": "8471",
         "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8471",
         "licence": "LabStoich-MIT",
@@ -86,17 +6231,17 @@
     ]
   },
   {
-    "id": "pubchem:7618",
-    "nameZh": "三乙醇胺",
-    "nameEn": "Triethanolamine",
+    "id": "pubchem:9237",
+    "nameZh": "1,4-二氮杂双环[2.2.2]辛烷",
+    "nameEn": "1,4-diazabicyclo[2.2.2]octane",
     "aliases": [],
-    "abbreviation": "TEA",
-    "cas": "102-71-6",
-    "formula": "C6H15NO3",
-    "mw": 149.19,
-    "smiles": "C(CO)N(CCO)CCO",
-    "inchiKey": "GSEJCLTVZPLZKY-UHFFFAOYSA-N",
-    "pubChemCid": 7618,
+    "abbreviation": "DABCO",
+    "cas": null,
+    "formula": "C6H12N2",
+    "mw": 112.17,
+    "smiles": "C1CN2CCN1CC2",
+    "inchiKey": "IMNIMPAHZVJRPE-UHFFFAOYSA-N",
+    "pubChemCid": 9237,
     "categories": [
       "acids-bases"
     ],
@@ -121,8 +6266,8 @@
           "pubChemCid"
         ],
         "provider": "NIH PubChem (computed descriptors)",
-        "record": "7618",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7618",
+        "record": "9237",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9237",
         "licence": "US-PD-NIH-generated",
         "verifiedOn": "2026-11-28"
       },
@@ -130,179 +6275,33 @@
         "fields": [
           "nameZh",
           "nameEn",
-          "aliases",
-          "abbreviation",
+          "form",
           "categories",
-          "form"
+          "aliases",
+          "abbreviation"
         ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
-        "record": "7618",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7618",
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "9237",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/9237",
         "licence": "LabStoich-MIT",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "cas"
-        ],
-        "provider": "EMBL-EBI ChEBI（2026-11）",
-        "record": "CHEBI:28621 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
-        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:28621",
-        "licence": "CC-BY-4.0",
         "verifiedOn": "2026-11-28"
       }
     ]
   },
   {
-    "id": "pubchem:1049",
-    "nameZh": "吡啶",
-    "nameEn": "Pyridine",
-    "aliases": [],
-    "abbreviation": null,
-    "cas": "110-86-1",
-    "formula": "C5H5N",
-    "mw": 79.1,
-    "smiles": "C1=CC=NC=C1",
-    "inchiKey": "JUJWROOIHBZHMG-UHFFFAOYSA-N",
-    "pubChemCid": 1049,
-    "categories": [
-      "acids-bases"
-    ],
-    "uses": [],
-    "physicalState": null,
-    "density": null,
-    "form": {
-      "kind": "pure",
-      "salt": null,
-      "hydrate": null,
-      "solvate": null,
-      "stereochemistry": null,
-      "concentration": null
-    },
-    "sources": [
-      {
-        "fields": [
-          "formula",
-          "mw",
-          "smiles",
-          "inchiKey",
-          "pubChemCid"
-        ],
-        "provider": "NIH PubChem (computed descriptors)",
-        "record": "1049",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1049",
-        "licence": "US-PD-NIH-generated",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "nameZh",
-          "nameEn",
-          "aliases",
-          "abbreviation",
-          "categories",
-          "form"
-        ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
-        "record": "1049",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1049",
-        "licence": "LabStoich-MIT",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "cas"
-        ],
-        "provider": "EMBL-EBI ChEBI（2026-11）",
-        "record": "CHEBI:16227 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
-        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:16227",
-        "licence": "CC-BY-4.0",
-        "verifiedOn": "2026-11-28"
-      }
-    ]
-  },
-  {
-    "id": "pubchem:176",
-    "nameZh": "乙酸",
-    "nameEn": "Acetic acid",
+    "id": "pubchem:93573",
+    "nameZh": "三羟甲基氨基甲烷盐酸盐",
+    "nameEn": "Tris hydrochloride",
     "aliases": [
-      "醋酸"
+      "Tris-HCl"
     ],
-    "abbreviation": "AcOH",
-    "cas": "64-19-7",
-    "formula": "C2H4O2",
-    "mw": 60.05,
-    "smiles": "CC(=O)O",
-    "inchiKey": "QTBSBXVTEAMEQO-UHFFFAOYSA-N",
-    "pubChemCid": 176,
-    "categories": [
-      "acids-bases"
-    ],
-    "uses": [],
-    "physicalState": null,
-    "density": null,
-    "form": {
-      "kind": "pure",
-      "salt": null,
-      "hydrate": null,
-      "solvate": null,
-      "stereochemistry": null,
-      "concentration": null
-    },
-    "sources": [
-      {
-        "fields": [
-          "formula",
-          "mw",
-          "smiles",
-          "inchiKey",
-          "pubChemCid"
-        ],
-        "provider": "NIH PubChem (computed descriptors)",
-        "record": "176",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/176",
-        "licence": "US-PD-NIH-generated",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "nameZh",
-          "nameEn",
-          "aliases",
-          "abbreviation",
-          "categories",
-          "form"
-        ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
-        "record": "176",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/176",
-        "licence": "LabStoich-MIT",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "cas"
-        ],
-        "provider": "EMBL-EBI ChEBI（2026-11）",
-        "record": "CHEBI:15366 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
-        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:15366",
-        "licence": "CC-BY-4.0",
-        "verifiedOn": "2026-11-28"
-      }
-    ]
-  },
-  {
-    "id": "pubchem:284",
-    "nameZh": "甲酸",
-    "nameEn": "Formic acid",
-    "aliases": [],
     "abbreviation": null,
-    "cas": "64-18-6",
-    "formula": "CH2O2",
-    "mw": 46.025,
-    "smiles": "C(=O)O",
-    "inchiKey": "BDAGIHXWWSANSR-UHFFFAOYSA-N",
-    "pubChemCid": 284,
+    "cas": "1185-53-1",
+    "formula": "C4H12ClNO3",
+    "mw": 157.59,
+    "smiles": "C(C(CO)(CO)N)O.Cl",
+    "inchiKey": "QKNYBSVHEMOAJP-UHFFFAOYSA-N",
+    "pubChemCid": 93573,
     "categories": [
       "acids-bases"
     ],
@@ -311,7 +6310,7 @@
     "density": null,
     "form": {
       "kind": "pure",
-      "salt": null,
+      "salt": "盐酸盐",
       "hydrate": null,
       "solvate": null,
       "stereochemistry": null,
@@ -326,172 +6325,35 @@
           "inchiKey",
           "pubChemCid"
         ],
-        "provider": "NIH PubChem (computed descriptors)",
-        "record": "284",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/284",
-        "licence": "US-PD-NIH-generated",
-        "verifiedOn": "2026-11-28"
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 93573",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/93573",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
       },
       {
         "fields": [
           "nameZh",
           "nameEn",
-          "aliases",
-          "abbreviation",
           "categories",
-          "form"
+          "form",
+          "aliases"
         ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
-        "record": "284",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/284",
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 93573",
+        "url": "https://github.com/phonsh0x/LabStoich",
         "licence": "LabStoich-MIT",
-        "verifiedOn": "2026-11-28"
+        "verifiedOn": "2026-12-01"
       },
       {
         "fields": [
           "cas"
         ],
-        "provider": "EMBL-EBI ChEBI（2026-11）",
-        "record": "CHEBI:30751 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
-        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30751",
-        "licence": "CC-BY-4.0",
-        "verifiedOn": "2026-11-28"
-      }
-    ]
-  },
-  {
-    "id": "pubchem:311",
-    "nameZh": "柠檬酸",
-    "nameEn": "Citric acid",
-    "aliases": [],
-    "abbreviation": null,
-    "cas": "77-92-9",
-    "formula": "C6H8O7",
-    "mw": 192.12,
-    "smiles": "C(C(=O)O)C(CC(=O)O)(C(=O)O)O",
-    "inchiKey": "KRKNYBCHXYNGOX-UHFFFAOYSA-N",
-    "pubChemCid": 311,
-    "categories": [
-      "acids-bases"
-    ],
-    "uses": [],
-    "physicalState": null,
-    "density": null,
-    "form": {
-      "kind": "pure",
-      "salt": null,
-      "hydrate": null,
-      "solvate": null,
-      "stereochemistry": null,
-      "concentration": null
-    },
-    "sources": [
-      {
-        "fields": [
-          "formula",
-          "mw",
-          "smiles",
-          "inchiKey",
-          "pubChemCid"
-        ],
-        "provider": "NIH PubChem (computed descriptors)",
-        "record": "311",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/311",
-        "licence": "US-PD-NIH-generated",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "nameZh",
-          "nameEn",
-          "aliases",
-          "abbreviation",
-          "categories",
-          "form"
-        ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
-        "record": "311",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/311",
-        "licence": "LabStoich-MIT",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "cas"
-        ],
-        "provider": "EMBL-EBI ChEBI（2026-11）",
-        "record": "CHEBI:30769 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
-        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30769",
-        "licence": "CC-BY-4.0",
-        "verifiedOn": "2026-11-28"
-      }
-    ]
-  },
-  {
-    "id": "pubchem:243",
-    "nameZh": "苯甲酸",
-    "nameEn": "Benzoic acid",
-    "aliases": [],
-    "abbreviation": null,
-    "cas": "65-85-0",
-    "formula": "C7H6O2",
-    "mw": 122.12,
-    "smiles": "C1=CC=C(C=C1)C(=O)O",
-    "inchiKey": "WPYMKLBDIGXBTP-UHFFFAOYSA-N",
-    "pubChemCid": 243,
-    "categories": [
-      "acids-bases"
-    ],
-    "uses": [],
-    "physicalState": null,
-    "density": null,
-    "form": {
-      "kind": "pure",
-      "salt": null,
-      "hydrate": null,
-      "solvate": null,
-      "stereochemistry": null,
-      "concentration": null
-    },
-    "sources": [
-      {
-        "fields": [
-          "formula",
-          "mw",
-          "smiles",
-          "inchiKey",
-          "pubChemCid"
-        ],
-        "provider": "NIH PubChem (computed descriptors)",
-        "record": "243",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/243",
-        "licence": "US-PD-NIH-generated",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "nameZh",
-          "nameEn",
-          "aliases",
-          "abbreviation",
-          "categories",
-          "form"
-        ],
-        "provider": "LabStoich 编制名称和分类，按 CID 核对",
-        "record": "243",
-        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/243",
-        "licence": "LabStoich-MIT",
-        "verifiedOn": "2026-11-28"
-      },
-      {
-        "fields": [
-          "cas"
-        ],
-        "provider": "EMBL-EBI ChEBI（2026-11）",
-        "record": "CHEBI:30746 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
-        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30746",
-        "licence": "CC-BY-4.0",
-        "verifiedOn": "2026-11-28"
+        "provider": "EPA DSSTox",
+        "record": "DTXSID4044373 · CID 93573",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID4044373",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
       }
     ]
   }

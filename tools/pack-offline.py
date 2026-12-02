@@ -21,7 +21,7 @@ for name, expected in approved.items():
 with ZipFile(output, 'w', compression=ZIP_DEFLATED, compresslevel=9) as archive:
     for file in sorted(paths, key=lambda file: file.relative_to(source).as_posix()):
         name = file.relative_to(source).as_posix()
-        entry = ZipInfo(name, (2026, 12, 1, 0, 0, 0))
+        entry = ZipInfo(name, (2026, 12, 2, 0, 0, 0))
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16
         archive.writestr(entry, file.read_bytes(), compress_type=ZIP_DEFLATED, compresslevel=9)

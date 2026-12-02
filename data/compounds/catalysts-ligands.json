@@ -1,0 +1,3237 @@
+[
+  {
+    "id": "chebi:14750",
+    "nameZh": "乙酰丙酮",
+    "nameEn": "acetylacetone",
+    "aliases": [],
+    "abbreviation": "acac",
+    "cas": "123-54-6",
+    "formula": "C5H8O2",
+    "mw": 100.117,
+    "smiles": "CC(=O)CC(C)=O",
+    "inchiKey": "YRKCREAYFQTBPV-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:14750",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:14750",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:14750",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:14750",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:14750 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:14750",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:172875",
+    "nameZh": "乙酰丙酮钴",
+    "nameEn": "cobalt(II) acetylacetonate",
+    "aliases": [
+      "cobalt(II) bis(acetylacetonate)"
+    ],
+    "abbreviation": null,
+    "cas": "14024-48-7",
+    "formula": "C10H14CoO4",
+    "mw": 257.151,
+    "smiles": "CC(=O)[CH-]C(=O)C.CC(=O)[CH-]C(=O)C.[Co+2]",
+    "inchiKey": "BKFAZDGHFACXKY-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:172875",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:172875",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:172875",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:172875",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:172875 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:172875",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "smiles"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 2724216",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2724216",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "id": "chebi:183318",
+    "nameZh": "三苯基膦",
+    "nameEn": "triphenylphosphine",
+    "aliases": [],
+    "abbreviation": "PPh3",
+    "cas": "603-35-0",
+    "formula": "C18H15P",
+    "mw": 262.292,
+    "smiles": "c1ccc(P(c2ccccc2)c2ccccc2)cc1",
+    "inchiKey": "RIOQSEWOXXDEQQ-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:183318",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:183318",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:183318",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:183318",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:183318 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:183318",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:245199",
+    "nameZh": "2,2′:6′,2″-三联吡啶",
+    "nameEn": "2,2':6',2''-terpyridine",
+    "aliases": [],
+    "abbreviation": "terpy",
+    "cas": "1148-79-4",
+    "formula": "C15H11N3",
+    "mw": 233.274,
+    "smiles": "c1ccc(-c2cccc(-c3ccccn3)n2)nc1",
+    "inchiKey": "DRGAZIDRYFYHIJ-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:245199",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:245199",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:245199",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:245199",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:245199 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:245199",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30351",
+    "nameZh": "2,2′-联吡啶",
+    "nameEn": "2,2'-bipyridine",
+    "aliases": [],
+    "abbreviation": "bpy",
+    "cas": "366-18-7",
+    "formula": "C10H8N2",
+    "mw": 156.188,
+    "smiles": "c1ccc(-c2ccccn2)nc1",
+    "inchiKey": "ROFVEXUMMXZLPA-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30351",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30351",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30351",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30351",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30351 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30351",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30669",
+    "nameZh": "1,2-双(二苯基膦基)乙烷",
+    "nameEn": "1,2-bis(diphenylphosphino)ethane",
+    "aliases": [],
+    "abbreviation": "dppe",
+    "cas": "1663-45-2",
+    "formula": "C26H24P2",
+    "mw": 398.426,
+    "smiles": "c1ccc(P(CCP(c2ccccc2)c2ccccc2)c2ccccc2)cc1",
+    "inchiKey": "QFMZQPDHXULLKC-UHFFFAOYSA-N",
+    "pubChemCid": 74267,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30669",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30669",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30669",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30669",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30669 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30669",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（结构标识交叉核对）",
+        "record": "74267",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/74267",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30672",
+    "nameZh": "二茂铁",
+    "nameEn": "ferrocene",
+    "aliases": [],
+    "abbreviation": "Fc",
+    "cas": "102-54-5",
+    "formula": "C10H10Fe",
+    "mw": 186.035,
+    "smiles": "[CH]12[CH]3[CH]4[CH]5[CH]1[Fe]23451678[CH]2[CH]1[CH]6[CH]7[CH]28",
+    "inchiKey": "DFRHTHSZMBROSH-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30672",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30672",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30672",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30672",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30672 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30672",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:30985",
+    "nameZh": "4,4′-联吡啶",
+    "nameEn": "4,4'-bipyridine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "553-26-4",
+    "formula": "C10H8N2",
+    "mw": 156.188,
+    "smiles": "c1cc(-c2ccncc2)ccn1",
+    "inchiKey": "MWVTWFVJZLCBMC-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30985",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30985",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:30985",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30985",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:30985 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:30985",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:32397",
+    "nameZh": "18-冠-6",
+    "nameEn": "18-crown-6",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "17455-13-9",
+    "formula": "C12H24O6",
+    "mw": 264.318,
+    "smiles": "C1COCCOCCOCCOCCOCCO1",
+    "inchiKey": "XEZNGIUYQVAUSS-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32397",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32397",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:32397",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32397",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32397 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32397",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:32399",
+    "nameZh": "12-冠-4",
+    "nameEn": "12-crown-4",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "294-93-9",
+    "formula": "C8H16O4",
+    "mw": 176.212,
+    "smiles": "C1COCCOCCOCCO1",
+    "inchiKey": "XQQZRZQVBFHBHL-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32399",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32399",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:32399",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32399",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32399 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32399",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:32401",
+    "nameZh": "15-冠-5",
+    "nameEn": "15-crown-5",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "33100-27-5",
+    "formula": "C10H20O5",
+    "mw": 220.265,
+    "smiles": "C1COCCOCCOCCOCCO1",
+    "inchiKey": "VFTFKUDGYRBSAL-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32401",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32401",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:32401",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32401",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:32401 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:32401",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:34887",
+    "nameZh": "氯化镍",
+    "nameEn": "nickel dichloride",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "7718-54-9",
+    "formula": "Cl2Ni",
+    "mw": 129.599,
+    "smiles": "[Cl][Ni][Cl]",
+    "inchiKey": "QMMRZOWCJAIUJA-UHFFFAOYSA-L",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:34887",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:34887",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:34887",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:34887",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:34887 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:34887",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:35890",
+    "nameZh": "三甲基膦",
+    "nameEn": "trimethylphosphine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "594-09-2",
+    "formula": "C3H9P",
+    "mw": 76.079,
+    "smiles": "CP(C)C",
+    "inchiKey": "YWWDBCBWQNCYNR-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:35890",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:35890",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:35890",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:35890 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:35890",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:36601",
+    "nameZh": "三苯基氧膦",
+    "nameEn": "triphenylphosphine oxide",
+    "aliases": [
+      "triphenylphosphane oxide"
+    ],
+    "abbreviation": "TPPO",
+    "cas": "791-28-6",
+    "formula": "C18H15OP",
+    "mw": 278.291,
+    "smiles": "O=P(c1ccccc1)(c1ccccc1)c1ccccc1",
+    "inchiKey": "FIQMHBFVRAXMOP-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36601",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36601",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:36601",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36601",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:36601 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:36601",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:39971",
+    "nameZh": "三乙基膦",
+    "nameEn": "triethylphosphine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "554-70-1",
+    "formula": "C6H15P",
+    "mw": 118.16,
+    "smiles": "CCP(CC)CC",
+    "inchiKey": "RXJKFRMDXUJTEX-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39971",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39971",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:39971",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:39971 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:39971",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:44975",
+    "nameZh": "1,10-菲咯啉",
+    "nameEn": "1,10-phenanthroline",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "66-71-7",
+    "formula": "C12H8N2",
+    "mw": 180.21,
+    "smiles": "c1cnc2c(c1)ccc1cccnc12",
+    "inchiKey": "DGEZNRSVGBDHLK-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:44975",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:44975",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:44975",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:44975",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:44975 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:44975",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:48981",
+    "nameZh": "8-羟基喹啉",
+    "nameEn": "8-hydroxyquinoline",
+    "aliases": [
+      "quinolin-8-ol"
+    ],
+    "abbreviation": null,
+    "cas": "148-24-3",
+    "formula": "C9H7NO",
+    "mw": 145.161,
+    "smiles": "Oc1cccc2cccnc12",
+    "inchiKey": "MCJGNVYPOGVAJF-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:48981",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:48981",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:48981",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:48981",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:48981 · ChemIDplus, KEGG COMPOUND, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:48981",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:51988",
+    "nameZh": "四丁基氯化铵",
+    "nameEn": "tetrabutylammonium chloride",
+    "aliases": [],
+    "abbreviation": "TBAC",
+    "cas": "1112-67-0",
+    "formula": "C16H36ClN",
+    "mw": 277.924,
+    "smiles": "CCCC[N+](CCCC)(CCCC)CCCC.[Cl-]",
+    "inchiKey": "NHGXDBSUJJNIRV-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:51988",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:51988",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:51988",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:51988",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:51988 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:51988",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:51993",
+    "nameZh": "四丁基溴化铵",
+    "nameEn": "tetrabutylammonium bromide",
+    "aliases": [],
+    "abbreviation": "TBAB",
+    "cas": "1643-19-2",
+    "formula": "C16H36BrN",
+    "mw": 322.375,
+    "smiles": "CCCC[N+](CCCC)(CCCC)CCCC.[Br-]",
+    "inchiKey": "JRMUNVKIHCOMHV-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:51993",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:51993",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:51993",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:51993",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:51993 · NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:51993",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:53434",
+    "nameZh": "氯化钯",
+    "nameEn": "palladium dichloride",
+    "aliases": [
+      "palladium(II) chloride"
+    ],
+    "abbreviation": null,
+    "cas": "7647-10-1",
+    "formula": "Cl2Pd",
+    "mw": 177.326,
+    "smiles": "[Cl][Pd][Cl]",
+    "inchiKey": "PIBWKRNGBLPSSY-UHFFFAOYSA-L",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:53434",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53434",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:53434",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53434",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:53434 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53434",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:53472",
+    "nameZh": "氯化亚铜",
+    "nameEn": "copper(I) chloride",
+    "aliases": [],
+    "abbreviation": "CuCl",
+    "cas": "7758-89-6",
+    "formula": "ClCu",
+    "mw": 98.999,
+    "smiles": "[Cl][Cu]",
+    "inchiKey": "OXBLHERUFWYNTN-UHFFFAOYSA-M",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:53472",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53472",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:53472",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53472",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:53472 · ChemIDplus, NIST Chemistry WebBook",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:53472",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:75417",
+    "nameZh": "二苯甲酰甲烷",
+    "nameEn": "dibenzoylmethane",
+    "aliases": [],
+    "abbreviation": "DBM",
+    "cas": "120-46-7",
+    "formula": "C15H12O2",
+    "mw": 224.259,
+    "smiles": "O=C(CC(=O)c1ccccc1)c1ccccc1",
+    "inchiKey": "NZZIMKJIVMHWJC-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:75417",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:75417",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "aliases",
+          "abbreviation",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:75417",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:75417",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:75417 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:75417",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "chebi:77995",
+    "nameZh": "4,7-二苯基-1,10-菲咯啉",
+    "nameEn": "bathophenanthroline",
+    "aliases": [
+      "4,7-diphenyl-1,10-phenanthroline"
+    ],
+    "abbreviation": null,
+    "cas": "1662-01-7",
+    "formula": "C24H16N2",
+    "mw": 332.406,
+    "smiles": "c1ccc(-c2ccnc3c2ccc2c(-c4ccccc4)ccnc23)cc1",
+    "inchiKey": "DHDHJYNTEFLIHY-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "aliases"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:77995",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:77995",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:77995",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:77995 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:77995",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "chebi:91222",
+    "nameZh": "2,9-二甲基-1,10-菲咯啉",
+    "nameEn": "neocuproine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "484-11-7",
+    "formula": "C14H12N2",
+    "mw": 208.264,
+    "smiles": "Cc1ccc2ccc3ccc(C)nc3c2n1",
+    "inchiKey": "IYRGXJIJGHOCFS-UHFFFAOYSA-N",
+    "pubChemCid": null,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:91222",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:91222",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CHEBI:91222",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EMBL-EBI ChEBI（2026-11）",
+        "record": "CHEBI:91222 · ChemIDplus",
+        "url": "https://www.ebi.ac.uk/chebi/searchId.do?chebiId=CHEBI:91222",
+        "licence": "CC-BY-4.0",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:11155794",
+    "nameZh": "XPhos 膦配体",
+    "nameEn": "XPhos",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "564483-18-7",
+    "formula": "C33H49P",
+    "mw": 476.7,
+    "smiles": "CC(C)C1=CC(=C(C(=C1)C(C)C)C2=CC=CC=C2P(C3CCCCC3)C4CCCCC4)C(C)C",
+    "inchiKey": "UGOMMVLRQDMAQQ-UHFFFAOYSA-N",
+    "pubChemCid": 11155794,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 11155794",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11155794",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 11155794",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID50457126 · CID 11155794",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID50457126",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:11269872",
+    "nameZh": "SPhos 膦配体",
+    "nameEn": "SPhos",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "657408-07-6",
+    "formula": "C26H35O2P",
+    "mw": 410.5,
+    "smiles": "COC1=C(C(=CC=C1)OC)C2=CC=CC=C2P(C3CCCCC3)C4CCCCC4",
+    "inchiKey": "VNFWTIYUKDMAOP-UHFFFAOYSA-N",
+    "pubChemCid": 11269872,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 11269872",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11269872",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 11269872",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID90460730 · CID 11269872",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID90460730",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:11762",
+    "nameZh": "1,1′-联萘-2,2′-二酚（轴手性未指定）",
+    "nameEn": "1,1'-bi-2-naphthol",
+    "aliases": [
+      "BINOL"
+    ],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C20H14O2",
+    "mw": 286.3,
+    "smiles": "C1=CC=C2C(=C1)C=CC(=C2C3=C(C=CC4=CC=CC=C43)O)O",
+    "inchiKey": "PPTXVXKCQZKFBN-UHFFFAOYSA-N",
+    "pubChemCid": 11762,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 11762",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11762",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 11762",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:11773",
+    "nameZh": "三苯基胂",
+    "nameEn": "triphenylarsine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "603-32-7",
+    "formula": "C18H15As",
+    "mw": 306.2,
+    "smiles": "C1=CC=C(C=C1)[As](C2=CC=CC=C2)C3=CC=CC=C3",
+    "inchiKey": "BPLUKJNHPBNVQL-UHFFFAOYSA-N",
+    "pubChemCid": 11773,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 11773",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11773",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 11773",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID4060529 · CID 11773",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID4060529",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:11979704",
+    "nameZh": "四(三苯基膦)钯(0)",
+    "nameEn": "tetrakis(triphenylphosphine)palladium(0)",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C72H60P4Pd",
+    "mw": 1155.6,
+    "smiles": "C1=CC=C(C=C1)P(C2=CC=CC=C2)C3=CC=CC=C3.C1=CC=C(C=C1)P(C2=CC=CC=C2)C3=CC=CC=C3.C1=CC=C(C=C1)P(C2=CC=CC=C2)C3=CC=CC=C3.C1=CC=C(C=C1)P(C2=CC=CC=C2)C3=CC=CC=C3.[Pd]",
+    "inchiKey": "NFHFRUOZVGFOOS-UHFFFAOYSA-N",
+    "pubChemCid": 11979704,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "11979704",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11979704",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "11979704",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/11979704",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:14338",
+    "nameZh": "4,4′-二甲基-2,2′-联吡啶",
+    "nameEn": "4,4'-dimethyl-2,2'-bipyridine",
+    "aliases": [
+      "dmbpy"
+    ],
+    "abbreviation": null,
+    "cas": "1134-35-6",
+    "formula": "C12H12N2",
+    "mw": 184.24,
+    "smiles": "CC1=CC(=NC=C1)C2=NC=CC(=C2)C",
+    "inchiKey": "NBPGPQJFYXNFKN-UHFFFAOYSA-N",
+    "pubChemCid": 14338,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 14338",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/14338",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 14338",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID3061552 · CID 14338",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID3061552",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:16217985",
+    "nameZh": "RuPhos 膦配体",
+    "nameEn": "RuPhos",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "787618-22-8",
+    "formula": "C30H43O2P",
+    "mw": 466.6,
+    "smiles": "CC(C)OC1=C(C(=CC=C1)OC(C)C)C2=CC=CC=C2P(C3CCCCC3)C4CCCCC4",
+    "inchiKey": "MXFYYFVVIIWKFE-UHFFFAOYSA-N",
+    "pubChemCid": 16217985,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 16217985",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/16217985",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 16217985",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID10584700 · CID 16217985",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID10584700",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:167845",
+    "nameZh": "乙酸钯(II)",
+    "nameEn": "palladium acetate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "3375-31-3",
+    "formula": "C4H6O4Pd",
+    "mw": 224.51,
+    "smiles": "CC(=O)[O-].CC(=O)[O-].[Pd+2]",
+    "inchiKey": "YJVFFLUZDVXJQI-UHFFFAOYSA-L",
+    "pubChemCid": 167845,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "167845",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/167845",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "167845",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/167845",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID10890575",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID10890575",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:25112535",
+    "nameZh": "BrettPhos 膦配体",
+    "nameEn": "BrettPhos",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "1070663-78-3",
+    "formula": "C35H53O2P",
+    "mw": 536.8,
+    "smiles": "CC(C)C1=CC(=C(C(=C1)C(C)C)C2=C(C=CC(=C2P(C3CCCCC3)C4CCCCC4)OC)OC)C(C)C",
+    "inchiKey": "WDVGNXKCFBOKDF-UHFFFAOYSA-N",
+    "pubChemCid": 25112535,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 25112535",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/25112535",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 25112535",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID60648745 · CID 25112535",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID60648745",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2733347",
+    "nameZh": "三氟乙酸钯(II)",
+    "nameEn": "palladium(II) trifluoroacetate",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "42196-31-6",
+    "formula": "C4F6O4Pd",
+    "mw": 332.45,
+    "smiles": "C(=O)(C(F)(F)F)[O-].C(=O)(C(F)(F)F)[O-].[Pd+2]",
+    "inchiKey": "PBDBXAQKXCXZCJ-UHFFFAOYSA-L",
+    "pubChemCid": 2733347,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": "按所列组成的盐",
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 2733347",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2733347",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 2733347",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID50369856 · CID 2733347",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID50369856",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2734215",
+    "nameZh": "JohnPhos 膦配体",
+    "nameEn": "JohnPhos",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "224311-51-7",
+    "formula": "C20H27P",
+    "mw": 298.4,
+    "smiles": "CC(C)(C)P(C1=CC=CC=C1C2=CC=CC=C2)C(C)(C)C",
+    "inchiKey": "CNXMDTWQWLGCPE-UHFFFAOYSA-N",
+    "pubChemCid": 2734215,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 2734215",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2734215",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 2734215",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID50370169 · CID 2734215",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID50370169",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:2734217",
+    "nameZh": "DavePhos 膦配体",
+    "nameEn": "DavePhos",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "213697-53-1",
+    "formula": "C26H36NP",
+    "mw": 393.5,
+    "smiles": "CN(C)C1=CC=CC=C1C2=CC=CC=C2P(C3CCCCC3)C4CCCCC4",
+    "inchiKey": "ZEMZPXWZVTUONV-UHFFFAOYSA-N",
+    "pubChemCid": 2734217,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 2734217",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/2734217",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 2734217",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID20370171 · CID 2734217",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID20370171",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:31215",
+    "nameZh": "亚磷酸三乙酯",
+    "nameEn": "triethyl phosphite",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "122-52-1",
+    "formula": "C6H15O3P",
+    "mw": 166.16,
+    "smiles": "CCOP(OCC)OCC",
+    "inchiKey": "BDZBKCUKTQZUTL-UHFFFAOYSA-N",
+    "pubChemCid": 31215,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 31215",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/31215",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 31215",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID2026991 · CID 31215",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID2026991",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:4249187",
+    "nameZh": "4,4′-二叔丁基-2,2′-联吡啶",
+    "nameEn": "4,4'-di-tert-butyl-2,2'-bipyridine",
+    "aliases": [
+      "dtbbpy"
+    ],
+    "abbreviation": null,
+    "cas": "72914-19-3",
+    "formula": "C18H24N2",
+    "mw": 268.4,
+    "smiles": "CC(C)(C)C1=CC(=NC=C1)C2=NC=CC(=C2)C(C)(C)C",
+    "inchiKey": "TXNLQUKVUJITMX-UHFFFAOYSA-N",
+    "pubChemCid": 4249187,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 4249187",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4249187",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 4249187",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "FDA GSRS",
+        "record": "5FK8THW98Z · CID 4249187",
+        "url": "https://gsrs.ncats.nih.gov/ginas/app/beta/substances/5FK8THW98Z",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:4285986",
+    "nameZh": "双[2-(二苯基膦基)苯基]醚",
+    "nameEn": "DPEphos",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "166330-10-5",
+    "formula": "C36H28OP2",
+    "mw": 538.6,
+    "smiles": "C1=CC=C(C=C1)P(C2=CC=CC=C2)C3=CC=CC=C3OC4=CC=CC=C4P(C5=CC=CC=C5)C6=CC=CC=C6",
+    "inchiKey": "RYXZOQOZERSHHQ-UHFFFAOYSA-N",
+    "pubChemCid": 4285986,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 4285986",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/4285986",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 4285986",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID20401575 · CID 4285986",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID20401575",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:636044",
+    "nameZh": "4,5-双(二苯基膦基)-9,9-二甲基氧杂蒽",
+    "nameEn": "xantphos",
+    "aliases": [],
+    "abbreviation": "Xantphos",
+    "cas": "161265-03-8",
+    "formula": "C39H32OP2",
+    "mw": 578.6,
+    "smiles": "CC1(C2=C(C(=CC=C2)P(C3=CC=CC=C3)C4=CC=CC=C4)OC5=C1C=CC=C5P(C6=CC=CC=C6)C7=CC=CC=C7)C",
+    "inchiKey": "CXNIUSPIQKWYAI-UHFFFAOYSA-N",
+    "pubChemCid": 636044,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem (computed descriptors)",
+        "record": "636044",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/636044",
+        "licence": "US-PD-NIH-generated",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "form",
+          "categories",
+          "aliases",
+          "abbreviation"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "636044",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/636044",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-11-28"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox（2018-09）",
+        "record": "DTXSID20348350",
+        "url": "https://comptox.epa.gov/dashboard/chemical/details/DTXSID20348350",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:74952",
+    "nameZh": "双(二苯基膦基)甲烷",
+    "nameEn": "bis(diphenylphosphino)methane",
+    "aliases": [
+      "dppm"
+    ],
+    "abbreviation": null,
+    "cas": "2071-20-7",
+    "formula": "C25H22P2",
+    "mw": 384.4,
+    "smiles": "C1=CC=C(C=C1)P(CP(C2=CC=CC=C2)C3=CC=CC=C3)C4=CC=CC=C4",
+    "inchiKey": "XGCDBGRZEKYHNV-UHFFFAOYSA-N",
+    "pubChemCid": 74952,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 74952",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/74952",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 74952",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID10174766 · CID 74952",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID10174766",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:7540",
+    "nameZh": "亚磷酸三苯酯",
+    "nameEn": "triphenyl phosphite",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "101-02-0",
+    "formula": "C18H15O3P",
+    "mw": 310.3,
+    "smiles": "C1=CC=C(C=C1)OP(OC2=CC=CC=C2)OC3=CC=CC=C3",
+    "inchiKey": "HVLLSGMXQDNUAL-UHFFFAOYSA-N",
+    "pubChemCid": 7540,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 7540",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/7540",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 7540",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID0026252 · CID 7540",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID0026252",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:75806",
+    "nameZh": "三环己基膦",
+    "nameEn": "tricyclohexylphosphine",
+    "aliases": [
+      "PCy3"
+    ],
+    "abbreviation": null,
+    "cas": "2622-14-2",
+    "formula": "C18H33P",
+    "mw": 280.4,
+    "smiles": "C1CCC(CC1)P(C2CCCCC2)C3CCCCC3",
+    "inchiKey": "WLPUWLXVBWGYMZ-UHFFFAOYSA-N",
+    "pubChemCid": 75806,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 75806",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/75806",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 75806",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID9062562 · CID 75806",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID9062562",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:81219",
+    "nameZh": "1,3-双(二苯基膦基)丙烷",
+    "nameEn": "1,3-bis(diphenylphosphino)propane",
+    "aliases": [
+      "dppp"
+    ],
+    "abbreviation": null,
+    "cas": "6737-42-4",
+    "formula": "C27H26P2",
+    "mw": 412.4,
+    "smiles": "C1=CC=C(C=C1)P(CCCP(C2=CC=CC=C2)C3=CC=CC=C3)C4=CC=CC=C4",
+    "inchiKey": "LVEYOSJUKRVCCF-UHFFFAOYSA-N",
+    "pubChemCid": 81219,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 81219",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/81219",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 81219",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID0064464 · CID 81219",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID0064464",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:82124",
+    "nameZh": "1,4-双(二苯基膦基)丁烷",
+    "nameEn": "1,4-bis(diphenylphosphino)butane",
+    "aliases": [
+      "dppb"
+    ],
+    "abbreviation": null,
+    "cas": "7688-25-7",
+    "formula": "C28H28P2",
+    "mw": 426.5,
+    "smiles": "C1=CC=C(C=C1)P(CCCCP(C2=CC=CC=C2)C3=CC=CC=C3)C4=CC=CC=C4",
+    "inchiKey": "BCJVBDBJSMFBRW-UHFFFAOYSA-N",
+    "pubChemCid": 82124,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 82124",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/82124",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 82124",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID4064769 · CID 82124",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID4064769",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:83681",
+    "nameZh": "三叔丁基膦",
+    "nameEn": "tri-tert-butylphosphine",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "13716-12-6",
+    "formula": "C12H27P",
+    "mw": 202.32,
+    "smiles": "CC(C)(C)P(C(C)(C)C)C(C)(C)C",
+    "inchiKey": "BWHDROKFUHTORW-UHFFFAOYSA-N",
+    "pubChemCid": 83681,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 83681",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/83681",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 83681",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID80160090 · CID 83681",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID80160090",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:8473",
+    "nameZh": "降冰片二烯",
+    "nameEn": "norbornadiene",
+    "aliases": [
+      "NBD"
+    ],
+    "abbreviation": null,
+    "cas": null,
+    "formula": "C7H8",
+    "mw": 92.14,
+    "smiles": "C1C2C=CC1C=C2",
+    "inchiKey": "SJYNFBVQFBRSIB-UHFFFAOYSA-N",
+    "pubChemCid": 8473,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 8473",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/8473",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form",
+          "aliases"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 8473",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "id": "pubchem:87021",
+    "nameZh": "2-(二苯基膦基)苯甲酸",
+    "nameEn": "2-(diphenylphosphino)benzoic acid",
+    "aliases": [],
+    "abbreviation": null,
+    "cas": "17261-28-8",
+    "formula": "C19H15O2P",
+    "mw": 306.3,
+    "smiles": "C1=CC=C(C=C1)P(C2=CC=CC=C2)C3=CC=CC=C3C(=O)O",
+    "inchiKey": "UYRPRYSDOVYCOU-UHFFFAOYSA-N",
+    "pubChemCid": 87021,
+    "categories": [
+      "catalysts-ligands"
+    ],
+    "uses": [],
+    "physicalState": null,
+    "density": null,
+    "form": {
+      "kind": "pure",
+      "salt": null,
+      "hydrate": null,
+      "solvate": null,
+      "stereochemistry": null,
+      "concentration": null
+    },
+    "sources": [
+      {
+        "fields": [
+          "formula",
+          "mw",
+          "smiles",
+          "inchiKey",
+          "pubChemCid"
+        ],
+        "provider": "NIH PubChem（PUG REST 计算描述符）",
+        "record": "CID 87021",
+        "url": "https://pubchem.ncbi.nlm.nih.gov/compound/87021",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "nameZh",
+          "nameEn",
+          "categories",
+          "form"
+        ],
+        "provider": "LabStoich 名称、形态与分类复核",
+        "record": "CID 87021",
+        "url": "https://github.com/phonsh0x/LabStoich",
+        "licence": "LabStoich-MIT",
+        "verifiedOn": "2026-12-01"
+      },
+      {
+        "fields": [
+          "cas"
+        ],
+        "provider": "EPA DSSTox",
+        "record": "DTXSID4066179 · CID 87021",
+        "url": "https://comptox.epa.gov/dashboard/DTXSID4066179",
+        "licence": "US-Government-Public-Domain",
+        "verifiedOn": "2026-12-01"
+      }
+    ]
+  }
+]
