@@ -1,5 +1,5 @@
 /**
- * 右侧库存检索栏。
+ * 右侧库存检索栏（右侧分段检查器「库存检索」页签）。
  *
  * 数据来自正式库存库（IndexedDB 中的 compounds / inventoryItems），只读；
  * 点击“加入”把该瓶的现有字段填入一行试剂，但不建立库存密度绑定——
@@ -40,28 +40,39 @@ function locationText(item: { location?: { rawText: string | null; room: string 
 }
 
 export function mountSearch(host: HTMLElement): void {
-  host.innerHTML = `<div class="search-tools">
-      <span class="search-badge" id="search-count">读取中</span>
-      <button type="button" class="btn btn--small btn--icon" data-action="refresh-search" aria-label="重新读取库存" title="重新读取库存"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg></button>
+  host.innerHTML = `<div class="search-head">
+      <div class="search-bar-row">
+        <label class="search-field">
+          <span class="visually-hidden">按名称、CAS、瓶号或位置检索</span>
+          <svg class="icon search-field-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input id="search-input" type="search" placeholder="搜索名称、CAS、瓶号或位置…" autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear-btn" data-action="clear-search" aria-label="清空检索词" title="清空" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </label>
+        <button type="button" class="btn btn--small btn--ghost btn--icon" data-action="refresh-search" aria-label="重新读取库存" title="重新读取库存">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+        </button>
+      </div>
+      <div class="search-meta-row">
+        <span class="search-badge" id="search-count">读取中</span>
+        <span class="search-hint" id="search-hint">读取正式库存中…</span>
+      </div>
     </div>
-    <label class="search-field">
-      <span class="visually-hidden">按名称、CAS、瓶号或位置检索</span>
-      <svg class="icon search-field-icon" aria-hidden="true"><use href="#i-search"></use></svg>
-      <input id="search-input" type="search" placeholder="名称 / CAS / 瓶号 / 位置" autocomplete="off">
-    </label>
-    <p class="search-hint" id="search-hint">读取正式库存中…</p>
     <ul id="search-results" class="search-list" aria-label="库存检索结果"></ul>
     <div class="locator-pager" data-search-pager hidden>
-      <button type="button" class="btn btn--small btn--icon" data-search-step="-1" aria-label="上一页"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button><span></span>
-      <button type="button" class="btn btn--small btn--icon" data-search-step="1" aria-label="下一页"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+      <button type="button" class="btn btn--small btn--ghost btn--icon" data-search-step="-1" aria-label="上一页"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+      <span></span>
+      <button type="button" class="btn btn--small btn--ghost btn--icon" data-search-step="1" aria-label="下一页"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
     </div>`;
 
   const input = host.querySelector<HTMLInputElement>('#search-input');
+  const clearBtn = host.querySelector<HTMLButtonElement>('[data-action="clear-search"]');
   const list = host.querySelector<HTMLElement>('#search-results');
   const count = host.querySelector<HTMLElement>('#search-count');
   const hint = host.querySelector<HTMLElement>('#search-hint');
   const pager = host.querySelector<HTMLElement>('[data-search-pager]');
-  if (!input || !list || !count || !hint || !pager) return;
+  if (!input || !clearBtn || !list || !count || !hint || !pager) return;
 
   let entries: InventoryEntry[] = [];
   let matches: InventoryEntry[] = [];
@@ -74,7 +85,10 @@ export function mountSearch(host: HTMLElement): void {
   function render(): void {
     if (loadedRevision !== null) list!.dataset.inventoryRevision = String(loadedRevision);
     else delete list!.dataset.inventoryRevision;
-    const keyword = input!.value.trim().toLowerCase();
+    const rawKeyword = input!.value.trim();
+    const keyword = rawKeyword.toLowerCase();
+    clearBtn!.hidden = input!.value.length === 0;
+
     matches = entries.filter((entry) => {
       if (!keyword) return true;
       return [entry.name, entry.cas, entry.bottle, entry.location]
@@ -86,32 +100,67 @@ export function mountSearch(host: HTMLElement): void {
     pager!.querySelector('span')!.textContent = `${page + 1} / ${totalPages}`;
     pager!.querySelector<HTMLButtonElement>('[data-search-step="-1"]')!.disabled = page === 0;
     pager!.querySelector<HTMLButtonElement>('[data-search-step="1"]')!.disabled = page + 1 >= totalPages;
-    count!.textContent = `${entries.length} 瓶`;
+    count!.textContent = keyword ? `${matches.length} / ${entries.length} 瓶` : `${entries.length} 瓶`;
+
     if (entries.length === 0) {
-      list!.innerHTML = '<li class="search-empty">尚无在库记录。可通过「导入库存」读取 XLSX / CSV，或在「库存管理」中新增。</li>';
+      list!.innerHTML = `<li class="search-empty">
+        <div class="insp-empty-card">
+          <span class="insp-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg></span>
+          <p class="insp-empty-title">本地尚无在库记录</p>
+          <p class="insp-empty-desc">支持从 XLSX / CSV 批量导入台账，或在库存管理中手动维护单瓶记录。</p>
+          <div class="insp-empty-actions">
+            <button type="button" class="btn btn--small btn--primary" data-search-proxy="btn-import"><svg class="icon" aria-hidden="true"><use href="#i-import"></use></svg><span>导入库存</span></button>
+            <button type="button" class="btn btn--small" data-search-proxy="btn-manage-inventory"><svg class="icon" aria-hidden="true"><use href="#i-box"></use></svg><span>库存管理</span></button>
+          </div>
+        </div>
+      </li>`;
       return;
     }
-    list!.innerHTML = matches.length === 0
-      ? '<li class="search-empty">没有匹配的库存记录。</li>'
-      : matches.slice(page * perPage, (page + 1) * perPage)
-          .map((entry, index) => {
-            const meta = [
-              entry.cas === '' ? 'CAS 未填' : entry.cas,
-              entry.mw === null ? 'MW 未填' : `MW ${entry.mw}`,
-              entry.purity === null ? '纯度未填' : `${entry.purity}%`,
-              entry.bottle === '' ? '' : `瓶 ${entry.bottle}`,
-              entry.location,
-              entry.hazards,
-            ].filter((value) => value !== '').join(' · ');
-            return `<li class="search-item">
-              <div class="search-item-main">
-                <span class="search-item-name">${esc(entry.name)}</span>
-                <span class="search-item-meta">${esc(meta)}</span>
-              </div>
-              <button type="button" class="btn btn--small" data-add-entry="${page * perPage + index}" aria-label="把 ${esc(entry.name)} 加入投料表格">加入</button>
-            </li>`;
-          })
-          .join('');
+
+    if (matches.length === 0) {
+      list!.innerHTML = `<li class="search-empty">
+        <div class="insp-empty-card">
+          <span class="insp-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+          <p class="insp-empty-title">未找到匹配的库存瓶</p>
+          <p class="insp-empty-desc">没有包含「${esc(rawKeyword)}」的名称、CAS、瓶号或库位记录。</p>
+          <div class="insp-empty-actions">
+            <button type="button" class="btn btn--small" data-action="clear-search">清空筛选</button>
+          </div>
+        </div>
+      </li>`;
+      return;
+    }
+
+    list!.innerHTML = matches
+      .slice(page * perPage, (page + 1) * perPage)
+      .map((entry, index) => {
+        const entryIndex = page * perPage + index;
+        const ids = [
+          entry.cas ? `<span class="search-id-chip">CAS ${esc(entry.cas)}</span>` : '',
+          entry.bottle ? `<span class="search-id-chip">瓶 ${esc(entry.bottle)}</span>` : '',
+        ].filter(Boolean).join('');
+
+        const tags = [
+          entry.location
+            ? `<span class="search-loc-badge" title="${esc(entry.location)}"><svg class="icon" aria-hidden="true"><use href="#i-locate"></use></svg><span>${esc(entry.location)}</span></span>`
+            : '',
+          entry.mw !== null ? `<span class="search-spec-chip">MW ${entry.mw}</span>` : '',
+          entry.purity !== null ? `<span class="search-spec-chip">${entry.purity}%</span>` : '',
+          entry.hazards ? `<span class="search-hazard-badge" title="${esc(entry.hazards)}">${esc(entry.hazards)}</span>` : '',
+        ].filter(Boolean).join('');
+
+        return `<li class="search-item">
+          <div class="search-item-top">
+            <span class="search-item-name" title="${esc(entry.name)}">${esc(entry.name)}</span>
+            <button type="button" class="btn search-add-btn" data-add-entry="${entryIndex}" aria-label="把 ${esc(entry.name)} 加入投料表格">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>加入</span>
+            </button>
+          </div>
+          ${ids ? `<div class="search-item-ids">${ids}</div>` : ''}
+          ${tags ? `<div class="search-item-tags">${tags}</div>` : ''}
+        </li>`;
+      })
+      .join('');
   }
 
   async function load(): Promise<void> {
@@ -134,7 +183,7 @@ export function mountSearch(host: HTMLElement): void {
       if (sequence !== loadSequence) return;
       loadedRevision = snapshot.inventoryRevision;
       const compoundById = new Map(snapshot.compounds.map((compound) => [compound.compoundId, compound]));
-      entries = snapshot.items.filter(item => !item.archived).map((item) => {
+      entries = snapshot.items.filter((item) => !item.archived).map((item) => {
         const compound = item.compoundId ? compoundById.get(item.compoundId) ?? null : null;
         const name = compound?.preferredName ?? item.originalImportName ?? '未关联化合物';
         const purity = item.purity && item.purity.kind !== 'other' ? item.purity : null;
@@ -151,21 +200,34 @@ export function mountSearch(host: HTMLElement): void {
       });
       hint!.textContent = entries.length === 0
         ? ''
-        : `来自正式库存 · 修订 ${snapshot.inventoryRevision}；点击加入只复制名称与规格，密度绑定需在导入流程确认。`;
+        : `正式库存 · 修订 #${snapshot.inventoryRevision}`;
+      hint!.title = entries.length === 0
+        ? ''
+        : `来自正式库存（修订 #${snapshot.inventoryRevision}）；点击加入仅复制名称与规格，密度绑定需在导入流程确认。`;
     } catch {
       if (sequence !== loadSequence) return;
       entries = [];
-      hint!.textContent = '无法读取本地库存数据库；工作台其余功能不受影响。';
+      hint!.textContent = '无法读取本地库存数据库';
     }
     render();
   }
 
-  input.addEventListener('input', () => { page = 0; render(); });
+  input.addEventListener('input', () => {
+    page = 0;
+    render();
+  });
 
   list.addEventListener('click', (event) => {
     const target = event.target;
-    if (!(target instanceof HTMLElement)) return;
-    const button = target.closest<HTMLElement>('[data-add-entry]');
+    if (!(target instanceof Element)) return;
+
+    const proxy = target.closest<HTMLElement>('[data-search-proxy]');
+    if (proxy?.dataset['searchProxy']) {
+      document.getElementById(proxy.dataset['searchProxy'])?.click();
+      return;
+    }
+
+    const button = target.closest<HTMLButtonElement>('[data-add-entry]');
     if (!button) return;
     const raw = button.dataset['addEntry'];
     if (raw === undefined) return;
@@ -182,17 +244,40 @@ export function mountSearch(host: HTMLElement): void {
       note: entry.location,
     });
     setMessage(`已从库存加入「${entry.name}」${entry.bottle === '' ? '' : `（瓶 ${entry.bottle}）`}。`);
+
+    // 清晰即时视觉回执
+    button.classList.add('is-added');
+    button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>已加入</span>';
+    window.setTimeout(() => {
+      if (!button.isConnected) return;
+      button.classList.remove('is-added');
+      button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>加入</span>';
+    }, 950);
   });
 
   host.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    if (target.closest('[data-action="refresh-search"]')) void load();
+    if (target.closest('[data-action="clear-search"]')) {
+      input.value = '';
+      page = 0;
+      render();
+      input.focus();
+      return;
+    }
+    if (target.closest('[data-action="refresh-search"]')) {
+      void load();
+      return;
+    }
     const step = target.closest<HTMLElement>('[data-search-step]')?.dataset.searchStep;
-    if (step) { page += Number(step); render(); list!.scrollTop = 0; }
+    if (step) {
+      page += Number(step);
+      render();
+      list!.scrollTop = 0;
+    }
   });
 
-  access.watchChanges(revision => {
+  access.watchChanges((revision) => {
     if (loadedRevision !== null && revision <= loadedRevision) return;
     void load();
   });

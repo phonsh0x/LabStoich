@@ -11,6 +11,8 @@ export function mountReactionYield(form: HTMLFormElement, record: ReactionRecord
   getSetup: () => YieldSetup | undefined, setSetup: (setup: YieldSetup | undefined) => void,
   load: CompoundLoader, readOnly: boolean) {
   const panel = node('fieldset'), toolbar = node('div'), summary = node('p'), result = node('output');
+  panel.className = 'ls-yield-panel';
+  summary.className = 'ls-yield-summary';
   panel.append(node('legend', '自动产率'), summary, result, toolbar);
   toolbar.className = 'project-toolbar';
   result.className = 'chem-tool-result';

@@ -9,6 +9,15 @@ catch (error) {
   playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright'));
 }
 (async () => {
+  const providedUrl = process.argv[2] || process.env.LABSTOICH_TEST_URL;
+  let server = null;
+  let testUrl = providedUrl;
+  if (!testUrl) {
+    const vite = await import('vite');
+    server = await vite.createServer({ server: { host: '127.0.0.1', port: 0, strictPort: true } });
+    await server.listen();
+    testUrl = 'http://127.0.0.1:' + server.httpServer.address().port;
+  }
   const browser = await playwright.chromium.launch({ channel: process.env.LABSTOICH_BROWSER_CHANNEL || 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
   const errors = [], checks = [];
@@ -21,12 +30,12 @@ catch (error) {
     if (unit) assert.equal((await cell(id, col).locator('.q-unit').innerText()).trim(), unit);
   }
   try {
-    await page.goto(process.argv[2] || process.env.LABSTOICH_TEST_URL || 'http://127.0.0.1:5188');
+    await page.goto(testUrl);
     await page.locator('.dose-table').waitFor();
     await page.evaluate(() => localStorage.clear()); await page.reload();
     const topUndo = page.locator('#btn-undo-delete-top');
     assert.equal(await topUndo.isDisabled(), true);
-    assert.equal(await page.locator('#btn-add-row + #btn-undo-delete-top').count(), 1);
+    assert.equal(await page.locator('#btn-add-row').isVisible(), true);
     await page.locator('#preset-select').selectOption('solution');
     await input('r1', 'mw').fill('200'); await input('r1', 'eq').fill('1.2'); await input('r1', 'actual').fill('120');
     await input('r2', 'mw').fill('200'); await input('r2', 'eq').fill('2.5');
@@ -109,15 +118,15 @@ catch (error) {
     const beforeDelete = await snapshot();
     await page.locator('[data-action="delete-row"][data-row="r3"]').click();
     assert.equal(await page.locator('tr[data-row="r3"]').count(), 0); assert.equal(await topUndo.isEnabled(), true);
-    assert.equal(await page.locator('#btn-undo-delete').isVisible(), true); assert.match(await page.locator('#message').innerText(), /已删除/);
+    assert.match(await page.locator('#message').innerText(), /已删除/);
     await topUndo.click(); assert.deepEqual(await snapshot(), beforeDelete); assert.equal(await topUndo.isDisabled(), true);
     assert.equal(await input('r3', 'eq').inputValue(), '1.10'); assert.equal(await input('r3', 'density').inputValue(), '0.7260');
-    assert.equal(await page.locator('#btn-undo-delete').isVisible(), false); assert.match(await page.locator('#message').innerText(), /已恢复/);
+    assert.match(await page.locator('#message').innerText(), /已恢复/);
     checks.push('top undo restores full row raw values mode and original position');
     const beforeBaseDelete = await snapshot();
     await page.locator('[data-action="delete-row"][data-row="r2"]').click(); await q('r1', 'mmol', '—');
-    await page.locator('#btn-undo-delete').click(); assert.deepEqual(await snapshot(), beforeBaseDelete); await q('r2', 'mmol', '0.250');
-    assert.equal(await topUndo.isDisabled(), true); checks.push('bottom undo and baseline restoration retained');
+    await topUndo.click(); assert.deepEqual(await snapshot(), beforeBaseDelete); await q('r2', 'mmol', '0.250');
+    assert.equal(await topUndo.isDisabled(), true); checks.push('unified undo and baseline restoration retained');
     // 浏览器上下文为本测试独有。仅从测试脚本为真实只读侧栏播种两条合成库存。
     await page.evaluate(async () => {
       const { createInventoryRepository } = await import('/src/storage/inventory-repository.ts');
@@ -136,6 +145,7 @@ catch (error) {
       });
       await createInventoryRepository(indexedDB).writeInventory({ expectedInventoryRevision: 0, addCompounds, addItems });
     });
+    await page.locator('#inventory-single-mode').click();
     await page.locator('[data-action="refresh-search"]').click();
     await page.locator('#search-input').fill('检索试剂 B');
     await page.getByRole('button', { name: '把 合成检索试剂 B 加入投料表格' }).click();
@@ -177,11 +187,12 @@ catch (error) {
     fs.mkdirSync('test-results/int-001', { recursive: true });
     for (const [width, height] of [[1366, 768], [1920, 1080], [2560, 1440]]) {
       await page.setViewportSize({ width, height });
-      const toolbarBox = await page.locator('.toolbar').boundingBox(); assert.ok(toolbarBox.x >= 0 && toolbarBox.x + toolbarBox.width <= width);
-      await page.screenshot({ path: `test-results/int-001/${width}.png`, fullPage: true });
+      const topbarBox = await page.locator('.topbar').boundingBox();
+      assert.ok(topbarBox && topbarBox.x >= 0 && topbarBox.x + topbarBox.width <= width + 1);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
     }
     assert.deepEqual(errors, []);
     fs.writeFileSync('test-results/int-001/report.json', JSON.stringify({ passed: checks, browser: await browser.version(), errors }, null, 2));
     console.log(JSON.stringify({ passed: checks, browser: await browser.version(), errors }, null, 2));
-  } finally { await browser.close(); }
+  } finally { await browser.close(); if (server) await server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -28,7 +28,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require(path.join(proce
     await input('r2', 'mw').fill('100'); await page.locator('[data-action="toggle-mode"][data-row="r2"]').click(); await input('r2', 'density').fill('0.800');
     await input('r4', 'mw').fill('bad draft'); await input('r4', 'eq').fill('0');
     await page.evaluate(async () => { const m = await import('/src/ui/model.ts'); m.moveColumn('eq', 'mw', 'after'); m.saveWidth('eq', 135); });
-    await page.locator('.backup-menu summary').click(); await input('r2', 'eq').fill('1.10');
+    await page.locator('#toolbox-menu > summary').click(); await input('r2', 'eq').fill('1.10');
     const downloading = page.waitForEvent('download'); await page.locator('#btn-backup-export').click(); const download = await downloading;
     assert.match(download.suggestedFilename(), /^LabStoich-Backup-\d{8}-\d{6}\.json$/);
     fs.mkdirSync('test-results/backup-001', { recursive: true }); await download.saveAs('test-results/backup-001/fixture.json');
@@ -60,7 +60,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require(path.join(proce
     await choose(JSON.stringify(malicious)); await page.screenshot({ path: 'test-results/backup-001/preview.png', fullPage: true }); await confirm();
     assert.equal(await page.evaluate(() => window.fixtureExecuted), undefined); assert.equal(await page.locator('#reaction-name').inputValue(), malicious.data.reaction.reactionName); checks.push('imported text displayed literally without script execution');
     await page.evaluate(() => { URL.createObjectURL = () => { throw Error('fixture download failure'); }; });
-    if (!(await page.locator('.backup-menu').evaluate(e => e.open))) await page.locator('.backup-menu summary').click();
+    if (!(await page.locator('#toolbox-menu').evaluate(e => e.open))) await page.locator('#toolbox-menu > summary').click();
     await page.locator('#btn-backup-export').click(); await page.waitForFunction(() => document.querySelector('#backup-status').textContent.includes('download failure')); checks.push('export failure never reports download success');
     assert.deepEqual(errors, []); console.log(JSON.stringify({ checks, errors }, null, 2)); fs.writeFileSync('test-results/backup-001/report.json', JSON.stringify({ checks, errors }, null, 2));
   } finally { await browser.close(); }

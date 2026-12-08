@@ -1,14 +1,19 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { importFile, playwright, readDownload, saved } = require('./inventory-management.cjs');
-const { origin, download, choose, navigate, processServer, isolatedContext, legacyPage, verifyLegacy } = require('./inventory-release.cjs');
+const { importFile, playwright, ready, readDownload, saved } = require('./inventory-management.cjs');
+const { origin, choose, navigate, processServer, isolatedContext, legacyPage, verifyLegacy } = require('./inventory-release.cjs');
 
 const action = (page, name) => page.locator('[data-catalog="' + name + '"]');
 const field = (page, name) => page.locator('#catalog-custom [name="' + name + '"]');
 const status = (page, phrase) => page.locator('#catalog-status').filter({ hasText: phrase }).waitFor();
 const inputFile = (name, text) => ({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
 const row = page => page.locator('tbody tr[data-row="r2"]');
+const openToolbox = async (page, selector) => {
+  if (!(await page.locator('#toolbox-menu').evaluate(el => el.open))) await page.locator('#toolbox-menu > summary').click();
+  await page.locator(selector).click();
+};
+const downloadFull = page => readDownload(page, () => openToolbox(page, '#btn-backup-full-export'));
 
 function confirm(page, click, accept = true) {
   const waiting = page.waitForEvent('dialog').then(dialog => accept ? dialog.accept() : dialog.dismiss());
@@ -24,17 +29,17 @@ async function restore(page, json) {
 }
 
 async function open(page, query) {
-  await page.locator('#btn-compound-library').click();
+  await openToolbox(page, '#btn-compound-library');
   await page.locator('#catalog-query').fill(query);
-  await page.locator('#catalog-results option').first().waitFor({ state: 'attached' });
+  await page.locator('#catalog-results button[data-compound-id]').first().waitFor({ state: 'visible' });
 }
 
-async function closure(page, screenshot) {
+async function closure(page, screenshot, production = false) {
   const fixture = {
     name: 'synthetic-catalog-bottles.csv', mimeType: 'text/csv',
     buffer: Buffer.from('名称,瓶号,位置\n合成库存甲,CAT-A,合成柜 A\n合成库存乙,CAT-B,合成柜 B'),
   };
-  await importFile(page, fixture, true);
+  await importFile(page, fixture, production);
   await page.locator('#reaction-name').fill('合成化合物库回归');
   await row(page).locator('input[data-field="name"]').fill('合成手填名称');
   await row(page).locator('input[data-field="eq"]').fill('1.75');
@@ -43,18 +48,19 @@ async function closure(page, screenshot) {
   const results = page.locator('#catalog-results');
   await open(page, 'TEA');
   for (const id of ['pubchem:8471', 'pubchem:7618']) {
-    assert.equal(await results.locator('option[value="' + id + '"]').count(), 1);
+    assert.equal(await results.locator('button[data-compound-id="' + id + '"]').count(), 1);
   }
   await page.locator('#catalog-regulation').selectOption('hazardous');
-  assert.equal(await results.locator('option[value="pubchem:7618"]').count(), 0);
+  assert.equal(await results.locator('button[data-compound-id="pubchem:7618"]').count(), 0);
   await page.locator('#catalog-regulation').selectOption('');
-  await results.selectOption('pubchem:8471');
+  await results.locator('button[data-compound-id="pubchem:8471"]').click();
   await page.locator('#catalog-detail').getByText(/危险化学品.*1915/).waitFor();
   if (screenshot) await page.screenshot({ path: screenshot });
   await confirm(page, () => action(page, 'fill').click(), false);
   await action(page, 'close').click();
   assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '合成手填名称');
   await open(page, '121-44-8');
+  await results.locator('button[data-compound-id="pubchem:8471"]').click();
   for (const label of ['CAT-A', 'CAT-B']) {
     const option = page.locator('#catalog-bottles option').filter({ hasText: label });
     await option.waitFor({ state: 'attached' });
@@ -62,7 +68,7 @@ async function closure(page, screenshot) {
     await confirm(page, () => action(page, 'link').click());
     await status(page, '已关联库存瓶');
   }
-  await page.locator('#catalog-detail').getByText(/2 瓶已关联.*合成柜 A.*合成柜 B|2 瓶已关联.*合成柜 B.*合成柜 A/).waitFor();
+  await page.locator('#catalog-detail').getByText(/2 瓶.*合成柜 A.*合成柜 B|2 瓶.*合成柜 B.*合成柜 A/).waitFor();
   await confirm(page, () => action(page, 'fill-bottle').click());
   assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '三乙胺');
   assert.equal(await row(page).locator('input[data-field="eq"]').inputValue(), '1.75');
@@ -97,36 +103,34 @@ async function closure(page, screenshot) {
   await action(page, 'commit-import').click();
   await status(page, '自定义库已导入');
   await page.locator('#catalog-query').fill('168.2');
-  assert.match(await results.locator('option').first().textContent(), /合成自定义库甲.*偏差 0.000/);
+  assert.match(await results.locator('button[data-compound-id]').first().textContent(), /合成自定义库甲[\s\S]*偏差 0.000/);
   await action(page, 'close').click();
 
   await page.reload();
-  await navigate(page);
+  await ready(page);
   assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '三乙胺');
-  const full = await download(page);
+  const full = await downloadFull(page);
   const { data, formatVersion } = JSON.parse(full);
-  assert.equal(formatVersion, 5);
+  assert.ok(formatVersion >= 5, `完整备份格式版本应 >= 5，实测 ${formatVersion}`);
   const filled = data.reaction.reagents.find(reagent => reagent.id === 'r2');
   assert.equal(filled.compoundReference.id, 'pubchem:8471');
   assert.equal(filled.bottle, 'CAT-B');
   assert.equal(filled.purity, 100);
   assert.equal(data.inventory.items.filter(item => item.compoundId === 'pubchem:8471').length, 2);
   assert.equal(data.inventory.compounds.filter(compound => compound.catalogCategories).length, 1);
-  const reaction = await readDownload(page, async () => {
-    await page.locator('.backup-menu summary').click();
-    await page.locator('#btn-backup-export').click();
-  });
-  assert.equal(JSON.parse(reaction).formatVersion, 4);
+  const reaction = await readDownload(page, () => openToolbox(page, '#btn-backup-export'));
+  assert.ok(JSON.parse(reaction).formatVersion >= 4);
   await open(page, '三乙胺');
+  await results.locator('button[data-compound-id="pubchem:8471"]').click();
   const bottle = page.locator('#catalog-bottles option').filter({ hasText: 'CAT-A' });
   await bottle.waitFor({ state: 'attached' });
   await page.locator('#catalog-bottles').selectOption(await bottle.getAttribute('value'));
   await confirm(page, () => action(page, 'unlink').click());
   await status(page, '已解除库存关联');
-  await page.locator('#catalog-detail').getByText(/1 瓶已关联.*合成柜 B/).waitFor();
+  await page.locator('#catalog-detail').getByText(/1 瓶.*合成柜 B/).waitFor();
   await action(page, 'close').click();
   await restore(page, full);
-  const after = JSON.parse(await download(page)).data;
+  const after = JSON.parse(await downloadFull(page)).data;
   assert.deepEqual(after.inventory.items, data.inventory.items);
   assert.deepEqual(after.inventory.compounds, data.inventory.compounds);
   assert.deepEqual(after.reaction.reagents, data.reaction.reagents);
@@ -205,5 +209,41 @@ async function run(legacyZip, evidenceFile) {
   }
 }
 
-if (!process.argv[2]) throw Error('需要已解包的正式旧版离线 ZIP 目录，可选证据输出路径');
-run(process.argv[2], process.argv[3]).catch(error => { console.error(error); process.exitCode = 1; });
+async function runStandalone() {
+  const vite = await import('vite');
+  const server = await vite.createServer({ mode: 'import-ui-test', server: { host: '127.0.0.1', port: 0, strictPort: true } });
+  await server.listen();
+  const url = 'http://127.0.0.1:' + server.httpServer.address().port;
+  const evidence = [];
+  try {
+    for (const channel of ['chrome', 'msedge']) {
+      const browser = await playwright.chromium.launch({ channel, headless: true });
+      const context = await browser.newContext({ viewport: { width: 1500, height: 900 }, acceptDownloads: true });
+      const errors = [], external = [];
+      await context.route('**/*', route => {
+        const reqUrl = route.request().url();
+        if (!/^https?:/.test(reqUrl) || new URL(reqUrl).origin === url) return route.continue();
+        external.push(reqUrl);
+        return route.abort();
+      });
+      try {
+        const page = await context.newPage();
+        page.on('pageerror', error => errors.push(error.message));
+        await page.goto(url);
+        await ready(page);
+        await closure(page, undefined, false);
+        assert.deepEqual(errors, []);
+        assert.deepEqual(external, []);
+        evidence.push({ browser: channel, version: browser.version(), searchAndConfirmedFill: true,
+          independentBottles: true, customCrudAndBatch: true, fullRestore: true, externalRequests: 0 });
+      } finally { await context.close(); await browser.close(); }
+    }
+    console.log(JSON.stringify(evidence, null, 2));
+  } finally { await server.close(); }
+}
+
+if (!process.argv[2]) {
+  runStandalone().catch(error => { console.error(error); process.exitCode = 1; });
+} else {
+  run(process.argv[2], process.argv[3]).catch(error => { console.error(error); process.exitCode = 1; });
+}

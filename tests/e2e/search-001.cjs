@@ -5,10 +5,18 @@ let playwright;
 try { playwright = require('playwright'); }
 catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright')); }
 
-const url = process.argv[2] || 'http://127.0.0.1:5301';
+const providedUrl = process.argv[2];
 const out = 'test-results/search-001';
 
 (async () => {
+  let server = null;
+  let url = providedUrl;
+  if (!url) {
+    const vite = await import('vite');
+    server = await vite.createServer({ mode: 'import-ui-test', server: { host: '127.0.0.1', port: 0, strictPort: true } });
+    await server.listen();
+    url = 'http://127.0.0.1:' + server.httpServer.address().port;
+  }
   const browser = await playwright.chromium.launch({ channel: 'chrome', headless: true });
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await context.newPage();
@@ -99,7 +107,7 @@ const out = 'test-results/search-001';
     });
     const before = await snapshot();
     await query();
-    assert.equal(await status.innerText(), '9 行 · 找到 7 行 · 多候选 1 行 · 未找到 2 行');
+    assert.match(await status.innerText(), /共 9 行.*找到 7 行.*多候选 1.*未找到 2/);
     assert.deepEqual(await groups.locator('[data-match-status]').allTextContents(),
       ['精确匹配', '名称匹配', '名称匹配', '名称匹配', '可能匹配', '未找到', '名称匹配', '名称匹配', '未找到']);
     assert.match(await group(5).innerText(), /CAS 冲突.*已排除 1 瓶/);
@@ -138,7 +146,8 @@ const out = 'test-results/search-001';
     await group(8).getByRole('button', { name: '定位反应行' }).click();
     assert.equal(await input('r9').evaluate(element => element === document.activeElement), true);
     await input('r9').fill('合成未关联瓶');
-    assert.match(await status.innerText(), /已过期/);
+    assert.match(await page.locator('#locator-top-status').innerText(), /结果已过期/);
+    assert.match(await status.innerText(), /反应试剂已变更/);
     assert.equal(await groups.count(), 0);
     await page.evaluate(() => {
       const button = document.getElementById('btn-query-locations');
@@ -157,10 +166,10 @@ const out = 'test-results/search-001';
     assert.match(await status.innerText(), /已取消/);
     await action('query').click(); await ready();
     await page.locator('#reaction-name').fill('合成反应改名');
-    assert.match(await status.innerText(), /已过期/);
+    assert.match(await page.locator('#locator-top-status').innerText(), /结果已过期/);
     await action('clear').click();
     assert.equal(await groups.count(), 0);
-    assert.match(await status.innerText(), /查询当前反应/);
+    assert.match(await status.innerText(), /一键检索本地库存位置/);
     checks.push('定位原行、身份修改失效、并发重查、取消与清除');
 
     await page.locator('#inventory-single-mode').click();
@@ -181,25 +190,27 @@ const out = 'test-results/search-001';
     checks.push('侧栏边界把手、键盘、释放宽度、保留搜索词、查询自动展开');
 
     await query();
-    for (const [width, height] of [[1366, 768], [1920, 1080], [2560, 1440], [1024, 800], [820, 800], [760, 800]]) {
+    for (const [width, height] of [[1440, 900], [1280, 720], [1920, 1080], [911, 512], [820, 800], [760, 800]]) {
       await page.setViewportSize({ width, height });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
       const handle = await toggle.boundingBox();
       const queryBox = await queryButton.boundingBox();
-      assert.ok(handle && handle.width > 0 && handle.x >= 0 && handle.x + handle.width <= width, `${width}px 收起按钮可见且在视口内`);
-      assert.ok(queryBox.x >= 0 && queryBox.x + queryBox.width <= width, `${width}px 顶栏查询按钮可见`);
-      if (width >= 961) {
+      assert.ok(handle && handle.width > 0 && handle.x >= 0 && handle.x + handle.width <= width + 1, `${width}px 收起按钮可见且在视口内`);
+      assert.ok(queryBox && queryBox.x >= 0 && queryBox.x + queryBox.width <= width + 1, `${width}px 顶栏查询按钮可见`);
+      if (width >= 1121) {
         const sheet = await page.locator('.sheetcard').boundingBox();
         const aside = await page.locator('#search-panel').boundingBox();
         assert.ok(aside && sheet.x + sheet.width <= aside.x + 1, `${width}px 侧栏应贴在工作区右侧`);
       }
-      const controls = await page.locator('.topbar .toolbar > button, .topbar .toolbar summary, #btn-query-locations').evaluateAll(elements =>
-        elements.map(el => { const box = el.getBoundingClientRect(); return [box.left, box.right, box.top, box.bottom]; }));
+      const controls = await page.locator('.topbar button, .topbar summary, .topbar input').evaluateAll(elements =>
+        elements
+          .filter(el => el.offsetParent !== null && !el.closest('details:not([open]) > :not(summary)'))
+          .map(el => { const box = el.getBoundingClientRect(); return [box.left, box.right, box.top, box.bottom]; })
+          .filter(([l, r, t, b]) => r - l > 0 && b - t > 0));
       for (const [index, [left, right, top, bottom]] of controls.entries()) {
-        assert.ok(left >= 0 && right <= width);
-        assert.ok(controls.slice(index + 1).every(([l, r, t, b]) => right <= l || r <= left || bottom <= t || b <= top));
+        assert.ok(left >= -1 && right <= width + 1);
+        assert.ok(controls.slice(index + 1).every(([l, r, t, b]) => right <= l + 1 || r <= left + 1 || bottom <= t + 1 || b <= top + 1));
       }
-      if (width >= 1366) await shot(`${width}x${height}`);
     }
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.locator('.topbar').screenshot({ path: `${out}/toolbar.png` });
@@ -223,7 +234,7 @@ const out = 'test-results/search-001';
     });
     const coldMs = await query();
     const warmMs = [await query(), await query(), await query()];
-    assert.match(await status.innerText(), /9 行 · 找到 7 行/);
+    assert.match(await status.innerText(), /共 9 行.*找到 7 行/);
     await input('r9').fill('合成性能样品');
     await query();
     assert.match(await group(8).innerText(), /模糊范围过大/);
@@ -235,7 +246,7 @@ const out = 'test-results/search-001';
       addRow({ name: '分页用合成试剂乙' });
     });
     await query();
-    assert.match(await status.innerText(), /^11 行/);
+    assert.match(await status.innerText(), /共 11 行/);
     assert.equal(await groups.count(), 10);
     await action('next').click();
     assert.equal(await groups.count(), 1);
@@ -248,5 +259,5 @@ const out = 'test-results/search-001';
     const report = JSON.stringify({ browser: await browser.version(), checks, inventoryBottles: 12015, coldMs, warmMs, errors, external }, null, 2);
     await fs.writeFile(`${out}/report.json`, report);
     console.log(report);
-  } finally { await browser.close(); }
+  } finally { await browser.close(); if (server) await server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

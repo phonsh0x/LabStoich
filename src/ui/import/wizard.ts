@@ -167,17 +167,30 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     footNote: null,
   };
 
+  const writeBlockText = access.writeBlock();
+  const modeBadgeHtml = writeBlockText
+    ? '<span class="badge badge--warn">只读预览</span>'
+    : access.isolated
+      ? '<span class="badge badge--tip">隔离测试库</span>'
+      : '<span class="badge badge--ok">可写入本地库</span>';
+  const noticeTone = writeBlockText ? 'warn' : access.isolated ? 'tip' : 'ok';
+
   root.innerHTML = `
     <div class="wizard-backdrop">
       <section class="wizard" role="dialog" aria-modal="true" aria-labelledby="wizard-title">
         <header class="wizard-head">
-          <div>
-            <h2 id="wizard-title" class="wizard-title">导入试剂库存</h2>
-            <p class="wizard-sub">选择 .xlsx 或 .csv 文件，逐表确认字段，核对库存比对结果及每行处理决定。</p>
+          <div class="wizard-head-main">
+            <div class="wizard-head-row">
+              <h2 id="wizard-title" class="wizard-title">导入试剂库存</h2>
+              ${modeBadgeHtml}
+            </div>
+            <p class="wizard-sub">选择 .xlsx 或 .csv 文件，逐表确认字段映射，核对库存比对结果与每行处理决定。</p>
           </div>
-          <button type="button" class="btn btn--ghost wizard-close" data-action="close" aria-label="关闭导入向导">✕</button>
+          <button type="button" class="btn btn--small btn--ghost btn--icon wizard-close" data-action="close" aria-label="关闭导入向导" title="关闭（Esc）">
+            <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+          </button>
         </header>
-        <p class="wizard-demo-notice">${escapeHtml(access.writeBlock() ?? (access.isolated
+        <p class="wizard-demo-notice" data-tone="${noticeTone}">${escapeHtml(writeBlockText ?? (access.isolated
           ? '隔离验收模式 · 提交只写入专用测试数据库。'
           : '提交将更新本机库存。请先核对库存位置、重复候选和待提交计划。'))}</p>
         <ol id="wizard-stepper" class="stepper" aria-label="导入步骤"></ol>
@@ -185,9 +198,9 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
         <footer class="wizard-foot">
           <p class="wizard-foot-note" id="wizard-footnote"></p>
           <div class="wizard-actions">
-            <button type="button" class="btn" data-action="cancel">取消导入</button>
-            <button type="button" class="btn" data-action="prev">上一步</button>
-            <button type="button" class="btn btn--primary" data-action="next">下一步</button>
+            <button type="button" class="btn btn--small btn--ghost" data-action="cancel">取消导入</button>
+            <button type="button" class="btn btn--small" data-action="prev">上一步</button>
+            <button type="button" class="btn btn--small btn--primary" data-action="next">下一步</button>
           </div>
         </footer>
       </section>
@@ -318,9 +331,13 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
 
   const renderFoot = (): void => {
     footNoteEl.textContent = state.footNote ?? '';
+    const cancel = dialogEl.querySelector<HTMLButtonElement>('[data-action="cancel"]');
     const prev = dialogEl.querySelector<HTMLButtonElement>('[data-action="prev"]');
     const next = dialogEl.querySelector<HTMLButtonElement>('[data-action="next"]');
     const nextLabel = outcome || state.step === 5 ? '关闭' : state.step === 4 ? '核对并准备提交' : '下一步';
+    if (cancel) {
+      cancel.hidden = outcome !== null;
+    }
     if (prev) {
       prev.hidden = state.step === 1 || outcome !== null;
       prev.disabled = state.step === 1 || busy;
@@ -358,28 +375,41 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
         </div>`
       : `<p class="wizard-empty">尚未选择文件。</p>`;
     const actions = state.parseStatus === 'parsing'
-      ? '<button type="button" class="btn" data-action="cancel-parse">取消解析</button>'
-      : '<button type="button" class="btn" data-action="pick-file">选择文件</button>';
-    return `<h3 class="step-title" tabindex="-1">选择库存文件</h3>
-      <p class="step-desc">支持 .xlsx 与 .csv。文件只在本机浏览器内解析，不会上传到任何服务器。</p>
-      ${card}
-      <label class="field-inline">CSV 编码
-        <select class="select" data-encoding ${state.parseStatus === 'parsing' ? 'disabled' : ''}>
-          ${[['utf-8', 'UTF-8 / BOM'], ['gb18030', 'GB18030'], ['gbk', 'GBK']].map(([value, label]) =>
-            `<option value="${value}" ${csvEncoding === value ? 'selected' : ''}>${label}</option>`).join('')}
-        </select>
-      </label>
-      ${access.latestReceiptKey() ? '<button type="button" class="btn" data-action="recover-receipt">查询最近提交回执</button>' : ''}
+      ? '<button type="button" class="btn btn--small" data-action="cancel-parse">取消解析</button>'
+      : '<button type="button" class="btn btn--small btn--primary" data-action="pick-file"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg><span>选择本地文件</span></button>';
+    return `<div class="wizard-step">
+      <div class="step-head-bar">
+        <h3 class="step-title" tabindex="-1">选择库存文件</h3>
+        <p class="step-desc">支持 .xlsx 与 .csv，全程仅在本机浏览器离线解析，不上传任何服务器。</p>
+      </div>
+      <div class="wiz-file-layout">
+        <div class="wiz-card">
+          <div class="dropzone" data-dropzone>
+            <span class="dropzone-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg></span>
+            <p class="dropzone-title">拖入文件至此，或点击选择本地表格</p>
+            <p class="dropzone-note">支持 .xlsx 与 .csv（上限 20 MiB）；.xls 旧格式尚未支持。</p>
+            ${actions}
+          </div>
+          ${card}
+        </div>
+        <div class="wiz-card">
+          <p class="wiz-card-title">解析设置与回执恢复</p>
+          <label class="field-inline"><span>CSV 编码</span>
+            <select class="select select--small" data-encoding ${state.parseStatus === 'parsing' ? 'disabled' : ''}>
+              ${[['utf-8', 'UTF-8 / BOM'], ['gb18030', 'GB18030'], ['gbk', 'GBK']].map(([value, label]) =>
+                `<option value="${value}" ${csvEncoding === value ? 'selected' : ''}>${label}</option>`).join('')}
+            </select>
+          </label>
+          <p class="wizard-hint">如 CSV 含中文且在 UTF-8 下出现解码错误，可切换为 GB18030 或 GBK 自动重解析。</p>
+          ${access.latestReceiptKey() ? '<button type="button" class="btn btn--small" data-action="recover-receipt">查询最近提交回执</button>' : ''}
+        </div>
+      </div>
       ${commitError ? renderImportFailure(commitError) : ''}
       ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
       ${state.parseNote ? `<p class="wizard-notice">${escapeHtml(state.parseNote)}</p>` : ''}
-      <div class="dropzone">
-        <p class="dropzone-title">选择本地文件</p>
-        <p class="dropzone-note">.xls 旧格式尚未支持；如文件超过 20 MiB 会在解析前被拒绝。</p>
-        ${actions}
-      </div>
       ${issues}
-      <input id="wizard-file" type="file" accept=".xlsx,.csv" hidden>`;
+      <input id="wizard-file" type="file" accept=".xlsx,.csv" hidden>
+    </div>`;
   };
 
   const renderSheetStep = (): string => {
@@ -403,18 +433,21 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
         <td><button type="button" class="btn btn--small" data-use-sheet-name="${escapeHtml(sheet.sheetId)}">用表名填充</button></td>
       </tr>`;
     }).join('');
-    return `<h3 class="step-title" tabindex="-1">选择要导入的工作表</h3>
-      <p class="step-desc">工作表名称不会自动成为库存位置。位置建议可由你手动填写或引用表名，最终仍以「确认位置」为准。</p>
+    return `<div class="wizard-step">
+      <div class="step-head-bar">
+        <h3 class="step-title" tabindex="-1">选择要导入的工作表</h3>
+        <span class="preview-progress-pill">已选择 ${selectedSheets().length} 个工作表 · 共 ${selectedSheets().reduce((total, item) => total + item.sheet.rowCount, 0)} 行原始记录</span>
+      </div>
+      <p class="step-desc">工作表名称不会自动成为库存位置。位置建议可手动填写或点击「用表名填充」，最终仍以勾选「确认位置」为准。</p>
       <div class="table-scroll">
         <table class="data-table">
-          <thead><tr><th class="td--check"></th><th>工作表</th><th class="td--num">记录数</th><th>表头候选</th><th class="td--num">表头行</th><th class="td--num">数据起始行</th><th>位置建议</th><th>确认</th><th>实验室标识</th><th></th></tr></thead>
+          <thead><tr><th class="td--check"></th><th>工作表</th><th class="td--num">记录数</th><th>表头候选</th><th class="td--num">表头行</th><th class="td--num">数据起始行</th><th>位置建议</th><th>确认</th><th>实验室标识</th><th>快捷填充</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
       <datalist id="import-laboratories">${knownLaboratoryIds.map(id => `<option value="${escapeHtml(id)}"></option>`).join('')}</datalist>
-      <p class="wizard-hint">实验室标识用于核对现有库存瓶。未填写时仍会查找化合物候选，但不比对其他范围内的库存瓶。</p>
-      <p class="wizard-notice">已选择 ${selectedSheets().length} 个工作表，共 ${selectedSheets().reduce((total, item) => total + item.sheet.rowCount, 0)} 行原始记录。</p>
-      <p class="wizard-hint">不同工作表各自维护表头与映射，不会按列序号自动拼接。</p>`;
+      <p class="wizard-hint">实验室标识用于核对现有库存瓶；不同工作表各自独立维护表头与字段映射，不会按列序号自动拼接。</p>
+    </div>`;
   };
 
   const renderMappingStep = (): string => {
@@ -472,40 +505,51 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       ? `<ul class="parse-issues">${problems.map(problem => `<li><strong>映射冲突</strong> ${escapeHtml(mappingProblemText(problem))}</li>`).join('')}</ul>`
       : '';
     const unmapped = columns.filter(column => !mappedByColumn.has(column));
-    return `<h3 class="step-title" tabindex="-1">字段映射</h3>
-      <p class="step-desc">自动推荐仅按表头文字推测，请逐表核对。映射以工作表为单位保存，切换标签不会丢失。</p>
+    return `<div class="wizard-step">
+      <div class="step-head-bar">
+        <h3 class="step-title" tabindex="-1">字段映射</h3>
+        <p class="step-desc">自动推荐仅按表头文字推测，请逐表核对；映射以工作表为单位保存，切换标签不会丢失。</p>
+      </div>
       <div class="chip-row">${tabs}</div>
-      <div class="mapping-actions">
-        <span class="wizard-hint">已映射 ${active.mapping.columns.length} / ${columns.length} 列${unmapped.length > 0 ? `，未映射 ${unmapped.length} 列` : ''}${usedTargets.size !== active.mapping.columns.length ? '（存在重复目标字段）' : ''}</span>
-        <button type="button" class="btn btn--small" data-action="restore-mapping">恢复推荐</button>
-        <button type="button" class="btn btn--small" data-action="clear-mapping">清空映射</button>
-        <button type="button" class="btn btn--small" data-action="toggle-samples" aria-expanded="${state.showSamples}">${state.showSamples ? '收起原始数据' : '查看原始数据示例'}</button>
-      </div>
       ${conflictHtml}
-      <div class="table-scroll">
-        <table class="data-table">
-          <thead><tr><th class="td--num">列号</th><th>原始列名</th><th>原始数据示例</th><th>目标字段</th><th>映射状态</th></tr></thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
+      <div class="wiz-map-layout">
+        <div class="wiz-map-main">
+          <div class="mapping-actions">
+            <span class="wizard-hint">已映射 ${active.mapping.columns.length} / ${columns.length} 列${unmapped.length > 0 ? `，未映射 ${unmapped.length} 列` : ''}${usedTargets.size !== active.mapping.columns.length ? '（存在重复目标字段）' : ''}</span>
+            <div class="mapping-actions-btns">
+              <button type="button" class="btn btn--small" data-action="restore-mapping">恢复推荐</button>
+              <button type="button" class="btn btn--small btn--ghost" data-action="clear-mapping">清空映射</button>
+              <button type="button" class="btn btn--small btn--ghost" data-action="toggle-samples" aria-expanded="${state.showSamples}">${state.showSamples ? '收起原始数据' : '查看原始数据示例'}</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead><tr><th class="td--num">列号</th><th>原始列名</th><th>原始数据示例</th><th>目标字段</th><th>映射状态</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          ${sampleHtml}
+        </div>
+        <aside class="mapping-options" aria-label="纯度与单位口径确认">
+          <p class="wiz-card-title">口径与单位确认（当前工作表）</p>
+          <label class="field-stack"><span>纯度口径</span>
+            <select class="select" data-purity-kind="${escapeHtml(active.sheet.sheetId)}">
+              ${[['unknown', '未确定'], ['mass-percent', '质量百分比'], ['hplc-area-percent', 'HPLC 面积百分比'], ['assay-percent', '含量百分比']]
+                .map(([value, label]) => `<option value="${value}" ${active.mapping.purityKind === value ? 'selected' : ''}>${label}</option>`).join('')}
+            </select>
+          </label>
+          <label class="field-stack"><span>无百分号时的纯度数值口径</span>
+            <select class="select" data-purity-scale="${escapeHtml(active.sheet.sheetId)}">
+              ${[['', '未确定'], ['percent', '百分数（95）'], ['fraction', '小数比例（0.95）']].map(([value, label]) =>
+                `<option value="${value}" ${(active.mapping.purityScale ?? '') === value ? 'selected' : ''}>${label}</option>`).join('')}
+            </select>
+          </label>
+          <label class="field-inline"><input type="checkbox" data-mw-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.averageMolarMassUnit ? 'checked' : ''}><span>确认无单位 MW 使用 g/mol</span></label>
+          <label class="field-inline"><input type="checkbox" data-density-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.densityUnit ? 'checked' : ''}><span>确认无单位密度使用 g/mL</span></label>
+          <p class="wizard-hint">HPLC 面积纯度不等于质量纯度；此处仅声明口径，不改变原始数值。</p>
+        </aside>
       </div>
-      ${sampleHtml}
-      <div class="mapping-options">
-        <label class="field-inline">纯度口径
-          <select class="select" data-purity-kind="${escapeHtml(active.sheet.sheetId)}">
-            ${[['unknown', '未确定'], ['mass-percent', '质量百分比'], ['hplc-area-percent', 'HPLC 面积百分比'], ['assay-percent', '含量百分比']]
-              .map(([value, label]) => `<option value="${value}" ${active.mapping.purityKind === value ? 'selected' : ''}>${label}</option>`).join('')}
-          </select>
-        </label>
-        <label class="field-inline">无百分号时的纯度数值口径
-          <select class="select" data-purity-scale="${escapeHtml(active.sheet.sheetId)}">
-            ${[['', '未确定'], ['percent', '百分数（95）'], ['fraction', '小数比例（0.95）']].map(([value, label]) =>
-              `<option value="${value}" ${(active.mapping.purityScale ?? '') === value ? 'selected' : ''}>${label}</option>`).join('')}
-          </select>
-        </label>
-        <label class="field-inline"><input type="checkbox" data-mw-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.averageMolarMassUnit ? 'checked' : ''}>确认无单位 MW 使用 g/mol</label>
-        <label class="field-inline"><input type="checkbox" data-density-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.densityUnit ? 'checked' : ''}>确认无单位密度使用 g/mL</label>
-        <p class="wizard-hint">HPLC 面积纯度不等于质量纯度；此处只声明口径，不改变原始数值。</p>
-      </div>`;
+    </div>`;
   };
 
   const renderPreviewStep = (): string => {
@@ -553,16 +597,16 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       const internal = row.duplicateMatches.length - external;
       const duplicate = [external ? '与现有库存疑似重复 ' + external : '', internal ? '批内疑似重复 ' + internal : ''].filter(Boolean).join(' · ') || '—';
       const decision = decisions.get(row.rowKey);
-      const cells = `<tr class="preview-row preview-row--${row.status}">
+      const cells = `<tr class="preview-row preview-row--${row.status}${decision ? ' preview-row--decided' : ''}">
         <td><span class="badge badge--${row.status === 'ready' ? 'ok' : row.status === 'warning' ? 'warn' : row.status === 'review' ? 'tip' : 'error'}">${rowStatusLabels[row.status]}</span></td>
         <td>${displayValue(row.itemCandidate?.originalImportName ?? evidenceValue(row, 'name'))}</td>
-        <td>${displayValue(evidenceValue(row, 'cas'))}</td>
+        <td class="td--mono">${displayValue(evidenceValue(row, 'cas'))}</td>
         <td class="td--num">${displayValue(evidenceValue(row, 'averageMolarMass'))}</td>
         <td>${escapeHtml(locationText)}</td>
         <td class="td--nowrap">${escapeHtml(row.source.sheetName?.trim() || sheetFallbackName())} · 第 ${row.source.rowNumber ?? '—'} 行</td>
         <td>${escapeHtml(duplicate)}</td>
         <td><button type="button" class="btn btn--small" data-expand="${escapeHtml(row.rowKey)}" aria-expanded="${open}">${rowIssueSummary(row)}</button></td>
-        <td>${escapeHtml(decisionLabel(decision, compounds))}</td>
+        <td><span class="decision-pill" title="${escapeHtml(decisionLabel(decision, compounds))}">${escapeHtml(decisionLabel(decision, compounds))}</span></td>
       </tr>`;
       if (!open) return cells;
       const issues = row.issues.length === 0
@@ -592,41 +636,54 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
 
     const pager = `<div class="pager">
       <span>共 ${filtered.length} 条，第 ${page} / ${pageCount} 页</span>
-      <button type="button" class="btn btn--small" data-page="prev" ${page <= 1 ? 'disabled' : ''}>上一页</button>
-      <button type="button" class="btn btn--small" data-page="next" ${page >= pageCount ? 'disabled' : ''}>下一页</button>
+      <div class="pager-btns">
+        <button type="button" class="btn btn--small btn--ghost" data-page="prev" ${page <= 1 ? 'disabled' : ''}>上一页</button>
+        <button type="button" class="btn btn--small btn--ghost" data-page="next" ${page >= pageCount ? 'disabled' : ''}>下一页</button>
+      </div>
     </div>`;
 
     const globalIssues = preview.issues.length > 0
       ? `<ul class="parse-issues">${preview.issues.map(issue => `<li><strong>${escapeHtml(severityLabels[issue.severity])}</strong> ${escapeHtml(issue.message)}</li>`).join('')}</ul>`
       : '';
+    const allDecided = preview.rows.length > 0 && decisions.size === preview.rows.length;
 
-    return `<h3 class="step-title" tabindex="-1">预览与校验</h3>
-      <p class="step-desc">结果来自正式导入模块。格式校验通过不代表化合物身份已核验；相同 CAS 的不同瓶不会被自动合并。</p>
-      <p class="wizard-hint">按库存修订 ${preview.inventoryRevision ?? '—'} 比对。已选择 ${decisions.size} / ${preview.rows.length} 行。</p>
+    return `<div class="wizard-step wizard-step--preview">
+      <div class="step-head-bar">
+        <h3 class="step-title" tabindex="-1">预览与校验</h3>
+        <span class="preview-progress-pill" data-complete="${String(allDecided)}">库存修订 #${preview.inventoryRevision ?? '—'} · 已决定 ${decisions.size} / ${preview.rows.length} 行</span>
+      </div>
       ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
       ${commitError ? renderImportFailure(commitError) : ''}
       ${globalIssues}
-      <div class="wizard-actions import-review-actions">
-        <button type="button" class="btn btn--small" data-action="batch-unlinked" ${busy ? 'disabled' : ''}>本页无异常行保留未关联</button>
-        <button type="button" class="btn btn--small" data-action="batch-skip-blocked" ${busy ? 'disabled' : ''}>跳过本页被阻止行</button>
-        <button type="button" class="btn btn--small" data-action="refresh-preview" ${busy ? 'disabled' : ''}>重新比对库存</button>
+      <div class="preview-toolbar">
+        <div class="chip-row">${chips}</div>
+        <div class="wizard-actions import-review-actions">
+          <button type="button" class="btn btn--small" data-action="batch-unlinked" ${busy ? 'disabled' : ''}>本页无异常行保留未关联</button>
+          <button type="button" class="btn btn--small" data-action="batch-skip-blocked" ${busy ? 'disabled' : ''}>跳过本页被阻止行</button>
+          <button type="button" class="btn btn--small btn--ghost" data-action="refresh-preview" ${busy ? 'disabled' : ''}>重新比对库存</button>
+        </div>
       </div>
-      <div class="chip-row">${chips}</div>
       <div class="table-scroll table-scroll--tall">
-        <table class="data-table">
+        <table class="data-table data-table--preview">
           <thead><tr><th>状态</th><th>试剂名称</th><th>CAS</th><th class="td--num">MW</th><th>位置候选</th><th>来源</th><th>重复候选</th><th>来源与复核</th><th>处理决定</th></tr></thead>
           <tbody>${rowsHtml || '<tr><td colspan="9" class="wizard-empty">当前筛选没有记录。</td></tr>'}</tbody>
         </table>
       </div>
-      ${pager}`;
+      ${pager}
+    </div>`;
   };
 
   const renderConfirmStep = (): string => {
     if (!reviewed || !prepared) return '<p class="wizard-empty">请返回预览并完成准备。</p>';
     const stat = (label: string, value: number): string =>
       `<div class="stat"><span class="stat-value">${value}</span><span class="stat-label">${escapeHtml(label)}</span></div>`;
-    return `<h3 class="step-title" tabindex="-1">核对待提交计划</h3>
-      <p class="step-desc">已核对库存修订 ${prepared.expectedInventoryRevision} 和全部人工决定。${escapeHtml(access.writeBlock() ?? (access.isolated ? '提交范围为隔离测试数据库。' : '提交范围为此浏览器的本地库存。'))}</p>
+    const blockReason = access.writeBlock();
+    return `<div class="wizard-step">
+      <div class="step-head-bar">
+        <h3 class="step-title" tabindex="-1">核对待提交计划</h3>
+        <span class="badge ${access.canWrite ? 'badge--ok' : 'badge--warn'}">${access.canWrite ? (access.isolated ? '隔离验收可提交' : '已就绪可提交') : '只读写门禁拦截'}</span>
+      </div>
+      <p class="step-desc">已核对库存修订 #${prepared.expectedInventoryRevision} 和全部人工决定。${escapeHtml(blockReason ?? (access.isolated ? '提交范围为隔离测试数据库。' : '提交范围为此浏览器的本地库存。'))}</p>
       <div class="summary-grid">
         ${stat('将新增化合物', reviewed.compounds)}
         ${stat('将新增库存瓶', reviewed.items)}
@@ -634,14 +691,23 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
         ${stat('涉及源记录', reviewed.sourceRows)}
       </div>
       <div class="confirm-note">
-        <p>导入文件 ${escapeHtml(prepared.workbook.fileName)} · ${prepared.selections.length} 个已确认工作表。</p>
-        <p>请求号 <code>${escapeHtml(prepared.requestId)}</code></p>
-        <p>计划指纹 <code>${escapeHtml(prepared.planFingerprint)}</code></p>
+        <p><span>导入文件</span> <strong>${escapeHtml(prepared.workbook.fileName)}</strong> · ${prepared.selections.length} 个已确认工作表</p>
+        <p><span>请求号</span> <code>${escapeHtml(prepared.requestId)}</code></p>
+        <p><span>计划指纹</span> <code>${escapeHtml(prepared.planFingerprint)}</code></p>
       </div>
       ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
       ${commitError ? renderImportFailure(commitError) : ''}
-      <button type="button" class="btn btn--primary" data-action="commit" ${!access.canWrite || busy ? 'disabled' : ''}>${busy ? '正在核对回执或写入…' : access.canWrite ? '提交' + stock : '当前页面仅可预览'}</button>
-      ${writeStarted ? '<button type="button" class="btn" data-action="recover-receipt">查询原请求回执</button>' : ''}`;
+      <div class="commit-gate-card" data-readonly="${String(!access.canWrite)}">
+        <div class="commit-gate-text">
+          <span class="commit-gate-title">${access.canWrite ? `确认写入${stock}` : '当前页面受写入门禁保护（仅可预览）'}</span>
+          <span class="commit-gate-desc">${escapeHtml(blockReason ?? '单事务原子提交，写入前校验修订号，失败自动回滚并保留原请求号。')}</span>
+        </div>
+        <div class="wizard-actions">
+          ${writeStarted ? '<button type="button" class="btn btn--small" data-action="recover-receipt">查询原请求回执</button>' : ''}
+          <button type="button" class="btn btn--small btn--primary" data-action="commit" ${!access.canWrite || busy ? 'disabled' : ''}>${busy ? '正在核对回执或写入…' : access.canWrite ? '提交' + stock : '当前页面仅可预览'}</button>
+        </div>
+      </div>
+    </div>`;
   };
 
   const renderBody = (): void => {
@@ -920,7 +986,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   };
 
   function onClick(event: MouseEvent): void {
-    const target = event.target instanceof HTMLElement ? event.target : null;
+    const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     const actionEl = target.closest<HTMLElement>('[data-action]');
     const action = actionEl?.dataset.action;
@@ -1174,6 +1240,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   function onKeyDown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation();
       close();
       return;
     }
@@ -1201,5 +1268,23 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   dialogEl.addEventListener('click', onClick);
   dialogEl.addEventListener('change', onChange);
   dialogEl.addEventListener('keydown', onKeyDown);
+  dialogEl.addEventListener('dragover', (event) => {
+    const zone = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-dropzone]') : null;
+    if (!zone || state.step !== 1 || busy) return;
+    event.preventDefault();
+    zone.classList.add('is-dragover');
+  });
+  dialogEl.addEventListener('dragleave', (event) => {
+    const zone = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-dropzone]') : null;
+    if (zone && !zone.contains(event.relatedTarget as Node | null)) zone.classList.remove('is-dragover');
+  });
+  dialogEl.addEventListener('drop', (event) => {
+    const zone = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-dropzone]') : null;
+    if (!zone || state.step !== 1 || busy) return;
+    event.preventDefault();
+    zone.classList.remove('is-dragover');
+    const file = event.dataTransfer?.files?.[0];
+    if (file) void parseFile(file);
+  });
   renderAll();
 }

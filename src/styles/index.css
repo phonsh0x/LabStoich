@@ -1,0 +1,15 @@
+/* ==========================================================================
+   LabStoich v2.0 · 样式总入口（由 src/main.ts 唯一引入）
+   级联顺序：Design Tokens → 全局重置 → 交互基元 → 空间外壳 → 各业务模块
+   注意：src/ui/structure-import/style.css 由其按需懒加载模块独立引入，严禁在此处 @import
+   ========================================================================== */
+
+@import './tokens.css';
+@import './reset.css';
+@import './primitives.css';
+@import './shell.css';
+@import './project-sidebar.css';
+@import './table.css';
+@import './inspector.css';
+@import './dialogs.css';
+@import './import-wizard.css';

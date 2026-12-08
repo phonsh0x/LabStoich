@@ -1,0 +1,1362 @@
+/* ==========================================================================
+   LabStoich v2.0 · 统一三段式 Liquid Glass 业务弹窗体系（UI-V2-003B）
+   核心铁律：
+   - 仅在 dialog.ls-dialog[open] 启用 flex 列布局，绝不干扰关闭态 display: none
+   - Header / Filter / Footer 固定不滚（flex: none），仅 Body / 分栏内部滚动
+   - 保证 1440×900 / 1280×720 / 911×512 全视口零外层溢出、底部按钮永不裁切
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 三段式弹窗骨架（.ls-dialog）
+   -------------------------------------------------------------------------- */
+dialog.ls-dialog {
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(88dvh, calc(100dvh - 24px));
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  color: var(--text-primary);
+  box-shadow: var(--glass-specular), var(--shadow-modal);
+}
+
+dialog.ls-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.ls-dialog--md {
+  width: min(640px, calc(100vw - 24px));
+}
+
+dialog.ls-dialog--xl {
+  width: min(1060px, calc(100vw - 24px));
+  height: min(760px, calc(100dvh - 24px));
+}
+
+@media (max-height: 640px) {
+  dialog.ls-dialog {
+    padding: 0;
+    max-height: calc(100dvh - 16px);
+  }
+
+  dialog.ls-dialog--xl {
+    height: calc(100dvh - 16px);
+  }
+}
+
+.ls-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+  min-width: 0;
+}
+
+.ls-dialog-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.ls-dialog-title {
+  flex: none;
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.ls-dialog-head-meta {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ls-dialog-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.ls-dialog-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.ls-dialog-banner:empty {
+  display: none;
+}
+
+.ls-dialog-banner[data-tone="warn"] {
+  background: var(--status-warn-bg);
+  border-bottom-color: var(--status-warn-border);
+  color: var(--status-warn);
+}
+
+.ls-dialog-banner[data-tone="danger"] {
+  background: var(--status-danger-bg);
+  border-bottom-color: var(--status-danger-border);
+  color: var(--status-danger);
+}
+
+.ls-dialog-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ls-dialog-body--split {
+  overflow: hidden;
+}
+
+.ls-dialog-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: none;
+  padding: 10px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+  min-width: 0;
+}
+
+.ls-dialog-status {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ls-dialog-foot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* --------------------------------------------------------------------------
+   2. 顶部筛选条（化合物库）
+   -------------------------------------------------------------------------- */
+.ls-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  flex: none;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.ls-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+
+.ls-search-wrap .icon {
+  position: absolute;
+  left: 9px;
+  width: 14px;
+  height: 14px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.ls-search-input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px 0 30px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+}
+
+.ls-search-input:focus {
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.ls-tol-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.ls-tol-input {
+  width: 64px;
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-tol-input:focus {
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.ls-chip-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  flex: none;
+}
+
+.ls-chip-btn {
+  height: 24px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: var(--font-medium);
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ls-chip-btn:hover {
+  color: var(--text-primary);
+}
+
+.ls-chip-btn[aria-pressed="true"] {
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-weight: var(--font-semibold);
+  box-shadow: var(--shadow-xs);
+}
+
+.ls-filter-bar .select {
+  height: 30px;
+  font-size: var(--text-xs);
+  max-width: 148px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Master-Detail 主从分栏骨架（库存管理 / 化合物库）
+   -------------------------------------------------------------------------- */
+.ls-split {
+  display: grid;
+  grid-template-columns: minmax(270px, 336px) minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ls-split-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-inline-end: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+}
+
+.ls-list-head {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ls-list-head .ls-search-wrap {
+  flex: none;
+  width: 100%;
+}
+
+.ls-list-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ls-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ls-check-inline input {
+  width: 13px;
+  height: 13px;
+  accent-color: var(--action-primary-bg);
+}
+
+.ls-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 9px 10px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.ls-card-item {
+  list-style: none;
+}
+
+.ls-card-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  transition: background-color 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.ls-card-btn:hover {
+  background: var(--bg-surface-solid);
+  border-color: var(--border-default);
+}
+
+.ls-card-btn[aria-selected="true"] {
+  background: var(--bg-selected);
+  border-color: var(--action-primary-border);
+  box-shadow: inset 3px 0 0 var(--action-primary-bg);
+}
+
+.ls-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ls-card-name {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-card-en {
+  color: var(--text-muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ls-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+}
+
+.ls-card-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ls-list-note {
+  padding: 6px 4px;
+  color: var(--text-faint);
+  font-size: 11px;
+  text-align: center;
+}
+
+.ls-list-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: none;
+  padding: 7px 10px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 右侧详情编辑滚动区 */
+.ls-split-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 16px 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.ls-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.ls-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--glass-specular);
+  min-width: 0;
+}
+
+.ls-form-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ls-form-card-title {
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.03em;
+}
+
+.ls-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  min-width: 0;
+}
+
+.ls-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+}
+
+.ls-field--wide {
+  grid-column: 1 / -1;
+}
+
+.ls-field input:not([type="checkbox"]):not([type="file"]),
+.ls-field select,
+.ls-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-regular);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.ls-field input:not([type="checkbox"]):not([type="file"]),
+.ls-field select {
+  height: 30px;
+}
+
+.ls-field textarea {
+  min-height: 58px;
+  padding: 6px 9px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.ls-field input:focus,
+.ls-field select:focus,
+.ls-field textarea:focus {
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.ls-field input:disabled,
+.ls-field select:disabled,
+.ls-field textarea:disabled {
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.ls-field--mono input {
+  font-family: var(--font-mono);
+}
+
+.ls-hazard-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-warn-border);
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+}
+
+.ls-hazard-bar:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. 化合物库右侧物性与联动卡片
+   -------------------------------------------------------------------------- */
+.cat-detail-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cat-detail-name {
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.cat-detail-sub {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.cat-prop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cat-prop-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.cat-prop-label {
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.cat-prop-value {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.cat-prop-value--mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.cat-reg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cat-reg-item {
+  padding: 6px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  color: var(--status-warn);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.cat-density-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border: 1px solid var(--action-primary-border);
+  border-radius: var(--radius-md);
+  background: var(--action-primary-soft);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.cat-density-card input {
+  margin-top: 2px;
+  accent-color: var(--action-primary-bg);
+  flex: none;
+}
+
+.cat-density-card[hidden] {
+  display: none;
+}
+
+.cat-inline-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cat-file-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+
+.cat-file-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* --------------------------------------------------------------------------
+   5. 备份预览弹窗（KPI 统计卡 + 校验摘要 + 高危确认）
+   -------------------------------------------------------------------------- */
+.ls-backup-body {
+  padding: 14px 16px;
+  gap: 11px;
+}
+
+.ls-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ls-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--glass-specular);
+  min-width: 0;
+}
+
+.ls-kpi-label {
+  color: var(--text-faint);
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ls-kpi-value {
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: var(--font-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.ls-kpi-value--accent {
+  color: var(--action-primary-bg);
+}
+
+.ls-backup-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.ls-backup-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ls-backup-meta-label {
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.ls-backup-meta-val {
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  font-family: var(--font-mono);
+  word-break: break-all;
+}
+
+.ls-backup-summary {
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ls-backup-summary[data-blocked="true"] {
+  border-color: var(--status-warn-border);
+  box-shadow: inset 3px 0 0 var(--status-warn);
+}
+
+.ls-ack-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--status-warn-border);
+  background: var(--status-warn-bg);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.ls-ack-card input {
+  margin-top: 2px;
+  accent-color: var(--status-warn);
+  flex: none;
+}
+
+.ls-ack-card[hidden] {
+  display: none;
+}
+
+.ls-backup-alert {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-danger-border);
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.ls-backup-alert:empty {
+  display: none;
+}
+
+.ls-backup-exec {
+  margin: 0;
+  color: var(--action-primary-bg);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+}
+
+.ls-backup-exec:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. 窄视口 / 矮视口自适应退化（覆盖 911×512 与 1280×720）
+   -------------------------------------------------------------------------- */
+@media (max-width: 820px) {
+  .ls-dialog-body--split {
+    overflow: auto;
+  }
+
+  .ls-split {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .ls-split-list {
+    flex: none;
+    max-height: 220px;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .ls-split-detail {
+    flex: none;
+    overflow: visible;
+  }
+
+  .ls-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cat-prop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-height: 600px) {
+  .ls-dialog-head {
+    padding: 8px 14px;
+  }
+
+  .ls-dialog-foot {
+    padding: 7px 14px;
+  }
+
+  .ls-filter-bar {
+    padding: 6px 14px;
+  }
+
+  .ls-dialog-banner {
+    padding: 5px 14px;
+  }
+
+  .ls-backup-body {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .ls-kpi-card {
+    padding: 6px 8px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. 共享双弹窗工厂、ChemTools、配方本与实验详情内嵌产率（UI-V2-004，彻底替代 legacy-bridge.css）
+   -------------------------------------------------------------------------- */
+dialog.ls-dialog--confirm {
+  width: min(500px, calc(100vw - 24px));
+}
+
+dialog.ls-dialog--form {
+  width: min(680px, calc(100vw - 24px));
+}
+
+dialog.ls-dialog--hub {
+  width: min(620px, calc(100vw - 24px));
+}
+
+dialog.ls-dialog--tool {
+  width: min(820px, calc(100vw - 24px));
+}
+
+.ls-dialog-foot--end {
+  justify-content: flex-end;
+}
+
+.ls-dialog-alert {
+  color: var(--status-danger);
+  font-weight: var(--font-medium);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+.ls-dialog-alert:empty {
+  display: none;
+}
+
+.ls-form-body,
+.ls-tool-body,
+.ls-hub-body {
+  padding: 14px 16px 16px;
+  gap: 11px;
+}
+
+.ls-form-instruction,
+.ls-tool-help {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ls-form-instruction:empty,
+.ls-tool-help:empty {
+  display: none;
+}
+
+/* 通用表单控件与分组卡片（.project-editor / .chem-tool 共享） */
+.project-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+}
+
+.project-editor input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+.project-editor select,
+.project-editor textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0 9px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-regular);
+  font-variant-numeric: tabular-nums lining-nums;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.project-editor input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="color"]),
+.project-editor select {
+  height: 30px;
+}
+
+.project-editor input[type="color"] {
+  width: 56px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-solid);
+  cursor: pointer;
+}
+
+.project-editor textarea {
+  min-height: 66px;
+  padding: 7px 9px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.project-editor input:focus,
+.project-editor select:focus,
+.project-editor textarea:focus {
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.project-editor input:disabled,
+.project-editor select:disabled,
+.project-editor textarea:disabled {
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.project-editor fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 11px 13px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--glass-specular);
+}
+
+.project-editor fieldset > legend {
+  padding: 0 6px;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.02em;
+}
+
+.project-editor .project-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.project-editor .project-toolbar:empty {
+  display: none;
+}
+
+.project-editor details {
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.project-editor details > summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  user-select: none;
+}
+
+.project-editor details[open] > summary {
+  margin-bottom: 8px;
+}
+
+.project-editor details ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+/* 实验详情与内嵌自动产率 */
+.experiment-yield-entry {
+  align-self: flex-start;
+  border-radius: var(--radius-pill);
+  border-color: var(--action-primary-border);
+  background: var(--action-primary-soft);
+  color: var(--action-primary-bg);
+}
+
+.experiment-yield-entry:hover {
+  background: var(--action-primary-soft);
+  border-color: var(--action-primary-bg);
+  color: var(--action-primary-bg);
+}
+
+.experiment-product-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 9px 12px;
+}
+
+.project-editor fieldset.ls-yield-panel {
+  background: var(--bg-subtle);
+  border-color: var(--border-default);
+}
+
+.ls-yield-summary {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ChemTools 入口 2×2 卡片网格 */
+.ls-hub-grid.project-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.ls-hub-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 13px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  box-shadow: var(--glass-specular), var(--shadow-xs);
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+}
+
+.ls-hub-card:hover {
+  background: var(--bg-surface-solid);
+  border-color: var(--action-primary-border);
+  box-shadow: var(--glass-specular), var(--shadow-card);
+  transform: translateY(-1px);
+}
+
+.ls-hub-card:active {
+  transform: scale(0.99);
+}
+
+.ls-hub-card-title {
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.01em;
+}
+
+.ls-hub-card-desc {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.48;
+}
+
+/* ChemTools 顶部模式切换条 */
+.ls-tool-bar.project-toolbar {
+  flex: none;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  gap: 5px;
+}
+
+.ls-tool-tab {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  white-space: nowrap;
+  transition: background-color 0.13s ease, border-color 0.13s ease, color 0.13s ease;
+}
+
+.ls-tool-tab:hover {
+  background: var(--bg-surface-solid);
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.ls-tool-tab[aria-pressed="true"] {
+  background: var(--action-primary-bg);
+  border-color: transparent;
+  color: var(--action-primary-text);
+  font-weight: var(--font-semibold);
+  box-shadow: var(--action-primary-shadow);
+}
+
+/* ChemTools 表单栅格与离子/物料分组 */
+.chem-tool-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 14px;
+  min-width: 0;
+}
+
+.chem-tool-fields > :not(label) {
+  grid-column: 1 / -1;
+}
+
+.chem-tool .chem-material,
+.chem-tool .chem-ion-options,
+.chem-recipe-component {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+}
+
+.chem-tool .chem-material > :not(label):not(legend),
+.chem-recipe-component > :not(label):not(legend) {
+  grid-column: 1 / -1;
+}
+
+.chem-tool .chem-material > button,
+.chem-recipe-component > button {
+  justify-self: start;
+}
+
+.chem-tool .chem-ion-options {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px 10px;
+}
+
+.chem-ion-options label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-weight: var(--font-regular);
+  cursor: pointer;
+}
+
+.chem-ion-options label:hover {
+  border-color: var(--border-default);
+}
+
+.chem-ion-options input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  accent-color: var(--action-primary-bg);
+}
+
+/* 高对比等宽数字读数卡与状态提示 */
+.ls-tool-error {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-warn-border);
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.ls-tool-error:empty {
+  display: none;
+}
+
+.chem-tool-result {
+  display: block;
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--action-primary-border);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums lining-nums;
+  box-shadow: inset 3px 0 0 var(--action-primary-bg), var(--shadow-xs);
+}
+
+.chem-tool-result:empty {
+  display: none;
+}
+
+.ls-tool-result-actions:empty {
+  display: none;
+}
+
+/* 实验配方主从分栏补充 */
+.ls-search-input--plain {
+  padding-left: 10px;
+}
+
+.ls-recipe-card-btn[aria-pressed="true"] {
+  background: var(--bg-selected);
+  border-color: var(--action-primary-border);
+  box-shadow: inset 3px 0 0 var(--action-primary-bg);
+}
+
+.ls-recipe-scale-field {
+  max-width: 240px;
+}
+
+@media (max-width: 640px) {
+  .ls-hub-grid.project-toolbar,
+  .chem-tool-fields,
+  .chem-tool .chem-material,
+  .chem-recipe-component {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 600px) {
+  .ls-form-body,
+  .ls-tool-body,
+  .ls-hub-body {
+    padding: 10px 14px 12px;
+    gap: 8px;
+  }
+
+  .ls-tool-bar.project-toolbar {
+    padding: 6px 14px;
+  }
+
+  .project-editor fieldset {
+    padding: 9px 11px;
+    gap: 7px;
+  }
+}

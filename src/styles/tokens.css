@@ -1,0 +1,411 @@
+/* ==========================================================================
+   LabStoich v2.0 · Design Tokens (Apple Liquid Glass · iOS 26 科研工作台)
+   - 浅色默认 + :root[data-theme="dark"] 完整双主题覆盖
+   - 导航/顶栏/侧栏/浮层使用半透磨砂液态玻璃；投料表格保持高不透明度（0.90）
+   - 100% 离线字体栈；内置减少透明度与高对比度无障碍降级
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ------------------------------------------------------------------------
+     1. 画布底纹与液态玻璃表面
+     ------------------------------------------------------------------------ */
+  --bg-canvas: #ebf0f8;
+  --bg-canvas-gradient:
+    radial-gradient(105% 80% at 8% 0%, rgba(196, 220, 255, 0.56) 0%, transparent 56%),
+    radial-gradient(90% 80% at 92% 100%, rgba(192, 224, 248, 0.46) 0%, transparent 58%),
+    linear-gradient(180deg, #f5f8fd 0%, #e8eff8 100%);
+
+  --glass-bg: rgba(255, 255, 255, 0.64);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.46);
+  --glass-blur: blur(20px) saturate(180%);
+  --glass-blur-strong: blur(28px) saturate(190%);
+  --glass-backdrop-blur: blur(6px);
+  --glass-border: rgba(255, 255, 255, 0.74);
+  --glass-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+  --glass-shadow:
+    0 12px 32px -12px rgba(15, 28, 46, 0.14),
+    0 2px 6px -1px rgba(15, 28, 46, 0.05);
+
+  /* 高不透明度内容面（投料表格与高频编辑区，禁止 backdrop-filter） */
+  --bg-surface: rgba(255, 255, 255, 0.90);
+  --bg-surface-solid: #ffffff;
+  --bg-subtle: rgba(244, 248, 253, 0.92);
+  --bg-muted: rgba(226, 234, 245, 0.68);
+  --bg-hover: rgba(0, 122, 255, 0.055);
+  --bg-selected: rgba(0, 122, 255, 0.105);
+  --bg-selected-hover: rgba(0, 122, 255, 0.145);
+  --bg-baseline: rgba(3, 105, 161, 0.045);
+  --bg-baseline-hover: rgba(3, 105, 161, 0.075);
+  --backdrop: rgba(15, 23, 38, 0.28);
+  --drawer-scrim: rgba(15, 23, 38, 0.22);
+
+  /* CDXML 纸白高对比画板（浅/深主题均保持柔和纸白） */
+  --canvas-paper: #f8fafc;
+  --canvas-paper-border: rgba(15, 23, 42, 0.12);
+
+  /* ------------------------------------------------------------------------
+     2. 文字与边框（4 级高对比冷石板灰）
+     ------------------------------------------------------------------------ */
+  --text-primary: #0f172a;
+  --text-secondary: #2b384e;
+  --text-muted: #55657d;
+  --text-faint: #7b8aa1;
+
+  --border-subtle: rgba(15, 23, 42, 0.075);
+  --border-default: rgba(15, 23, 42, 0.13);
+  --border-strong: rgba(15, 23, 42, 0.22);
+
+  --scrollbar-thumb: rgba(100, 116, 139, 0.34);
+  --scrollbar-thumb-hover: rgba(100, 116, 139, 0.56);
+  --selection-bg: rgba(0, 122, 255, 0.18);
+
+  /* ------------------------------------------------------------------------
+     3. 主行动点与交互焦点（Apple System Blue）
+     ------------------------------------------------------------------------ */
+  --action-primary-bg: #007AFF;
+  --action-primary-bg-hover: #0066D6;
+  --action-primary-bg-active: #0055B3;
+  --action-primary-text: #ffffff;
+  --action-primary-soft: rgba(0, 122, 255, 0.12);
+  --action-primary-border: rgba(0, 122, 255, 0.28);
+  --action-primary-shadow:
+    0 4px 12px -2px rgba(0, 122, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+
+  --accent-focus: #007AFF;
+  --ring-focus: 0 0 0 3px rgba(0, 122, 255, 0.20);
+
+  /* ------------------------------------------------------------------------
+     4. 化学量与状态语义色组
+     ------------------------------------------------------------------------ */
+  --chem-mmol: #0369a1;
+  --chem-mmol-bg: rgba(3, 105, 161, 0.10);
+  --chem-mmol-border: rgba(3, 105, 161, 0.22);
+
+  --chem-mass: #0f764a;
+  --chem-mass-bg: rgba(15, 118, 74, 0.10);
+  --chem-mass-border: rgba(15, 118, 74, 0.22);
+
+  --chem-volume: #0e7490;
+  --chem-volume-bg: rgba(14, 116, 144, 0.10);
+  --chem-volume-border: rgba(14, 116, 144, 0.22);
+
+  --status-ok: #157347;
+  --status-ok-bg: rgba(22, 163, 74, 0.11);
+  --status-ok-border: rgba(22, 163, 74, 0.24);
+
+  --status-warn: #9a5b00;
+  --status-warn-bg: rgba(245, 158, 11, 0.13);
+  --status-warn-border: rgba(245, 158, 11, 0.28);
+
+  --status-danger: #c81e1e;
+  --status-danger-bg: rgba(239, 68, 68, 0.11);
+  --status-danger-border: rgba(239, 68, 68, 0.26);
+
+  --status-info: #0066D6;
+  --status-info-bg: rgba(0, 122, 255, 0.10);
+  --status-info-border: rgba(0, 122, 255, 0.22);
+
+  /* ------------------------------------------------------------------------
+     5. 离线字体栈与 5 档字号（11 / 12 / 13 / 14 / 18px）
+     ------------------------------------------------------------------------ */
+  --font-sans: Inter, 'Microsoft YaHei UI', 'Microsoft YaHei', 'PingFang SC', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Cascadia Mono', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 18px;
+
+  --font-regular: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+
+  --leading-tight: 1.25;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+
+  /* ------------------------------------------------------------------------
+     6. 4px 间距阶梯、圆角与层次阴影
+     ------------------------------------------------------------------------ */
+  --sp-0-5: 2px;
+  --sp-1: 4px;
+  --sp-1-5: 6px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --radius-xs: 4px;
+  --radius-sm: 7px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 28, 46, 0.06);
+  --shadow-card:
+    0 1px 2px rgba(15, 28, 46, 0.05),
+    0 10px 28px -14px rgba(15, 28, 46, 0.09);
+  --shadow-popover:
+    0 18px 44px -12px rgba(15, 23, 42, 0.20),
+    0 4px 12px -2px rgba(15, 23, 42, 0.08);
+  --shadow-modal:
+    0 30px 80px -20px rgba(15, 23, 42, 0.30),
+    0 8px 24px -6px rgba(15, 23, 42, 0.12);
+
+  /* ------------------------------------------------------------------------
+     7. v2.0 空间尺寸常量（3 层垂直压缩 + 48px/38px 双档表格密度）
+     ------------------------------------------------------------------------ */
+  --topbar-h: 48px;
+  --sheet-head-h: 40px;
+  --dock-h: 32px;
+  --head-h: 34px;
+  --row-h-comfortable: 48px;
+  --row-h-compact: 38px;
+  --row-h: var(--row-h-comfortable);
+  --rail-w: clamp(320px, 24vw, 384px);
+  --project-width: 248px;
+
+  --control-height: 30px;
+  --control-height-small: 26px;
+  --border-width: 1px;
+
+  /* ------------------------------------------------------------------------
+     8. 过渡期兼容别名（供未迁移的 import-wizard / structure-import 使用）
+     ------------------------------------------------------------------------ */
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-2: var(--bg-subtle);
+  --surface-sunken: var(--bg-muted);
+  --surface-rail: var(--glass-bg);
+  --surface-muted: var(--bg-muted);
+  --ink: var(--text-primary);
+  --ink-2: var(--text-secondary);
+  --muted: var(--text-muted);
+  --faint: var(--text-faint);
+  --hairline: var(--border-subtle);
+  --hairline-strong: var(--border-default);
+  --line: var(--border-subtle);
+  --primary: var(--action-primary-bg);
+  --primary-hover: var(--action-primary-bg-hover);
+  --focus: var(--accent-focus);
+  --mmol: var(--chem-mmol);
+  --mass: var(--chem-mass);
+  --volume: var(--chem-volume);
+  --danger: var(--status-danger);
+  --danger-bg: var(--status-danger-bg);
+  --warn: var(--status-warn);
+  --warn-bg: var(--status-warn-bg);
+  --ok: var(--status-ok);
+  --radius: var(--radius-sm);
+  --shadow-pop: var(--shadow-popover);
+  --shadow-dialog: var(--shadow-modal);
+
+  --color-bg: var(--bg-canvas);
+  --color-surface: var(--bg-surface-solid);
+  --color-surface-sunken: var(--bg-muted);
+  --color-text: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-text-faint: var(--text-faint);
+  --color-border: var(--border-subtle);
+  --color-border-strong: var(--border-default);
+  --color-primary: var(--action-primary-bg);
+  --color-primary-hover: var(--action-primary-bg-hover);
+  --color-primary-soft: var(--action-primary-soft);
+  --color-accent: var(--status-info);
+  --color-accent-soft: var(--status-info-bg);
+  --color-accent-strong: var(--status-info);
+  --color-danger: var(--status-danger);
+  --color-danger-bg: var(--status-danger-bg);
+  --color-warn: var(--status-warn);
+  --color-warn-bg: var(--status-warn-bg);
+  --color-focus: var(--accent-focus);
+  --color-head: var(--bg-subtle);
+  --color-hover: var(--bg-hover);
+  --color-mass-ink: var(--chem-mass);
+
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 24px;
+  --radius-small: var(--radius-xs);
+  --radius-control: var(--radius-sm);
+  --radius-popover: var(--radius-lg);
+  --radius-surface: var(--radius-md);
+  --font-size-title: var(--text-md);
+  --font-size-head: var(--text-sm);
+  --font-size-section: var(--text-base);
+  --font-size-table: var(--text-base);
+  --font-size-meta: var(--text-sm);
+  --font-size-micro: var(--text-xs);
+  --font-weight-medium: var(--font-medium);
+  --font-weight-strong: var(--font-semibold);
+  --line-body: var(--leading-normal);
+  --line-tight: var(--leading-snug);
+}
+
+/* 紧凑表格密度档位（手动切换或矮视口自动启用） */
+:root[data-density="compact"] {
+  --row-h: var(--row-h-compact);
+}
+
+/* ==========================================================================
+   深色液态玻璃主题（Liquid Glass Dark）
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0b1019;
+  --bg-canvas-gradient:
+    radial-gradient(105% 80% at 10% 0%, rgba(24, 66, 128, 0.34) 0%, transparent 58%),
+    radial-gradient(90% 80% at 92% 100%, rgba(16, 68, 102, 0.28) 0%, transparent 60%),
+    linear-gradient(180deg, #0d131f 0%, #090d16 100%);
+
+  --glass-bg: rgba(22, 30, 44, 0.66);
+  --glass-bg-strong: rgba(24, 33, 49, 0.84);
+  --glass-bg-subtle: rgba(30, 41, 59, 0.48);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-specular:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --glass-shadow:
+    0 14px 36px -10px rgba(0, 0, 0, 0.56),
+    0 2px 8px rgba(0, 0, 0, 0.36);
+
+  --bg-surface: rgba(18, 25, 37, 0.90);
+  --bg-surface-solid: #141c29;
+  --bg-subtle: rgba(24, 33, 48, 0.92);
+  --bg-muted: rgba(35, 47, 67, 0.68);
+  --bg-hover: rgba(10, 132, 255, 0.11);
+  --bg-selected: rgba(10, 132, 255, 0.19);
+  --bg-selected-hover: rgba(10, 132, 255, 0.25);
+  --bg-baseline: rgba(56, 189, 248, 0.075);
+  --bg-baseline-hover: rgba(56, 189, 248, 0.115);
+  --backdrop: rgba(3, 7, 15, 0.58);
+  --drawer-scrim: rgba(3, 7, 15, 0.48);
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --scrollbar-thumb: rgba(148, 163, 184, 0.28);
+  --scrollbar-thumb-hover: rgba(148, 163, 184, 0.48);
+  --selection-bg: rgba(10, 132, 255, 0.30);
+
+  --action-primary-bg: #0A84FF;
+  --action-primary-bg-hover: #3399FF;
+  --action-primary-bg-active: #0070E0;
+  --action-primary-text: #ffffff;
+  --action-primary-soft: rgba(10, 132, 255, 0.18);
+  --action-primary-border: rgba(10, 132, 255, 0.38);
+  --action-primary-shadow:
+    0 4px 14px -2px rgba(10, 132, 255, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+
+  --accent-focus: #0A84FF;
+  --ring-focus: 0 0 0 3px rgba(10, 132, 255, 0.28);
+
+  --chem-mmol: #5cc8ff;
+  --chem-mmol-bg: rgba(92, 200, 255, 0.14);
+  --chem-mmol-border: rgba(92, 200, 255, 0.28);
+
+  --chem-mass: #4ade80;
+  --chem-mass-bg: rgba(74, 222, 128, 0.13);
+  --chem-mass-border: rgba(74, 222, 128, 0.26);
+
+  --chem-volume: #38bdf8;
+  --chem-volume-bg: rgba(56, 189, 248, 0.14);
+  --chem-volume-border: rgba(56, 189, 248, 0.28);
+
+  --status-ok: #4ade80;
+  --status-ok-bg: rgba(34, 197, 94, 0.15);
+  --status-ok-border: rgba(34, 197, 94, 0.30);
+
+  --status-warn: #fbbf24;
+  --status-warn-bg: rgba(245, 158, 11, 0.16);
+  --status-warn-border: rgba(245, 158, 11, 0.32);
+
+  --status-danger: #f87171;
+  --status-danger-bg: rgba(239, 68, 68, 0.16);
+  --status-danger-border: rgba(239, 68, 68, 0.32);
+
+  --status-info: #60a5fa;
+  --status-info-bg: rgba(59, 130, 246, 0.16);
+  --status-info-border: rgba(59, 130, 246, 0.32);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --shadow-card:
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    0 12px 28px -12px rgba(0, 0, 0, 0.55);
+  --shadow-popover:
+    0 20px 48px -12px rgba(0, 0, 0, 0.65),
+    0 4px 14px -2px rgba(0, 0, 0, 0.45);
+  --shadow-modal:
+    0 34px 88px -20px rgba(0, 0, 0, 0.78),
+    0 10px 28px -6px rgba(0, 0, 0, 0.55);
+}
+
+/* ==========================================================================
+   无障碍降级：减少透明度 / 高对比度
+   ========================================================================== */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-bg: #f6f9fd;
+    --glass-bg-strong: #ffffff;
+    --glass-bg-subtle: #edf2f9;
+    --glass-blur: none;
+    --glass-blur-strong: none;
+    --glass-backdrop-blur: none;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f4f7fb;
+  }
+
+  :root[data-theme="dark"] {
+    --glass-bg: #151d2a;
+    --glass-bg-strong: #192231;
+    --glass-bg-subtle: #1e293b;
+    --glass-blur: none;
+    --glass-blur-strong: none;
+    --glass-backdrop-blur: none;
+    --bg-surface: #141c29;
+    --bg-subtle: #192231;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border-subtle: rgba(15, 23, 42, 0.18);
+    --border-default: rgba(15, 23, 42, 0.30);
+    --border-strong: rgba(15, 23, 42, 0.48);
+    --text-muted: #334155;
+    --text-faint: #475569;
+    --action-primary-border: rgba(0, 122, 255, 0.52);
+    --canvas-paper-border: rgba(15, 23, 42, 0.32);
+  }
+
+  :root[data-theme="dark"] {
+    --border-subtle: rgba(255, 255, 255, 0.18);
+    --border-default: rgba(255, 255, 255, 0.30);
+    --border-strong: rgba(255, 255, 255, 0.48);
+    --text-muted: #cbd5e1;
+    --text-faint: #94a3b8;
+    --action-primary-border: rgba(10, 132, 255, 0.62);
+    --canvas-paper-border: rgba(255, 255, 255, 0.40);
+  }
+}

@@ -23,7 +23,7 @@ async function goto(page, url) {
 }
 
 async function download(page, full = true) {
-  if (!(await page.locator('.backup-menu').evaluate(element => element.open))) await page.locator('.backup-menu summary').click();
+  if (!(await page.locator('#toolbox-menu').evaluate(element => element.open))) await page.locator('#toolbox-menu > summary').click();
   const pending = page.waitForEvent('download');
   await page.locator(full ? '#btn-backup-full-export' : '#btn-backup-export').click();
   const file = await pending;
@@ -116,6 +116,7 @@ async function patchFault(page, kind) {
 }
 
 async function enterImportPreview(page) {
+  if (!(await page.locator('#toolbox-menu').evaluate(element => element.open))) await page.locator('#toolbox-menu > summary').click();
   await page.locator('#btn-import').click();
   const wizard = page.locator('#import-root [role=dialog]');
   await wizard.locator('#wizard-file').setInputFiles({ name: 'synthetic-stale.csv', mimeType: 'text/csv', buffer: Buffer.from('名称,瓶号\n合成待导入,0100') });

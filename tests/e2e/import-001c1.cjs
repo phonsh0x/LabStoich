@@ -181,7 +181,7 @@ async function exercise(context, url) {
   assert.equal(await name.inputValue(), '合成迁移后自动保存');
   checks.push('正式工作台重放迁移标记，重算投料，自动保存刷新后保留');
 
-  await page.locator('.backup-menu summary').click();
+  await page.locator('#toolbox-menu > summary').click();
   const waitingDownload = page.waitForEvent('download');
   await page.locator('#btn-backup-export').click();
   const download = await waitingDownload;

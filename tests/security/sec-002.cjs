@@ -59,6 +59,7 @@ async function adversarial(browser, url, report) {
       await cleanDom(page);
     }
     await invoke(page, 'seedMaliciousInventory', payloads[0]);
+    await page.locator('#inventory-single-mode').click();
     await page.locator('[data-action=refresh-search]').click();
     await page.locator('#search-results .search-item').waitFor();
     assert.match(await page.locator('#search-results').innerText(), /<img src=x/);
@@ -67,6 +68,7 @@ async function adversarial(browser, url, report) {
     await page.locator('.locator-bottle').first().waitFor(); await page.locator('.locator-bottle').first().locator('summary').click();
     await page.locator('.locator-bottle').first().getByText('库存来源', { exact: true }).waitFor(); await cleanDom(page);
     const csvCell = value => '"' + value.replaceAll('"', '""') + '"';
+    await page.locator('#toolbox-menu > summary').click();
     await page.locator('#btn-import').click();
     const dialog = page.locator('#import-root [role=dialog]');
     const csv = '名称,CAS,位置,备注\n' + [payloads[0], payloads[1], payloads[2], payloads[4]].map(csvCell).join(',');
@@ -92,6 +94,7 @@ async function productionGate(browser, url, json, report) {
     await page.locator('#backup-preview').waitFor();
     assert.match(await page.locator('#backup-preview').innerText(), /完整恢复写入仅在隔离验收环境开放/);
     assert.equal(await page.locator('#backup-confirm').isDisabled(), true); await page.locator('#backup-cancel').click();
+    await page.locator('#toolbox-menu > summary').click();
     await page.locator('#btn-import').click(); const dialog = page.locator('#import-root [role=dialog]');
     await dialog.locator('#wizard-file').setInputFiles({ name: 'synthetic.csv', mimeType: 'text/csv', buffer: Buffer.from('名称,瓶号\n合成生产门禁,0001') });
     await dialog.getByText(/解析完成/).waitFor();

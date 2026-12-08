@@ -1,0 +1,926 @@
+/* ==========================================================================
+   LabStoich v2.0 · 左侧项目与反应侧栏（Apple Liquid Glass Sidebar）
+   - 5 段固定纵深结构：极简头栏 / 搜索+分段控制 / 弹性树滚动区 / 批量浮动条 / 固定实验坞
+   - 右边缘 7px 隐形拖拽调宽热区 + 2px Apple Blue 指示线（窄屏悬浮抽屉自动禁用）
+   - 上下文菜单以 position: fixed 挂于视口层，彻底杜绝滚动裁切
+   ========================================================================== */
+
+.project-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text-primary);
+  border-inline-end: 1px solid var(--border-subtle);
+  box-shadow: var(--glass-specular);
+  user-select: none;
+}
+
+.project-panel[hidden] {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   1. 极简头栏（标题 + 新建反应 + 新建项目）
+   -------------------------------------------------------------------------- */
+.ps-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex: none;
+  padding: 10px 12px 6px;
+}
+
+.ps-title {
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+
+.ps-new-rxn {
+  height: 25px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  gap: 3px;
+}
+
+.ps-new-rxn .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* --------------------------------------------------------------------------
+   2. 内联毛玻璃搜索 + 折叠筛选 + 4 段视图切换
+   -------------------------------------------------------------------------- */
+.ps-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+  padding: 4px 10px 9px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ps-search-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ps-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ps-search-icon {
+  position: absolute;
+  left: 9px;
+  width: 13px;
+  height: 13px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+.ps-search-input {
+  width: 100%;
+  min-width: 0;
+  height: 29px;
+  padding: 0 26px 0 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  background: var(--glass-bg-strong);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.ps-search-input::placeholder {
+  color: var(--text-faint);
+}
+
+.ps-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.ps-search-input:focus {
+  background: var(--bg-surface-solid);
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.ps-search-clear {
+  position: absolute;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-faint);
+}
+
+.ps-search-clear:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.ps-search-clear .icon {
+  width: 11px;
+  height: 11px;
+}
+
+.ps-filter-btn {
+  position: relative;
+  flex: none;
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+}
+
+.ps-filter-btn.has-active::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--action-primary-bg);
+}
+
+/* 折叠式 2 列高级筛选卡片 */
+.ps-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--glass-bg-strong);
+}
+
+.ps-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.ps-filter-field--wide {
+  grid-column: 1 / -1;
+}
+
+.ps-filter-field select,
+.ps-filter-field input {
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+}
+
+.ps-filter-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+/* 分段导航行 + 归档图标开关 */
+.ps-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ps-nav-row .seg-group {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ps-nav-row .seg-btn {
+  height: 24px;
+  padding: 0 4px;
+  font-size: var(--text-xs);
+}
+
+.ps-archive-btn {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+/* 只读提示与状态消息条 */
+.ps-banner {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.ps-banner--warn {
+  color: var(--status-warn);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+}
+
+.ps-banner--status {
+  color: var(--status-danger);
+  background: var(--status-danger-bg);
+  border: 1px solid var(--status-danger-border);
+}
+
+.ps-banner:empty {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. 弹性树滚动区（项目 → 路线 / 系列 → 反应卡片）
+   -------------------------------------------------------------------------- */
+.ps-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 8px 12px;
+  overscroll-behavior: contain;
+}
+
+.ps-project {
+  margin-bottom: 6px;
+}
+
+.ps-series {
+  margin-top: 3px;
+}
+
+.ps-routes {
+  margin: 2px 0 4px;
+}
+
+/* 可折叠树节点行头（项目 / 系列 / 路线） */
+.ps-group-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 5px;
+  border-radius: 8px;
+  transition: background-color 0.13s ease, box-shadow 0.13s ease;
+}
+
+.ps-group-head:hover {
+  background: var(--bg-hover);
+}
+
+.ps-group-head.is-drop-target {
+  background: var(--action-primary-soft);
+  box-shadow: inset 0 0 0 1.5px var(--action-primary-bg);
+}
+
+.ps-group-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.ps-chevron {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--text-faint);
+  transition: transform 0.16s ease, color 0.13s ease;
+}
+
+.ps-group-head[data-open="true"] .ps-chevron {
+  transform: rotate(90deg);
+}
+
+.ps-group-head:hover .ps-chevron {
+  color: var(--text-secondary);
+}
+
+.ps-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+.ps-sub-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.ps-group-title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-group-head--sub .ps-group-title {
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+}
+
+.ps-group-head.is-archived .ps-group-title {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.ps-count {
+  flex: none;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 悬停/聚焦显现的行尾微按钮（+ 与 ···） */
+.ps-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.ps-group-head:hover .ps-row-actions,
+.ps-group-head:focus-within .ps-row-actions,
+.ps-group-head.menu-open .ps-row-actions,
+.ps-rxn:hover .ps-row-actions,
+.ps-rxn:focus-within .ps-row-actions,
+.ps-rxn.menu-open .ps-row-actions,
+.ps-route-item:hover .ps-row-actions,
+.ps-route-item:focus-within .ps-row-actions,
+.ps-route-item.menu-open .ps-row-actions,
+.ps-tpl-card:hover .ps-row-actions,
+.ps-tpl-card:focus-within .ps-row-actions,
+.ps-tpl-card.menu-open .ps-row-actions {
+  opacity: 1;
+}
+
+.ps-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.ps-icon-btn:hover {
+  background: var(--bg-muted);
+  color: var(--text-primary);
+}
+
+.ps-icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ps-icon-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* 子级缩进引导线 */
+.ps-group-body {
+  margin-inline-start: 10px;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+/* 合成路线紧凑项 */
+.ps-route-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0;
+}
+
+.ps-route-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  transition: background-color 0.12s ease;
+}
+
+.ps-route-item:hover {
+  background: var(--bg-hover);
+}
+
+.ps-route-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-align: left;
+}
+
+.ps-route-open:hover {
+  color: var(--text-primary);
+}
+
+.ps-route-name {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-route-steps {
+  flex: none;
+  color: var(--text-faint);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------
+   4. 整行卡片化反应条目 + 悬停/批量渐显勾选框
+   -------------------------------------------------------------------------- */
+.ps-rxn-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0;
+}
+
+.ps-rxn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.13s ease, border-color 0.13s ease;
+}
+
+.ps-rxn:hover {
+  background: var(--bg-hover);
+}
+
+.ps-rxn.is-active {
+  background: var(--action-primary-soft);
+  border-color: var(--action-primary-border);
+}
+
+.ps-rxn.is-dragging {
+  opacity: 0.48;
+}
+
+/* 勾选框：默认零宽隐藏保持左侧齐整，悬停/聚焦/已选/批量态平滑展开 */
+.ps-check-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  opacity: 0;
+  overflow: hidden;
+  flex: none;
+  transition: width 0.14s ease, opacity 0.14s ease;
+}
+
+.ps-rxn:hover .ps-check-wrap,
+.ps-rxn:focus-within .ps-check-wrap,
+.ps-rxn.is-checked .ps-check-wrap,
+.project-panel.has-selection .ps-check-wrap {
+  width: 17px;
+  opacity: 1;
+}
+
+.ps-check {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--action-primary-bg);
+  cursor: pointer;
+}
+
+.ps-rxn-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ps-rxn-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ps-rxn-open {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  line-height: 1.3;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-rxn.is-active .ps-rxn-open {
+  color: var(--action-primary-bg);
+  font-weight: var(--font-semibold);
+}
+
+.ps-rxn.is-archived .ps-rxn-open {
+  color: var(--text-muted);
+}
+
+.ps-rxn-meta {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-rxn-side {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+}
+
+/* 收藏星标：已收藏常驻暖琥珀，未收藏仅悬停显现 */
+.ps-star {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+}
+
+.ps-star .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.ps-star.is-fav {
+  opacity: 1;
+  color: #f59e0b;
+}
+
+.ps-star.is-fav .icon {
+  fill: currentColor;
+}
+
+.ps-rxn:hover .ps-star,
+.ps-rxn:focus-within .ps-star {
+  opacity: 1;
+}
+
+.ps-star:hover {
+  background: var(--bg-muted);
+  color: #f59e0b;
+}
+
+.ps-star:disabled {
+  cursor: not-allowed;
+}
+
+/* 模板列表卡片 */
+.ps-tpl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 8px;
+}
+
+.ps-tpl-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.ps-tpl-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ps-tpl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--glass-bg-strong);
+  transition: border-color 0.13s ease, background-color 0.13s ease;
+}
+
+.ps-tpl-card:hover {
+  border-color: var(--border-default);
+}
+
+.ps-tpl-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ps-tpl-name {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-tpl-meta {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-tpl-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+/* 空状态 */
+.ps-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.ps-empty--compact {
+  padding: 8px 6px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* --------------------------------------------------------------------------
+   5. 批量选择浮动条 & 固定沉底当前实验设置坞
+   -------------------------------------------------------------------------- */
+.ps-batch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: none;
+  padding: 7px 10px;
+  border-top: 1px solid var(--action-primary-border);
+  background: var(--action-primary-soft);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+}
+
+.ps-batch-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ps-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+  padding: 9px 10px 10px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+}
+
+.ps-footer-caption {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+.ps-footer-name {
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-weight: var(--font-medium);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ps-footer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ps-footer-actions .btn {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  font-size: var(--text-xs);
+}
+
+/* --------------------------------------------------------------------------
+   6. 右边缘隐形拖拽调宽热区（桌面三栏态专用）
+   -------------------------------------------------------------------------- */
+.ps-resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 8;
+  width: 7px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.ps-resizer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 1px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color 0.14s ease;
+}
+
+.ps-resizer:hover::after,
+body.is-resizing-project .ps-resizer::after {
+  background: var(--action-primary-bg);
+}
+
+body.is-resizing-project {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+@media (max-width: 1439px) {
+  .ps-resizer {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. Liquid Glass 视口级上下文弹出菜单（···）
+   -------------------------------------------------------------------------- */
+.ps-context-menu {
+  position: fixed;
+  z-index: 120;
+  min-width: 168px;
+  max-width: min(240px, calc(100vw - 16px));
+  padding: 5px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-specular), var(--shadow-popover);
+}
+
+.ps-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color 0.11s ease, color 0.11s ease;
+}
+
+.ps-menu-item:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.ps-menu-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.ps-menu-item--danger {
+  color: var(--status-danger);
+}
+
+.ps-menu-item--danger:hover:not(:disabled) {
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+}
+
+.ps-menu-sep {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--border-subtle);
+}

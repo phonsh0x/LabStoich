@@ -158,7 +158,22 @@ export function openMassSpectrum(actions: MassActions, exit: () => void) {
   const permanent = () => dialog.render([numeric('ionDa', '已含离子电荷修正的质量（Da）'), numeric('charge', '有符号电荷')], form => ({
     text: '理论 m/z ' + show(permanentIonMz(requiredNumber(form, 'ionDa', '离子质量'), requiredNumber(form, 'charge', '离子电荷'))),
   }), '永久带电物种使用已确认的离子质量除以电荷绝对值。');
-  dialog.buttons.append(button('分子式与理论 m/z', useFormula), button('实测反推', reverse),
-    button('质量差', compare), button('永久离子', permanent));
+  const tabs = [
+    ['分子式与理论 m/z', useFormula],
+    ['实测反推', reverse],
+    ['质量差', compare],
+    ['永久离子', permanent],
+  ] as const;
+  const tabButtons = tabs.map(([label, fn]) => {
+    const btn = button(label, () => {
+      for (const b of tabButtons) b.setAttribute('aria-pressed', String(b === btn));
+      fn();
+    });
+    btn.className = 'ls-tool-tab';
+    btn.setAttribute('aria-pressed', 'false');
+    return btn;
+  });
+  dialog.buttons.append(...tabButtons);
+  tabButtons[0]!.setAttribute('aria-pressed', 'true');
   useFormula(); dialog.open();
 }

@@ -6,9 +6,23 @@ try { playwright = require('playwright'); }
 catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright')); }
 
 (async () => {
+  let server;
+  let targetUrl = process.argv[2];
+  if (!targetUrl) {
+    const { createServer } = await import('vite');
+    server = await createServer({ server: { host: '127.0.0.1', port: 0, strictPort: true } });
+    await server.listen();
+    targetUrl = 'http://127.0.0.1:' + server.httpServer.address().port;
+  }
   const browser = await playwright.chromium.launch({ channel: 'chrome', headless: true });
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, acceptDownloads: true });
-  const errors = [];
+  const errors = [], external = [];
+  const origin = new URL(targetUrl).origin;
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (/^https?:/.test(url.protocol) && url.origin !== origin) { external.push(route.request().url()); return route.abort(); }
+    return route.continue();
+  });
   page.on('pageerror', error => errors.push(String(error)));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   const row = id => page.locator(`tr[data-row="${id}"]`);
@@ -29,8 +43,9 @@ catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@p
   }
 
   try {
-    await page.goto(process.argv[2] || 'http://127.0.0.1:5197');
+    await page.goto(targetUrl);
     await page.locator('.dose-table').waitFor();
+    await waitForSave();
     await page.locator('#preset-select').selectOption('solution');
     await page.locator('#auto-unit').uncheck();
     await input('r1', 'mw').fill('198');
@@ -52,7 +67,7 @@ catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@p
     await page.locator('#auto-unit').uncheck();
     await checkCase();
 
-    await page.locator('.backup-menu summary').click();
+    await page.locator('#toolbox-menu > summary').click();
     const downloading = page.waitForEvent('download');
     await page.locator('#btn-backup-export').click();
     const download = await downloading;
@@ -81,8 +96,12 @@ catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@p
     await page.locator('#auto-unit').uncheck();
     await checkCase();
     assert.deepEqual(errors, []);
+    assert.deepEqual(external, []);
     await fs.mkdir('test-results/fix-001', { recursive: true });
     await page.screenshot({ path: 'test-results/fix-001/result.png', fullPage: true });
-    console.log(JSON.stringify({ browser: await browser.version(), massMg: ['1116.67', '765.15'], checks: ['assumptions', 'autosave and reload', 'JSON export and restore', 'invalid text survives reload'], errors }, null, 2));
-  } finally { await browser.close(); }
+    console.log(JSON.stringify({ browser: await browser.version(), massMg: ['1116.67', '765.15'], checks: ['assumptions', 'autosave and reload', 'JSON export and restore', 'invalid text survives reload'], errors, external }, null, 2));
+  } finally {
+    await browser.close();
+    if (server) await server.close();
+  }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -66,16 +66,53 @@ async function recipeForm(old: Recipe | undefined, copy = false): Promise<Recipe
 }
 
 export function openRecipeBook(actions: Actions, exit: () => void) {
-  const dialog = node('dialog'), list = node('ul'), detail = node('section'), controls = node('div'), status = node('p');
+  const dialog = node('dialog'), head = node('header'), headLeft = node('div'), headActions = node('div');
+  const body = node('div'), split = node('div'), leftPane = node('div'), listHead = node('div'), checkRow = node('div');
+  const list = node('ul'), detail = node('section'), foot = node('footer'), footActions = node('div'), status = node('p');
   const search = node('input'), searchLabel = node('label', '搜索配方'), heading = node('h2', '实验配方');
   const archivedControl = node('input'), archivedLabel = node('label', '显示归档');
   const favoriteControl = node('input'), favoriteLabel = node('label', '仅收藏');
   archivedControl.type = favoriteControl.type = 'checkbox';
   search.type = 'search';
-  searchLabel.append(search); archivedLabel.append(archivedControl); favoriteLabel.append(favoriteControl);
-  list.className = 'chem-recipe-list'; status.setAttribute('role', 'status');
-  controls.className = 'project-toolbar';
-  dialog.className = 'project-editor chem-tool'; dialog.setAttribute('aria-label', '实验配方');
+  search.className = 'ls-search-input ls-search-input--plain';
+  search.placeholder = '按名称、分类、标签筛选…';
+  searchLabel.className = 'ls-field';
+  searchLabel.append(search);
+  archivedLabel.className = 'ls-check-inline';
+  favoriteLabel.className = 'ls-check-inline';
+  archivedLabel.prepend(archivedControl);
+  favoriteLabel.prepend(favoriteControl);
+
+  dialog.className = 'ls-dialog ls-dialog--xl project-editor chem-tool';
+  dialog.setAttribute('aria-label', '实验配方');
+  head.className = 'ls-dialog-head';
+  headLeft.className = 'ls-dialog-head-left';
+  heading.className = 'ls-dialog-title';
+  headLeft.append(heading);
+  headActions.className = 'ls-dialog-head-actions';
+  head.append(headLeft, headActions);
+
+  body.className = 'ls-dialog-body ls-dialog-body--split';
+  split.className = 'ls-split';
+  leftPane.className = 'ls-split-list';
+  listHead.className = 'ls-list-head';
+  checkRow.className = 'ls-list-subrow';
+  checkRow.append(favoriteLabel, archivedLabel);
+  listHead.append(searchLabel, checkRow);
+  list.className = 'ls-card-list chem-recipe-list';
+  leftPane.append(listHead, list);
+
+  detail.className = 'ls-split-detail ls-recipe-detail';
+  split.append(leftPane, detail);
+  body.append(split);
+
+  foot.className = 'ls-dialog-foot';
+  status.className = 'ls-dialog-status';
+  status.setAttribute('role', 'status');
+  footActions.className = 'ls-dialog-foot-actions';
+  footActions.append(button('关闭', () => dialog.close()));
+  foot.append(status, footActions);
+
   let selected: string | undefined, working = false;
   const targets = new Map<string, string>();
   const run = (fn: () => Promise<void>) => {
@@ -101,9 +138,10 @@ export function openRecipeBook(actions: Actions, exit: () => void) {
     control.disabled = actions.blocked();
     return control;
   };
-  controls.append(editable('新建配方', async () => { const item = await recipeForm(undefined); if (item) await changeRecipe(item); }),
-    favoriteLabel, archivedLabel, button('关闭', () => dialog.close()));
-  dialog.append(heading, controls, searchLabel, list, detail, status);
+  const createBtn = editable('新建配方', async () => { const item = await recipeForm(undefined); if (item) await changeRecipe(item); });
+  createBtn.className = 'btn btn--primary btn--small';
+  headActions.append(createBtn);
+  dialog.append(head, body, foot);
   search.oninput = favoriteControl.onchange = archivedControl.onchange = () => render();
   function render() {
     const snapshot = actions.current();
@@ -114,19 +152,31 @@ export function openRecipeBook(actions: Actions, exit: () => void) {
     list.replaceChildren(); detail.replaceChildren();
     for (const recipe of items) {
       const li = node('li');
+      li.className = 'ls-card-item';
       const select = button([recipe.name, recipe.category, recipe.archived ? '已归档' : ''].filter(Boolean).join(' · '), () => {
         selected = recipe.id; status.textContent = ''; render();
       });
+      select.className = 'ls-card-btn ls-recipe-card-btn';
       select.setAttribute('aria-pressed', String(selected === recipe.id));
       li.append(select); list.append(li);
     }
-    if (!items.length) list.append(node('li', query ? '没有匹配的配方' : '暂无配方'));
+    if (!items.length) {
+      const emptyLi = node('li', query ? '没有匹配的配方' : '暂无配方');
+      emptyLi.className = 'ls-list-note';
+      list.append(emptyLi);
+    }
     const recipe = items.find(r => r.id === selected);
-    if (!recipe) return;
+    if (!recipe) {
+      const hint = node('p', items.length ? '从左侧选择一个配方查看配制明细与按规模缩放。' : '点击右上角「新建配方」创建第一个常用配方。');
+      hint.className = 'empty-note';
+      detail.append(hint);
+      return;
+    }
     const toolbar = node('div'), target = node('input'), label = node('label', '目标配制规模（' + recipe.basis.unit + '）');
     const output = node('output'); output.className = 'chem-tool-result';
     target.type = 'number'; target.min = '0'; target.step = 'any'; target.value = targets.get(recipe.id) ?? String(recipe.basis.value);
-    label.append(target); toolbar.className = 'project-toolbar';
+    label.className = 'ls-field ls-recipe-scale-field';
+    label.append(target); toolbar.className = 'project-toolbar ls-recipe-actions';
     const scale = () => scaleRecipe(recipe, target.valueAsNumber);
     const rows = () => scale().map(c => [c.name, c.scaled, c.unit, recipeMethods[c.method]]);
     const trace = () => [recipe.name, '基准 ' + show(recipe.basis.value, recipe.basis.unit) + ' → 目标 ' + show(target.valueAsNumber, recipe.basis.unit),
@@ -172,8 +222,26 @@ export function openRecipeBook(actions: Actions, exit: () => void) {
         });
         status.textContent = '已保存到目标反应';
       }));
-    detail.append(node('h3', recipe.name), node('p', recipe.description), node('p', recipe.source ? '来源 · ' + recipe.source : ''),
-      toolbar, label, output);
+    const headerCard = node('div');
+    headerCard.className = 'ls-form-card';
+    const titleEl = node('h3', recipe.name);
+    titleEl.className = 'cat-detail-name';
+    headerCard.append(titleEl);
+    if (recipe.description) {
+      const descEl = node('p', recipe.description);
+      descEl.className = 'cat-detail-sub';
+      headerCard.append(descEl);
+    }
+    if (recipe.source) {
+      const srcEl = node('p', '来源 · ' + recipe.source);
+      srcEl.className = 'cat-detail-sub';
+      headerCard.append(srcEl);
+    }
+    headerCard.append(toolbar);
+    const scaleCard = node('div');
+    scaleCard.className = 'ls-form-card';
+    scaleCard.append(label, output);
+    detail.append(headerCard, scaleCard);
     calculate();
   }
   dialog.addEventListener('close', () => { dialog.remove(); exit(); }, { once: true });

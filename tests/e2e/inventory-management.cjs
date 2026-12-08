@@ -14,10 +14,19 @@ const saved = page => page.waitForFunction(() => document.querySelector('#save-s
 const wait = (page, selector, phrase) => page.locator(selector).filter({ hasText: phrase }).waitFor({ state: 'visible' });
 const manage = (page, action) => page.locator('[data-manage="' + action + '"]');
 const field = (page, name) => page.locator('#manage-form [name="' + name + '"]');
-const submit = page => page.locator('#manage-form button[type="submit"]').click();
+const submit = page => page.locator('button[type="submit"][form="manage-form"], #manage-form button[type="submit"]').first().click();
 const status = (page, phrase) => wait(page, '#manage-status', phrase);
 const wizard = (page, action) => page.locator('#import-root [data-action="' + action + '"]');
-const select = (page, label) => page.locator('#manage-items').selectOption({ label });
+const openToolbox = async (page, selector) => {
+  if (!(await page.locator('#toolbox-menu').evaluate(el => el.open))) await page.locator('#toolbox-menu > summary').click();
+  await page.locator(selector).click();
+};
+const select = async (page, label) => {
+  const parts = label.split(' · ').map(part => part.trim()).filter(Boolean);
+  let locator = page.locator('#manage-items button[data-item-id]');
+  for (const part of parts) locator = locator.filter({ hasText: part });
+  await locator.first().click();
+};
 const backupFile = (name, text) => ({ name, mimeType: 'application/json', buffer: Buffer.from(text) });
 
 async function readDownload(page, click) {
@@ -27,7 +36,7 @@ async function readDownload(page, click) {
 }
 
 async function previewFile(page, file) {
-  await page.locator('#btn-import').click();
+  await openToolbox(page, '#btn-import');
   await page.locator('#wizard-file').setInputFiles(file);
   await page.getByText(/解析完成/).waitFor();
   await wizard(page, 'next').click();
@@ -90,15 +99,15 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     await saved(page);
     await importFile(page, csvFixture(), production);
     if (production) await importFile(page, xlsxFixture(), true);
-    await page.locator('#btn-manage-inventory').click();
-    await status(page, '已读取库存');
+    await openToolbox(page, '#btn-manage-inventory');
+    await status(page, /已读取.*库存/);
     await select(page, '合成导入瓶 · CSV-A1 · 合成柜一');
     await field(page, 'location').fill('合成柜二');
     await forceConcurrentRevision(page, production);
     await submit(page);
     await status(page, '库存版本已变更');
     await manage(page, 'refresh').click();
-    await status(page, '已读取库存');
+    await status(page, /已读取.*库存/);
     await select(page, '合成导入瓶 · CSV-A1 · 合成柜一');
     await field(page, 'location').fill('合成柜二');
     await submit(page);
@@ -138,6 +147,7 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     assert.match(csv, /"'=1\+2"/);
     assert.doesNotMatch(csv, /CSV-A1/);
     await manage(page, 'close').click();
+    await page.locator('#inventory-single-mode').click();
     await page.locator('#search-input').fill('合成双瓶');
     await page.locator('#search-results li.search-item').last().waitFor();
     assert.equal(await page.locator('#search-results li.search-item').count(), 2);
@@ -152,8 +162,7 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     }
 
     const full = await readDownload(page, async () => {
-      await page.locator('.backup-menu summary').click();
-      await page.locator('#btn-backup-full-export').click();
+      await openToolbox(page, '#btn-backup-full-export');
     });
     const inventory = JSON.parse(full).data.inventory;
     const archived = inventory.items.find(item => item.bottleNumber === 'CSV-A1');
@@ -166,8 +175,8 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
       const second = await context.newPage();
       await second.goto(url);
       await ready(second);
-      await second.locator('#btn-manage-inventory').click();
-      await status(second, '已读取库存');
+      await openToolbox(second, '#btn-manage-inventory');
+      await status(second, /已读取.*库存/);
       assert.equal(await manage(second, 'add').isDisabled(), true);
       await manage(second, 'close').click();
       await previewFile(second, xlsxFixture('LOCK-A1'));
@@ -184,8 +193,8 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     await page.locator('#backup-preview').waitFor({ state: 'hidden' });
     await page.reload();
     await ready(page);
-    await page.locator('#btn-manage-inventory').click();
-    await status(page, '已读取库存');
+    await openToolbox(page, '#btn-manage-inventory');
+    await status(page, /已读取.*库存/);
     await page.locator('#manage-archived').check();
     await select(page, '合成导入瓶 · CSV-A1 · 合成柜二');
     page.once('dialog', dialog => dialog.accept());
@@ -201,8 +210,8 @@ async function productionGate(browser, url) {
   try {
     await page.goto(url + '?import-ui-test=true');
     await ready(page);
-    await page.locator('#btn-manage-inventory').click();
-    await status(page, '已读取库存');
+    await openToolbox(page, '#btn-manage-inventory');
+    await status(page, /已读取.*库存/);
     assert.equal(await manage(page, 'add').isDisabled(), true);
     assert.equal(await manage(page, 'export').isEnabled(), true);
     await wait(page, '#manage-boundary', '只读库存');

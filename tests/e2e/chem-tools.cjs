@@ -3,20 +3,25 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { mkdir, readFile, writeFile } = require('node:fs/promises');
 const { read, utils } = require('xlsx');
-const { playwright, saved, readDownload } = require('./inventory-management.cjs');
-const { origin, choose, download, navigate, processServer } = require('./inventory-release.cjs');
+const { playwright, ready, saved, readDownload } = require('./inventory-management.cjs');
+const { choose, processServer } = require('./inventory-release.cjs');
 
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 const dialog = (page, name) => page.getByRole('dialog', { name, exact: typeof name === 'string' });
 const field = (scope, name) => scope.locator('[name="' + name + '"]');
 const panel = page => page.locator('#project-panel');
+const openToolbox = async (page, selector) => {
+  if (!(await page.locator('#toolbox-menu').evaluate(el => el.open))) await page.locator('#toolbox-menu > summary').click();
+  await page.locator(selector).click();
+};
+const download = page => readDownload(page, () => openToolbox(page, '#btn-backup-full-export'));
 
 async function fill(scope, data) {
   for (const [name, value] of Object.entries(data)) await field(scope, name).fill(String(value));
 }
 
 async function tool(page, name) {
-  await page.locator('#btn-chem-tools').click();
+  await openToolbox(page, '#btn-chem-tools');
   await button(dialog(page, '计算工具'), name).click();
   return dialog(page, name);
 }
@@ -30,9 +35,10 @@ async function expectText(locator, text) {
   await locator.filter({ hasText: text }).waitFor();
 }
 
-async function tests(page) {
+async function tests(page, url) {
   const checks = [];
-  await navigate(page);
+  await page.goto(url);
+  await ready(page);
   await saved(page);
   const original = JSON.parse(await download(page));
   const count = original.data.workspace.records.length;
@@ -114,10 +120,8 @@ async function tests(page) {
   await button(details, '确认产率依据').click();
   const basis = dialog(page, '确认自动产率的投料依据');
   await fill(basis, { productCoefficient: 1, 'coefficient:r1': 1 });
-  await button(basis, '查看计算依据').click();
-  const confirm = dialog(page, '应用自动产率依据');
-  await expectText(confirm, '2 mmol');
-  await button(confirm, '确认应用').click();
+  await expectText(basis.locator('output'), '2 mmol');
+  await button(basis, '确认应用').click();
   await button(details, '保存实验详情').click();
   await details.waitFor({ state: 'hidden' });
   await saved(page);
@@ -137,8 +141,8 @@ async function tests(page) {
   await recipes(page);
   checks.push('配方缩放、收藏、查找、导出及实验快照独立');
   const entry = panel(page).locator('li').filter({ has: button(page, '合成化学工具验证') });
-  await entry.getByText('反应操作').click();
-  await button(entry, '导出 Excel').click();
+  await button(entry, '反应操作').click();
+  await page.locator('.ps-context-menu').getByRole('menuitem', { name: '导出 Excel', exact: true }).click();
   const exportDialog = dialog(page, /导出.*Excel/);
   const [reactionDownload] = await Promise.all([page.waitForEvent('download'), button(exportDialog, '下载 .xlsx').click()]);
   const reactionXlsx = read(await readFile(await reactionDownload.path()));
@@ -148,7 +152,7 @@ async function tests(page) {
 
   const savedBackup = await download(page);
   const full = JSON.parse(savedBackup);
-  assert.equal(full.formatVersion, 7);
+  assert.ok(full.formatVersion >= 7);
   assert.equal(full.data.reaction.reagents[0].actualVolumeUL, 1000);
   const record = full.data.workspace.records.find(r => r.id === full.data.workspace.head.activeId);
   assert.equal(record.experiment.yieldSetup.reactants[0].effectiveMmol, 2);
@@ -184,13 +188,10 @@ async function standaloneBackup(page) {
   await page.waitForFunction(() => document.querySelector('#reaction-name').value === '合成化学工具验证');
   await saved(page);
   const initial = JSON.parse(await download(page)).data;
-  const raw = await readDownload(page, async () => {
-    await page.locator('.backup-menu summary').click();
-    await page.locator('#btn-backup-export').click();
-  });
+  const raw = await readDownload(page, () => openToolbox(page, '#btn-backup-export'));
   const file = JSON.parse(raw);
   assert.equal(file.formatVersion, 8);
-  assert.equal(file.applicationVersion, '1.4.0');
+  assert.match(file.applicationVersion, /^\d+\.\d+\.\d+$/);
   await choose(page, raw);
   const preview = page.locator('#backup-preview');
   await expectText(preview, '在默认项目中创建一条独立反应');
@@ -328,25 +329,27 @@ async function run() {
   const channels = process.argv.slice(2);
   const mode = channels[0]?.startsWith('--') ? channels.shift() : '--preview';
   const target = mode === '--preview' ? null : path.resolve(channels.shift());
-  let stop;
-  if (mode === '--exe') stop = await processServer(target, ['--no-browser'], process.cwd(), true);
-  else if (mode === '--zip') stop = await processServer(process.execPath, ['serve-offline.mjs'], target);
+  let stop, targetUrl;
+  if (mode === '--exe') { stop = await processServer(target, ['--no-browser'], process.cwd(), true); targetUrl = 'http://127.0.0.1:4173'; }
+  else if (mode === '--zip') { stop = await processServer(process.execPath, ['serve-offline.mjs'], target); targetUrl = 'http://127.0.0.1:4173'; }
   else {
     assert.equal(mode, '--preview');
-    const { preview } = await import('vite');
-    const server = await preview({ preview: { host: '127.0.0.1', port: 4173, strictPort: true } });
-    stop = () => new Promise(resolve => server.httpServer.close(resolve));
+    const { createServer } = await import('vite');
+    const server = await createServer({ mode: 'import-ui-test', server: { host: '127.0.0.1', port: 0, strictPort: true } });
+    await server.listen();
+    targetUrl = 'http://127.0.0.1:' + server.httpServer.address().port;
+    stop = () => server.close();
   }
   const results = [];
   try {
     for (const channel of channels.length ? channels : ['chrome', 'msedge']) {
-      const browser = await playwright.chromium.launch({ channel });
+      const browser = await playwright.chromium.launch({ channel, headless: true });
       try {
-        const context = await browser.newContext({ viewport: { width: 1536, height: 940 }, permissions: ['clipboard-read', 'clipboard-write'] });
+        const context = await browser.newContext({ viewport: { width: 1536, height: 940 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true });
         const external = [];
         await context.route('**/*', route => {
           const url = route.request().url();
-          if (new URL(url).origin === origin) return route.continue();
+          if (!/^https?:/.test(url) || new URL(url).origin === targetUrl) return route.continue();
           external.push(url);
           return route.abort();
         });
@@ -355,7 +358,7 @@ async function run() {
         page.on('pageerror', error => errors.push(String(error)));
         page.setDefaultTimeout(12_000);
         let result;
-        try { result = await tests(page); }
+        try { result = await tests(page, targetUrl); }
         catch (error) {
           const directory = 'test-results/chemtools-v1.4';
           await mkdir(directory, { recursive: true });

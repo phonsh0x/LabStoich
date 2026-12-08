@@ -95,9 +95,14 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
   filter.append(new Option('全部状态', ''), ...statesList.map(([key, label]) => new Option(label, key)));
   nav.append(pageLabel, filterLabel, node('h3', '结构列表'), batchButton, structures,
     node('h3', '反应步骤'), manualButton, steps, repeats);
+  const topChrome = node('div'), dropRow = node('div');
+  topChrome.className = 'structure-chrome';
+  dropRow.className = 'structure-toolbar-row';
+  dropRow.append(drop, routeForm);
+  topChrome.append(intro, dropRow, meta, status);
   preview.append(node('h3', '原始绘图重建'), viewport.host);
   workspace.append(nav, preview, inspector);
-  dialog.append(header, intro, drop, meta, routeForm, status, workspace);
+  dialog.append(header, topChrome, workspace);
   document.body.append(dialog);
   dialog.showModal();
 
@@ -151,6 +156,7 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
         ?? projects.find(project => project.id === 'default-project')?.id ?? projects[0]?.id ?? '';
     }
     workspace.hidden = false; filter.value = '';
+    dialog.classList.add('is-loaded');
     pages.replaceChildren(new Option('整体预览（逐页）', allPages),
       ...result.drawing.map((page, index) => new Option('第 ' + (index + 1) + ' 页', page.id)));
     pages.value = allPages;

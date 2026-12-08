@@ -15,7 +15,11 @@ const dialog = page => page.locator('#import-root [role=dialog]');
 const action = (page, name) => dialog(page).locator('[data-action="' + name + '"]');
 const fileInput = page => dialog(page).locator('#wizard-file');
 const rows = page => dialog(page).locator('.preview-row');
-const open = async page => { await page.locator('#btn-import').click(); await dialog(page).waitFor(); };
+const open = async page => {
+  if (!(await page.locator('#toolbox-menu').evaluate(el => el.open))) await page.locator('#toolbox-menu > summary').click();
+  await page.locator('#btn-import').click();
+  await dialog(page).waitFor();
+};
 const next = page => action(page, 'next').click();
 const close = async page => { await action(page, 'close').click(); await dialog(page).waitFor({ state: 'detached' }); };
 const selectFile = (page, name, buffer) => fileInput(page).setInputFiles({ name, mimeType: 'application/octet-stream', buffer });

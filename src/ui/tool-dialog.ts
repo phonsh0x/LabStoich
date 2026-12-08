@@ -25,21 +25,46 @@ export const displayNumber = (value: number | null | undefined, unit = '') =>
 
 export interface ToolResult { text: string; actions?: HTMLElement[] }
 export function toolDialog(title: string, onClose?: () => void) {
-  const dialog = node('dialog'), form = node('form'), titleNode = node('h2', title);
-  const inputs = node('div'), controls = node('div'), output = node('output'), actions = node('div'), help = node('p'), error = node('p');
+  const dialog = node('dialog'), head = node('header'), headLeft = node('div'), titleNode = node('h2', title);
+  const buttons = node('div'), form = node('form'), inputs = node('div'), foot = node('footer');
+  const controls = node('div'), output = node('output'), actions = node('div'), help = node('p'), error = node('p');
+  const formId = 'ls-tool-' + crypto.randomUUID();
   const submit = node('button', '计算'), copy = button('复制结果', async () => {
     try { await navigator.clipboard.writeText(output.textContent ?? ''); error.textContent = '已复制结果'; }
     catch { error.textContent = '复制失败，可选中结果手动复制'; }
   });
-  dialog.className = 'project-editor chem-tool';
+  dialog.className = 'ls-dialog ls-dialog--tool project-editor chem-tool';
   dialog.setAttribute('aria-label', title);
-  inputs.className = 'chem-tool-fields'; controls.className = actions.className = 'project-toolbar';
-  output.className = 'chem-tool-result'; error.setAttribute('role', 'status');
-  submit.type = 'submit'; submit.className = 'btn btn--primary'; copy.disabled = true;
-  const buttons = node('div'); buttons.className = 'project-toolbar';
-  controls.append(submit, copy, button('关闭', () => dialog.close()));
-  form.append(titleNode, help, buttons, inputs, controls, error, output, actions);
-  dialog.append(form); document.body.append(dialog);
+
+  head.className = 'ls-dialog-head';
+  headLeft.className = 'ls-dialog-head-left';
+  titleNode.className = 'ls-dialog-title';
+  headLeft.append(titleNode);
+  head.append(headLeft);
+
+  buttons.className = 'ls-tool-bar project-toolbar';
+
+  form.id = formId;
+  form.className = 'ls-dialog-body ls-tool-body';
+  help.className = 'ls-tool-help';
+  inputs.className = 'chem-tool-fields';
+  error.className = 'ls-tool-error';
+  error.setAttribute('role', 'status');
+  output.className = 'chem-tool-result';
+  actions.className = 'ls-tool-result-actions project-toolbar';
+  form.append(help, inputs, error, output, actions);
+
+  foot.className = 'ls-dialog-foot ls-dialog-foot--end';
+  controls.className = 'ls-dialog-foot-actions project-toolbar';
+  submit.type = 'submit';
+  submit.setAttribute('form', formId);
+  submit.className = 'btn btn--primary btn--small';
+  copy.disabled = true;
+  controls.append(button('关闭', () => dialog.close()), copy, submit);
+  foot.append(controls);
+
+  dialog.append(head, buttons, form, foot);
+  document.body.append(dialog);
   dialog.addEventListener('close', () => { dialog.remove(); onClose?.(); }, { once: true });
   const clear = () => { error.textContent = output.textContent = ''; copy.disabled = true; actions.replaceChildren(); };
   form.oninput = clear;

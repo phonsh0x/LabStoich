@@ -1,0 +1,941 @@
+/* ==========================================================================
+   LabStoich v2.0 · 核心投料台账、列管理磨砂浮层与底部异常诊断坞
+   性能铁律：
+   - 严禁对 table.dose-table 及 thead/tbody/tr/td/input 施加 backdrop-filter
+     或 width/height 几何过渡，确保高 DPR 下 60fps 零抖动。
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 投料表格容器与粘性表头
+   -------------------------------------------------------------------------- */
+.table-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: transparent;
+}
+
+.table-wrap table.dose-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.dose-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--head-h);
+  padding: 0 10px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-default);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.02em;
+  text-align: left;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.dose-table thead th.th--right {
+  text-align: right;
+}
+
+.dose-table thead th.th--first {
+  position: sticky;
+  left: 0;
+  z-index: 6;
+  padding-left: 14px;
+  background-color: var(--bg-surface-solid);
+  background-image: linear-gradient(var(--bg-subtle), var(--bg-subtle));
+}
+
+.dose-table thead th.th--dragging {
+  opacity: 0.55;
+  background: var(--action-primary-soft);
+  color: var(--action-primary-bg);
+}
+
+.dose-table thead th.th--drop-before {
+  box-shadow: inset 2px 0 0 var(--accent-focus);
+}
+
+.dose-table thead th.th--drop-after {
+  box-shadow: inset -2px 0 0 var(--accent-focus);
+}
+
+.th-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.th--right .th-inner {
+  justify-content: flex-end;
+}
+
+.th-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.th-grip {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--text-faint);
+  opacity: 0;
+  cursor: grab;
+  transition: opacity 0.12s ease, color 0.12s ease;
+}
+
+.dose-table thead th:hover .th-grip,
+.th-grip:focus-visible {
+  opacity: 1;
+}
+
+.th-grip:hover {
+  color: var(--text-primary);
+}
+
+.th-resizer {
+  position: absolute;
+  top: 5px;
+  right: 0;
+  z-index: 2;
+  width: 7px;
+  height: 24px;
+  cursor: col-resize;
+  border-radius: 3px;
+}
+
+.th-resizer:hover {
+  background: var(--action-primary-soft);
+}
+
+.th-resizer:hover::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--action-primary-bg);
+}
+
+body.is-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+body.is-dragging-column {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+.drop-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  z-index: 12;
+  background: var(--accent-focus);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   2. 表格行态（基准 / 选中 / 异常 / 双档密度 48px·38px）
+   -------------------------------------------------------------------------- */
+.dose-table tbody tr.row > td {
+  height: var(--row-h);
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  vertical-align: middle;
+}
+
+.dose-table tbody tr.row:hover > td {
+  --row-tint: var(--bg-hover);
+  background: var(--bg-hover);
+}
+
+.dose-table tbody tr.row.is-baseline > td {
+  --row-tint: var(--bg-baseline);
+  background: var(--bg-baseline);
+}
+
+.dose-table tbody tr.row.is-baseline:hover > td {
+  --row-tint: var(--bg-baseline-hover);
+  background: var(--bg-baseline-hover);
+}
+
+.dose-table tbody tr.row--selected > td,
+.dose-table tbody tr.row--selected:hover > td {
+  --row-tint: var(--bg-selected);
+  background: var(--bg-selected);
+}
+
+.dose-table tbody tr.row--selected > td:first-child {
+  box-shadow: inset 3px 0 0 var(--action-primary-bg);
+}
+
+.dose-table tbody tr.row:last-child > td {
+  border-bottom: 0;
+}
+
+.dose-table tbody tr.row > td.td--first {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  padding-left: 14px;
+  background-color: var(--bg-surface-solid);
+  background-image: linear-gradient(var(--row-tint, transparent), var(--row-tint, transparent));
+}
+
+.td--left {
+  text-align: left;
+}
+
+.td--right {
+  text-align: right;
+}
+
+.td--name {
+  min-width: 0;
+}
+
+.td--actions {
+  width: 44px;
+  padding: 0 4px !important;
+}
+
+/* --------------------------------------------------------------------------
+   3. 试剂名称列（状态点 / 基准胶囊 / 法规警示 / 悬停设为基准）
+   -------------------------------------------------------------------------- */
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.name-cell .cell-input {
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: var(--font-medium);
+}
+
+.row-flag {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  border: 1px solid var(--status-danger-border);
+}
+
+.row-flag .icon {
+  width: 11px;
+  height: 11px;
+}
+
+.baseline-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: var(--radius-pill);
+  background: var(--action-primary-bg);
+  color: var(--action-primary-text);
+  font-size: 10px;
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.02em;
+}
+
+.baseline-choose {
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px dashed var(--border-default);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  opacity: 0;
+  transition: opacity 0.12s ease, border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+}
+
+tr.row:hover .baseline-choose,
+tr.row--selected .baseline-choose,
+.baseline-choose:focus-visible {
+  opacity: 1;
+}
+
+.baseline-choose:hover {
+  border-style: solid;
+  border-color: var(--action-primary-border);
+  background: var(--action-primary-soft);
+  color: var(--action-primary-bg);
+}
+
+.catalog-hazard {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  color: var(--status-warn);
+  font-size: 10px;
+  font-weight: var(--font-semibold);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   4. 单元格输入框与缺失直显（零宽高动画，聚焦清晰）
+   -------------------------------------------------------------------------- */
+.cell-input {
+  width: 100%;
+  height: 30px;
+  min-width: 0;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: inherit;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums lining-nums;
+  transition: background-color 0.11s ease, border-color 0.11s ease, box-shadow 0.11s ease;
+}
+
+.cell-input::placeholder {
+  color: var(--text-faint);
+}
+
+.cell-input:hover:not(:disabled) {
+  border-color: var(--border-default);
+  background: var(--bg-surface-solid);
+}
+
+.cell-input:focus {
+  border-color: var(--accent-focus);
+  background: var(--bg-surface-solid);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.cell-input:disabled {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.cell-input--num {
+  text-align: right;
+}
+
+/* 缺失关键依据或非法数值的单元格直显高亮 */
+td.td--missing .cell-input,
+.cell-input.is-invalid {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-bg);
+}
+
+td.td--missing .cell-input:focus,
+.cell-input.is-invalid:focus {
+  border-color: var(--status-danger);
+  box-shadow: 0 0 0 3px var(--status-danger-bg);
+}
+
+td.td--missing-warn .cell-input {
+  border-color: var(--status-warn-border);
+  background: var(--status-warn-bg);
+}
+
+/* --------------------------------------------------------------------------
+   5. 计划量 vs 实际量清晰分层（48px 舒适 / 38px 紧凑）
+   -------------------------------------------------------------------------- */
+.qty-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.qty-primary {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 4px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.qty-sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  max-width: 100%;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.quantity-basis {
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-weight: var(--font-medium);
+  white-space: nowrap;
+}
+
+.quantity-actual {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.q {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.q-value {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.01em;
+}
+
+.q-unit {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-regular);
+}
+
+.q--mmol .q-value {
+  color: var(--chem-mmol);
+}
+
+.q--mass .q-value {
+  color: var(--chem-mass);
+}
+
+.q--volume .q-value {
+  color: var(--chem-volume);
+}
+
+.q--missing .q-value {
+  color: var(--text-faint);
+  font-weight: var(--font-regular);
+}
+
+/* 基准行实际称量/体积输入框（清晰主操作强调） */
+.dose-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  max-width: 100%;
+}
+
+.cell-input--dose {
+  width: 82px;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--action-primary-border);
+  background: var(--bg-surface-solid);
+  font-weight: var(--font-semibold);
+}
+
+.td--baseline-dose .quantity-basis {
+  color: var(--action-primary-bg);
+  font-weight: var(--font-semibold);
+}
+
+.cell-unit {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+/* 纯度与密度双元格排版 */
+.cell-inline-pair {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cell-inline-pair .cell-input {
+  flex: 1 1 48px;
+  min-width: 40px;
+}
+
+.density-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.density-edit .cell-input {
+  width: 66px;
+  height: 26px;
+}
+
+.source-note {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-faint);
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.source-note--pill {
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-border);
+  color: var(--status-warn);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.source-select {
+  max-width: 78px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  background: var(--bg-surface-solid);
+  color: var(--text-secondary);
+  font-size: 10.5px;
+  flex: none;
+}
+
+.source-select:focus {
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+/* 质量 / 体积模式胶囊按钮 */
+.mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-solid);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.mode-toggle--mass {
+  color: var(--chem-mass);
+  border-color: var(--chem-mass-border);
+  background: var(--chem-mass-bg);
+}
+
+.mode-toggle--volume {
+  color: var(--chem-volume);
+  border-color: var(--chem-volume-border);
+  background: var(--chem-volume-bg);
+}
+
+.mode-toggle:hover {
+  filter: brightness(0.96);
+}
+
+/* 行删除图标（静置低噪，悬停/聚焦显现） */
+.row-delete {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+tr.row:hover .row-delete,
+tr.row--selected .row-delete,
+.row-delete:focus-visible {
+  opacity: 1;
+}
+
+.row-delete:hover {
+  color: var(--status-danger);
+  background: var(--status-danger-bg);
+}
+
+.row--empty .td--empty {
+  height: 148px;
+  padding: 0 16px;
+  color: var(--text-faint);
+  font-size: var(--text-base);
+  text-align: center;
+}
+
+/* 紧凑模式（38px）微调：绝不裁切双行读数 */
+:root[data-density="compact"] .dose-table tbody tr.row > td {
+  padding: 2px 10px;
+}
+
+:root[data-density="compact"] .cell-input {
+  height: 26px;
+}
+
+:root[data-density="compact"] .cell-input--dose {
+  height: 24px;
+}
+
+:root[data-density="compact"] .qty-stack {
+  gap: 0;
+}
+
+:root[data-density="compact"] .qty-primary {
+  line-height: 1.15;
+}
+
+:root[data-density="compact"] .qty-sub {
+  font-size: 10px;
+  line-height: 1.1;
+}
+
+@media (max-height: 640px) {
+  .dose-table tbody tr.row > td {
+    padding: 2px 10px;
+  }
+
+  .cell-input {
+    height: 26px;
+  }
+
+  .cell-input--dose {
+    height: 24px;
+  }
+
+  .qty-stack {
+    gap: 0;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. 列管理 Liquid Glass 磨砂浮层
+   -------------------------------------------------------------------------- */
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.panel-title {
+  flex: none;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.panel-head .panel-note {
+  flex: 1;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-close {
+  margin-left: auto;
+}
+
+.col-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+}
+
+.col-presets-label {
+  font-size: 10.5px;
+  color: var(--text-faint);
+  flex: none;
+}
+
+.col-preset-chip {
+  height: 23px;
+  padding: 0 9px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-solid);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.col-preset-chip:hover {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.col-preset-chip[aria-pressed="true"] {
+  background: var(--action-primary-soft);
+  border-color: var(--action-primary-border);
+  color: var(--action-primary-bg);
+  font-weight: var(--font-semibold);
+}
+
+.column-list {
+  max-height: min(46vh, 380px);
+  margin: 0;
+  padding: 4px 6px;
+  overflow: auto;
+  list-style: none;
+}
+
+.column-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.column-check:hover {
+  background: var(--bg-hover);
+}
+
+.column-check input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--action-primary-bg);
+}
+
+.column-label {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column-hint {
+  overflow: hidden;
+  max-width: 108px;
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.column-width {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-align: right;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.panel-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   7. 独立底部可展开异常诊断抽屉（issue-bar.ts）
+   -------------------------------------------------------------------------- */
+.issue-drawer {
+  flex: none;
+  max-height: min(260px, 34vh);
+  overflow: auto;
+  border-top: 1px solid var(--border-default);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-specular);
+  padding: 8px 12px 10px;
+}
+
+.issue-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.issue-head-title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.issue-head-note {
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+}
+
+.issue-head-spacer {
+  flex: 1;
+}
+
+.issue-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+.issue-group-title {
+  margin-bottom: 4px;
+  padding-left: 4px;
+  font-size: 10.5px;
+  font-weight: var(--font-semibold);
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+.issue-group--error .issue-group-title {
+  color: var(--status-danger);
+}
+
+.issue-group--warning .issue-group-title {
+  color: var(--status-warn);
+}
+
+.issue-drawer .issue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue-drawer .issue-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.issue-drawer .issue-button:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-subtle);
+}
+
+.issue-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--status-warn);
+}
+
+.issue--error .issue-dot {
+  background: var(--status-danger);
+}
+
+.issue-text {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.issue-row {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  white-space: nowrap;
+}
+
+.issue-message {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.issue-fix-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--action-primary-soft);
+  color: var(--action-primary-bg);
+  font-size: 10.5px;
+  font-weight: var(--font-medium);
+  white-space: nowrap;
+}
+
+.issue-empty {
+  padding: 12px 4px 4px;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

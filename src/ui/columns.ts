@@ -1,15 +1,20 @@
 /**
- * 列管理面板：显示/隐藏列、查看列宽、恢复全部列宽。
+ * 列管理面板：快速预设切换、显示/隐藏列、查看列宽、恢复全部列宽与重置布局。
  * 隐藏列不会删除行内数据（状态仍在 model.ts 的 ReagentRow 上）。
  */
 
-import { COLUMNS, resetAllWidths, state, toggleColumn } from './model';
+import { COLUMNS, PRESETS, applyPreset, isPresetId, resetAllWidths, resetLayout, state, toggleColumn } from './model';
 
 function esc(value: string): string {
   return value.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] ?? ch);
 }
 
 export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void {
+  const presets = PRESETS.map((preset) => {
+    const active = state.layout.preset === preset.id;
+    return `<button type="button" class="col-preset-chip" data-preset="${preset.id}" aria-pressed="${String(active)}">${esc(preset.label)}</button>`;
+  }).join('');
+
   const items = COLUMNS.map((def) => {
     const visible = state.layout.visible[def.id];
     const hint = def.hint ? esc(def.hint) : '—';
@@ -25,21 +30,40 @@ export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void
 
   host.innerHTML = `<div class="panel-head">
       <h2 class="panel-title">列管理</h2>
-      <span class="panel-note">勾选显示，拖动表头调整顺序</span>
-      <button type="button" class="panel-close btn btn--small btn--icon" data-panel-close aria-label="关闭列管理"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      <span class="panel-note">勾选显隐 · 拖动表头排序</span>
+      <button type="button" class="panel-close btn btn--small btn--ghost btn--icon" data-panel-close aria-label="关闭列管理"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <div class="col-presets" role="group" aria-label="快速列布局预设">
+      <span class="col-presets-label">预设</span>
+      ${presets}
     </div>
     <ul class="column-list">${items}</ul>
     <div class="panel-actions">
       <button type="button" class="btn btn--small" data-reset-widths>恢复全部列宽</button>
+      <button type="button" class="btn btn--small btn--ghost" data-reset-layout>重置默认布局</button>
     </div>`;
 
   const close = host.querySelector<HTMLElement>('[data-panel-close]');
   close?.addEventListener('click', () => onClose());
 
-  const reset = host.querySelector<HTMLElement>('[data-reset-widths]');
-  reset?.addEventListener('click', () => {
+  const resetWidthsBtn = host.querySelector<HTMLElement>('[data-reset-widths]');
+  resetWidthsBtn?.addEventListener('click', () => {
     resetAllWidths();
   });
+
+  const resetLayoutBtn = host.querySelector<HTMLElement>('[data-reset-layout]');
+  resetLayoutBtn?.addEventListener('click', () => {
+    resetLayout();
+  });
+
+  for (const button of host.querySelectorAll<HTMLButtonElement>('button[data-preset]')) {
+    button.addEventListener('click', () => {
+      const id = button.dataset['preset'];
+      if (id && isPresetId(id) && id !== 'custom') {
+        applyPreset(id);
+      }
+    });
+  }
 
   for (const input of host.querySelectorAll<HTMLInputElement>('input[data-column]')) {
     input.addEventListener('change', () => {

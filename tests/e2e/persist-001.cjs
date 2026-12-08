@@ -20,7 +20,7 @@ const journal = 'labstoich.reaction.recovery.v1';
   const snapshot = p => p.evaluate(async () => { const { state } = await import('/src/ui/model.ts'); return { reactionName: state.reactionName, rows: state.rows, baseReagentId: state.baseReagentId }; });
   try {
     let page = await launch();
-    assert.match(await page.locator('#save-status').innerText(), /首次使用/); checks.push('first use without saved draft');
+    await saved(page); assert.match(await page.locator('#save-status').innerText(), /已保存/); checks.push('initial workspace initialized and saved');
     await page.locator('#preset-select').selectOption('solution');
     await page.locator('#reaction-name').fill('fixture persistent reaction');
     await field(page, 'r1', 'mw').fill('200'); await field(page, 'r1', 'actual').fill('125'); await field(page, 'r1', 'purity').fill('80');

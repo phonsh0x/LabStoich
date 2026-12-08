@@ -11,7 +11,7 @@ type Filter = 'all' | 'missing' | 'multiple';
 type Phase = 'idle' | 'loading' | 'ready' | 'stale' | 'cancelled' | 'error';
 
 function identityKey(): string {
-  return JSON.stringify([state.reactionName, state.rows.map(row => [row.id, row.name, row.cas, row.bottle, row.inventoryItemId])]);
+  return JSON.stringify([state.reactionName, state.rows.map((row) => [row.id, row.name, row.cas, row.bottle, row.inventoryItemId])]);
 }
 
 export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement, openPanel: () => void, locateRow: (id: string) => void) {
@@ -19,20 +19,29 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
   const single = host.querySelector<HTMLElement>('#search-host')!;
   const singleButton = host.querySelector<HTMLButtonElement>('#inventory-single-mode')!;
   const batchButton = host.querySelector<HTMLButtonElement>('#inventory-batch-mode')!;
-  panel.innerHTML = `<div class="locator-controls">
-    <button type="button" class="btn btn--small" data-locator-action="query">再次查询</button>
-    <button type="button" class="btn btn--small" data-locator-action="cancel" hidden>取消查询</button>
-    <button type="button" class="btn btn--small btn--ghost" data-locator-action="clear">清除结果</button>
-    <label class="visually-hidden" for="locator-filter">筛选反应行</label>
-    <select id="locator-filter" class="select select--small" hidden><option value="all">全部试剂</option><option value="missing">只看未找到</option><option value="multiple">只看多个候选</option></select>
-  </div>
-  <p class="locator-status" role="status" id="locator-status"></p>
-  <div id="locator-results"></div>
-  <div class="locator-pager" id="locator-row-pages" hidden>
-    <button type="button" class="btn btn--small" data-locator-action="previous">上一页</button>
-    <span></span>
-    <button type="button" class="btn btn--small" data-locator-action="next">下一页</button>
-  </div>`;
+  panel.innerHTML = `<div class="locator-head">
+      <div class="locator-controls">
+        <label class="visually-hidden" for="locator-filter">筛选反应行</label>
+        <select id="locator-filter" class="select select--small" hidden>
+          <option value="all">全部试剂</option>
+          <option value="missing">只看未找到</option>
+          <option value="multiple">只看多候选</option>
+        </select>
+        <button type="button" class="btn btn--small" data-locator-action="query">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><span>查询库位</span>
+        </button>
+        <button type="button" class="btn btn--small" data-locator-action="cancel" hidden>取消</button>
+        <button type="button" class="btn btn--small btn--ghost" data-locator-action="clear">清除</button>
+      </div>
+      <div class="locator-status" role="status" id="locator-status"></div>
+    </div>
+    <div id="locator-results"></div>
+    <div class="locator-pager" id="locator-row-pages" hidden>
+      <button type="button" class="btn btn--small btn--ghost" data-locator-action="previous">上一页</button>
+      <span></span>
+      <button type="button" class="btn btn--small btn--ghost" data-locator-action="next">下一页</button>
+    </div>`;
+
   const resultsHost = panel.querySelector<HTMLElement>('#locator-results')!;
   const status = panel.querySelector<HTMLElement>('#locator-status')!;
   const filterInput = panel.querySelector<HTMLSelectElement>('#locator-filter')!;
@@ -60,7 +69,7 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
     const rendered = resultsHost.querySelectorAll<HTMLElement>('[data-location-row]');
     if (!rendered.length) return;
     const amounts = calculateWorkbench(state.rows, state.baseReagentId, undefined, state.plan);
-    const rowsById = new Map(state.rows.map(row => [row.id, row]));
+    const rowsById = new Map(state.rows.map((row) => [row.id, row]));
     for (const element of rendered) {
       const id = result.rows[Number(element.dataset.locationRow)]?.row.id;
       const row = id === undefined ? undefined : rowsById.get(id);
@@ -86,20 +95,36 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
     if (ready) resultsHost.dataset.inventoryRevision = String(ready.revision);
     else delete resultsHost.dataset.inventoryRevision;
     const total = ready?.rows.length ?? 0;
-    const found = ready?.rows.filter(row => row.candidates.length > 0).length ?? 0;
-    const multiple = ready?.rows.filter(row => row.candidates.length > 1).length ?? 0;
-    const messages: Record<Phase, string> = {
-      idle: '查询当前反应的试剂库存位置。', loading: '正在查询本次反应…', stale: '查询结果已过期，请再次查询。',
-      cancelled: '查询已取消。', error: '无法读取本地库存，请再次查询。',
-      ready: `${ready?.inventoryCount === 0 ? '没有可查询的库存。可通过「导入库存」预览文件。' : ''}`
-        + `${total} 行 · 找到 ${found} 行 · 多候选 ${multiple} 行 · 未找到 ${total - found} 行`,
-    };
-    status.textContent = messages[phase];
+    const found = ready?.rows.filter((row) => row.candidates.length > 0).length ?? 0;
+    const multiple = ready?.rows.filter((row) => row.candidates.length > 1).length ?? 0;
+    const missing = total - found;
+
+    if (ready) {
+      const pills: string[] = [];
+      if (ready.inventoryCount === 0) {
+        pills.push('<span class="locator-stat-pill locator-stat-pill--warn">没有可查询的库存</span>');
+      }
+      pills.push(`<span class="locator-stat-pill">共 ${total} 行</span>`);
+      pills.push(`<span class="locator-stat-pill locator-stat-pill--ok">找到 ${found} 行</span>`);
+      if (multiple > 0) pills.push(`<span class="locator-stat-pill locator-stat-pill--warn">多候选 ${multiple}</span>`);
+      pills.push(`<span class="locator-stat-pill locator-stat-pill--muted">未找到 ${missing}</span>`);
+      status.innerHTML = pills.join(' ');
+    } else {
+      const messages: Record<Exclude<Phase, 'ready'>, string> = {
+        idle: '按当前反应全部试剂行一键检索本地库存位置。',
+        loading: '正在匹配本次反应各试剂库存位置…',
+        stale: '反应试剂已变更，请点击「查询库位」刷新结果。',
+        cancelled: '已取消本次库位查询。',
+        error: '无法读取本地库存数据库，请重试。',
+      };
+      status.textContent = messages[phase as Exclude<Phase, 'ready'>];
+    }
+
     topStatus.textContent = ready ? `${found} / ${total} 行找到` : phase === 'loading' ? '查询中…' : phase === 'stale' ? '结果已过期' : '';
     filterInput.hidden = !ready || total === 0;
     cancel.hidden = phase !== 'loading';
     resultsHost.replaceChildren();
-    const groups = ready?.rows.map((row, index) => ({ row, index })).filter(group => filtered(group.row)) ?? [];
+    const groups = ready?.rows.map((row, index) => ({ row, index })).filter((group) => filtered(group.row)) ?? [];
     const pageCount = Math.ceil(groups.length / rowsPerPage);
     if (ready) {
       rowPage = Math.min(rowPage, Math.max(0, pageCount - 1));
@@ -113,7 +138,20 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
       resultsHost.innerHTML = groups.slice(start, start + rowsPerPage).map(({ row, index }) => rowMarkup(row, index, bottlePages.get(row.row.id) ?? 0)).join('');
       updateAmounts();
     } else if (ready) {
-      resultsHost.textContent = total ? '此筛选下没有试剂行。' : '当前反应没有试剂行。';
+      resultsHost.innerHTML = `<div class="insp-empty-card">
+        <span class="insp-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-locate"></use></svg></span>
+        <p class="insp-empty-title">${total ? '此筛选下没有试剂行' : '当前反应没有试剂行'}</p>
+        <p class="insp-empty-desc">${total ? '切换上方筛选条件查看全部试剂匹配结果。' : '请先在投料表中添加试剂后再查询库位。'}</p>
+      </div>`;
+    } else if (phase === 'idle' || phase === 'stale') {
+      resultsHost.innerHTML = `<div class="insp-empty-card">
+        <span class="insp-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-locate"></use></svg></span>
+        <p class="insp-empty-title">${phase === 'stale' ? '库位结果已过期' : '批量定位反应试剂'}</p>
+        <p class="insp-empty-desc">${phase === 'stale' ? '投料表中的试剂或名称已变动，建议重新匹配库位。' : '按 CAS、名称与已知别名批量检索每行试剂的候选瓶号与货架位置。'}</p>
+        <div class="insp-empty-actions">
+          <button type="button" class="btn btn--small btn--primary" data-locator-action="query"><svg class="icon" aria-hidden="true"><use href="#i-locate"></use></svg><span>立即查询</span></button>
+        </div>
+      </div>`;
     }
     pager.hidden = pageCount <= 1;
     pager.querySelector('span')!.textContent = `${rowPage + 1} / ${pageCount}`;
@@ -133,7 +171,10 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
   }
 
   async function query(reveal = true, preserveView = false): Promise<void> {
-    if (reveal) { openPanel(); mode(true); }
+    if (reveal) {
+      openPanel();
+      mode(true);
+    }
     if (preserveView) {
       pending?.abort();
       phase = 'loading';
@@ -151,7 +192,10 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
         const current = await locator.getInventoryRevision();
         if (pending !== controller) return;
         // 查询期间提交的新库存必须重新读取，不能显示旧快照或复位用户条件。
-        if (current !== next.revision) { locator.invalidate(); continue; }
+        if (current !== next.revision) {
+          locator.invalidate();
+          continue;
+        }
         result = next;
         phase = 'ready';
         break;
@@ -175,7 +219,9 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
         locator.invalidate();
         await query(false, true);
       }
-    } catch { if (result === current && pending === request && !request) reset('stale'); }
+    } catch {
+      if (result === current && pending === request && !request) reset('stale');
+    }
   }
 
   async function showSources(details: HTMLDetailsElement): Promise<void> {
@@ -198,9 +244,17 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
   }
 
   singleButton.addEventListener('click', () => mode(false));
-  batchButton.addEventListener('click', () => { mode(true); updateAmounts(); void checkRevision(); });
-  filterInput.addEventListener('change', () => { filter = filterInput.value as Filter; rowPage = 0; render(); });
-  panel.addEventListener('click', event => {
+  batchButton.addEventListener('click', () => {
+    mode(true);
+    updateAmounts();
+    void checkRevision();
+  });
+  filterInput.addEventListener('change', () => {
+    filter = filterInput.value as Filter;
+    rowPage = 0;
+    render();
+  });
+  panel.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest<HTMLButtonElement>('button');
     if (!button) return;
@@ -223,21 +277,27 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
       render();
     }
   });
-  panel.addEventListener('toggle', event => {
-    const details = event.target;
-    if (details instanceof HTMLDetailsElement && details.open && !details.dataset.sourcesLoaded) void showSources(details);
-  }, true);
-  subscribe(change => {
+  panel.addEventListener(
+    'toggle',
+    (event) => {
+      const details = event.target;
+      if (details instanceof HTMLDetailsElement && details.open && !details.dataset.sourcesLoaded) void showSources(details);
+    },
+    true,
+  );
+  subscribe((change) => {
     if (change.kind === 'status') return;
     if ((phase === 'ready' || phase === 'loading') && (change.kind === 'structure' || change.kind === 'value') && identity !== identityKey()) reset('stale');
     else if (change.kind !== 'layout') updateAmounts();
   });
-  access.watchChanges(revision => {
+  access.watchChanges((revision) => {
     // 事件只是提示；旧/重复通知不改变已确认快照。进行中的查询会自行重验。
     if (result && revision <= result.revision) return;
     void checkRevision();
   });
-  window.addEventListener('focus', () => { void checkRevision(); });
+  window.addEventListener('focus', () => {
+    void checkRevision();
+  });
   mode(false);
   render();
   return { query, checkRevision };

@@ -43,6 +43,7 @@ async function caseAtScrollbarBoundary(page) {
   const [state] = geometry.states;
   assert.ok(state.table <= state.available);
   assert.equal(state.port[0], state.extent[0]);
+  assert.ok(state.extent[1] > state.port[1], JSON.stringify(state));
   return state;
 }
 
@@ -88,7 +89,7 @@ async function checkBothScrollAxes(page) {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForFunction(() => {
         const wrap = document.querySelector('#table-wrap');
-        return wrap.scrollWidth === wrap.clientWidth && wrap.scrollHeight > wrap.clientHeight;
+        return wrap && wrap.scrollWidth === wrap.clientWidth;
       });
       const geometry = await caseAtScrollbarBoundary(page);
       await checkBothScrollAxes(page);

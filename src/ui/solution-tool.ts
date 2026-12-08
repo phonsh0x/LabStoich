@@ -134,8 +134,25 @@ export function openSolutionTool(load: CompoundLoader, exit: () => void) {
     return { text: result.map(row => row.name + ' ' + show(row.volumeMl, 'mL')).join('\n') };
   }, '按混合前计划体积分配。实际混合后的总体积可能发生变化。');
 
-  dialog.buttons.append(button('求称取质量', () => prepare('mass')), button('求溶液浓度', () => prepare('concentration')),
-    button('求定容体积', () => prepare('volume')), button('单位换算', conversion), button('母液稀释', stock),
-    button('梯度稀释', series), button('混合溶剂', mixture));
+  const tabs = [
+    ['求称取质量', () => prepare('mass')],
+    ['求溶液浓度', () => prepare('concentration')],
+    ['求定容体积', () => prepare('volume')],
+    ['单位换算', conversion],
+    ['母液稀释', stock],
+    ['梯度稀释', series],
+    ['混合溶剂', mixture],
+  ] as const;
+  const tabButtons = tabs.map(([label, fn]) => {
+    const btn = button(label, () => {
+      for (const b of tabButtons) b.setAttribute('aria-pressed', String(b === btn));
+      fn();
+    });
+    btn.className = 'ls-tool-tab';
+    btn.setAttribute('aria-pressed', 'false');
+    return btn;
+  });
+  dialog.buttons.append(...tabButtons);
+  tabButtons[0]!.setAttribute('aria-pressed', 'true');
   prepare('mass'); dialog.open();
 }

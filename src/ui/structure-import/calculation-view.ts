@@ -12,14 +12,28 @@ export function openCalculation(session: StructureImportSession, stepId: string)
   const targetId = Object.keys(step.roles).find(id => step.roles[id] === 'target')!;
   const ids = Object.keys(step.roles).filter(id => quantitativeRole(step.roles[id]!));
   const target = session.calculationMaterial(targetId), materials = ids.map(id => session.calculationMaterial(id));
-  const dialog = node('dialog'), form = node('form'), inputs = node('div'), rows = node('div'), output = node('output'), status = node('p');
-  dialog.className = 'structure-calculation';
-  dialog.setAttribute('aria-label', '只读投料与产率');
-  status.setAttribute('role', 'status');
-  output.setAttribute('aria-live', 'polite');
-  rows.className = 'structure-calc-inputs';
   const materialCaption = (item: typeof target) => [item.name, item.formula, displayNumber(item.mw, 'g/mol'),
     ...Object.values(item.form)].filter(Boolean).join(' · ');
+  const dialog = node('dialog'), head = node('header'), headLeft = node('div'), heading = node('h2', '只读投料与产率');
+  const body = node('div'), targetNote = node('p', '目标产物 · ' + materialCaption(target));
+  const form = node('form'), inputs = node('div'), rows = node('div'), output = node('output'), status = node('p');
+  const foot = node('footer');
+  const formId = 'structure-calc-' + crypto.randomUUID();
+  dialog.className = 'ls-dialog structure-calculation';
+  dialog.setAttribute('aria-label', '只读投料与产率');
+  head.className = 'ls-dialog-head';
+  headLeft.className = 'ls-dialog-head-left';
+  heading.className = 'ls-dialog-title';
+  headLeft.append(heading);
+  head.append(headLeft);
+  body.className = 'ls-dialog-body structure-calc-body';
+  targetNote.className = 'structure-calc-target';
+  form.id = formId;
+  status.className = 'structure-status';
+  status.setAttribute('role', 'status');
+  output.className = 'chem-tool-result';
+  output.setAttribute('aria-live', 'polite');
+  rows.className = 'structure-calc-inputs';
   appendFields(inputs, [
     { key: 'reference', label: '参考底物', choices: [['', '请选择'], ...materials.map(item => [item.id, item.name] as [string, string])] },
     { key: 'productCoefficient', label: '目标产物计量系数', kind: 'number' },
@@ -37,9 +51,13 @@ export function openCalculation(session: StructureImportSession, stepId: string)
     rows.append(group);
   }
   const submit = node('button', '确认计算依据');
-  submit.type = 'submit'; submit.className = 'btn btn--primary btn--small';
-  const bar = node('div'); bar.className = 'structure-controls';
-  bar.append(submit, button('关闭计算', () => dialog.close()));
+  submit.type = 'submit';
+  submit.setAttribute('form', formId);
+  submit.className = 'btn btn--primary btn--small';
+  const bar = node('div'); bar.className = 'ls-dialog-foot-actions structure-controls';
+  bar.append(button('关闭计算', () => dialog.close()), submit);
+  foot.className = 'ls-dialog-foot ls-dialog-foot--end';
+  foot.append(bar);
   const collectedLabel = node('label', '实际收得产物质量 (mg)'), collected = node('input'), plan = node('div');
   collected.type = 'number'; collected.step = 'any'; collected.min = '0'; collected.disabled = true;
   collected.name = 'collected'; collectedLabel.append(collected);
@@ -81,8 +99,9 @@ export function openCalculation(session: StructureImportSession, stepId: string)
     } catch (error) { output.textContent = error instanceof Error ? error.message : '计算失败'; }
   }
   collected.oninput = update;
-  form.append(inputs, rows, bar);
-  dialog.append(node('h2', '只读投料与产率'), node('p', '目标产物 · ' + materialCaption(target)), form, status, plan, collectedLabel, output);
+  form.append(inputs, rows);
+  body.append(targetNote, form, status, plan, collectedLabel, output);
+  dialog.append(head, body, foot);
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog); dialog.showModal();
 }

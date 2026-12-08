@@ -44,21 +44,45 @@ export function appendFields(host: HTMLElement, fields: Field[], readOnly = fals
 
 export async function formDialog(title: string, fields: Field[], submit = '确定', instruction = '', readOnly = false,
   validate?: (data: FormData) => unknown, decorate?: (form: HTMLFormElement) => void): Promise<FormData | null> {
-  const dialog = node('dialog'), form = node('form'), heading = node('h2', title);
-  dialog.className = 'project-editor';
+  const dialog = node('dialog'), head = node('header'), headLeft = node('div'), heading = node('h2', title);
+  const form = node('form'), foot = node('footer'), controls = node('div'), warning = node('p');
+  const formId = 'ls-form-' + crypto.randomUUID();
+  const isConfirmOnly = fields.length === 0 && !decorate;
+  dialog.className = `ls-dialog ${isConfirmOnly ? 'ls-dialog--confirm' : 'ls-dialog--form'} project-editor`;
   dialog.setAttribute('aria-label', title);
-  form.append(heading);
-  if (instruction) form.append(node('p', instruction));
+  head.className = 'ls-dialog-head';
+  headLeft.className = 'ls-dialog-head-left';
+  heading.className = 'ls-dialog-title';
+  headLeft.append(heading);
+  head.append(headLeft);
+
+  form.id = formId;
+  form.className = 'ls-dialog-body ls-form-body';
+  if (instruction) {
+    const note = node('p', instruction);
+    note.className = 'ls-form-instruction';
+    form.append(note);
+  }
   appendFields(form, fields, readOnly);
   decorate?.(form);
-  const controls = node('div'), save = node('button', submit);
-  controls.className = 'project-toolbar';
-  save.type = 'submit'; save.className = 'btn btn--primary';
-  if (!readOnly) controls.append(save);
-  controls.append(button(readOnly ? '关闭' : '取消', () => dialog.close()));
-  const warning = node('p');
+
+  foot.className = 'ls-dialog-foot';
+  warning.className = 'ls-dialog-status ls-dialog-alert';
   warning.setAttribute('role', 'alert');
-  form.append(warning, controls); dialog.append(form); document.body.append(dialog);
+  controls.className = 'ls-dialog-foot-actions project-toolbar';
+  const cancelBtn = button(readOnly ? '关闭' : '取消', () => dialog.close());
+  controls.append(cancelBtn);
+  if (!readOnly) {
+    const save = node('button', submit);
+    save.type = 'submit';
+    save.setAttribute('form', formId);
+    save.className = 'btn btn--primary btn--small';
+    controls.append(save);
+  }
+  foot.append(warning, controls);
+  dialog.append(head, form, foot);
+  document.body.append(dialog);
+
   let result: FormData | null = null;
   form.onsubmit = event => {
     event.preventDefault();

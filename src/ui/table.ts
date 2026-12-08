@@ -25,6 +25,7 @@ import type { RowCalculation, UiPurityKind } from './calculation';
 import { amountQuantity, isBlank, massQuantity, parseNumber, purityAssumptionText, quantityText, unspecifiedPurityLabel, volumeQuantity } from './format';
 import type { Quantity } from './format';
 import { selectRow, selectedRowId } from './selection';
+import { regulationText } from '../catalog/regulation';
 
 const ACTION_WIDTH = 44;
 const NUMERIC_FIELDS = new Set(['mw', 'eq', 'purity', 'density', 'temp', 'actual']);
@@ -210,32 +211,88 @@ function purityAssumptionNote(assumption: RowCalculation['purityAssumption']): s
   const detail = purityAssumptionText(assumption);
   if (detail === null) return '';
   const label = assumption === 'non-mass-indicator' ? '非质量指标 · 按 100% 估算' : '按 100% 估算';
-  return `<small class="source-note" data-purity-assumption="${assumption}" title="${esc(detail)}">${label}</small>`;
+  return `<small class="source-note source-note--pill" data-purity-assumption="${assumption}" title="${esc(detail)}">${label}</small>`;
+}
+
+function missingColumnsFor(
+  row: ReagentRow,
+  result: RowCalculation,
+  baseline: boolean,
+): { error: Set<ColumnId>; warn: Set<ColumnId> } {
+  const error = new Set<ColumnId>();
+  const warn = new Set<ColumnId>();
+  const issue = result.issue;
+  if (issue) {
+    if (/averageMolarMass|molarMass|摩尔质量/i.test(issue)) error.add('mw');
+    if (/equivalents|baseEquivalents|当量|\beq\b/i.test(issue)) error.add('eq');
+    if (/density|密度/i.test(issue)) error.add('density');
+    if (/purity|纯度/i.test(issue)) error.add('purity');
+    if (baseline && /实际|基准|effectiveAmount|有效量|mass|volume|称量|体积/i.test(issue)) error.add('dose');
+
+    if (row.mw === null || row.mw <= 0) error.add('mw');
+    if (row.eq === null || row.eq <= 0) error.add('eq');
+    if (
+      baseline &&
+      ((row.mode === 'mass' && (row.actualMassMg === null || row.actualMassMg <= 0)) ||
+        (row.mode === 'volume' && (row.actualVolumeUL === null || row.actualVolumeUL <= 0)))
+    ) {
+      error.add('dose');
+    }
+    if (row.mode === 'volume' && !row.solution && densityFor(row).value === null) error.add('density');
+  }
+
+  if (!error.has('purity') && (result.purityAssumption === 'missing' || result.purityAssumption === 'non-mass-indicator')) {
+    warn.add('purity');
+  }
+  if (!error.has('density') && densityFor(row).warnings.length > 0) {
+    warn.add('density');
+  }
+  return { error, warn };
+}
+
+function baselinePlanSubline(ctx: RowContext): string {
+  if (!state.plan?.baseline) return '';
+  const { row, result } = ctx;
+  const planned = row.mode === 'volume'
+    ? volumeQuantity(result.volumeUL, state.autoUnit)
+    : massQuantity(result.massMg, state.autoUnit);
+  if (!planned) return '';
+  return `<div class="qty-sub" data-baseline-plan><span class="quantity-basis">计划</span><span>${esc(quantityText(planned))}</span></div>`;
 }
 
 function mmolMarkup(ctx: RowContext): string {
   const { row, result, baseline } = ctx;
-  const showPlan = !baseline || state.plan?.baseline || state.plan?.fixed.some(item => item.rowId === row.id);
+  const showPlan = !baseline || state.plan?.baseline || state.plan?.fixed.some((item) => item.rowId === row.id);
   const actual = amountQuantity(result.actualMmol);
   const actualLabel = '<span class="quantity-basis">实际</span>';
   if (!showPlan) {
-    return actualLabel + quantityMarkup(actual, 'mmol', result.issue)
-      + (actual ? purityAssumptionNote(result.purityAssumption) : '');
+    const note = actual ? purityAssumptionNote(result.purityAssumption) : '';
+    return `<div class="qty-stack">
+      <div class="qty-primary">${actualLabel}${quantityMarkup(actual, 'mmol', result.issue)}</div>
+      ${note ? `<div class="qty-sub">${note}</div>` : ''}
+    </div>`;
   }
   const actualTitle = actual ? purityAssumptionText(result.purityAssumption) ?? '实际有效量' : '缺少实际用量或有效量计算依据';
-  return '<div class="quantity-line"><span class="quantity-basis">计划</span>' + quantityMarkup(amountQuantity(result.mmol), 'mmol', result.issue)
-    + `</div><div class="quantity-line quantity-actual" title="${esc(actualTitle)}">${actualLabel}${esc(quantityText(actual))}</div>`;
+  return `<div class="qty-stack">
+    <div class="qty-primary"><span class="quantity-basis">计划</span>${quantityMarkup(amountQuantity(result.mmol), 'mmol', result.issue)}</div>
+    <div class="qty-sub" title="${esc(actualTitle)}"><span class="quantity-actual">${actualLabel} ${esc(quantityText(actual))}</span></div>
+  </div>`;
 }
+
 function doseMarkup(ctx: RowContext, issue: string | null): string {
   const { row, result } = ctx;
   const volume = row.mode === 'volume';
   const value = volume ? volumeQuantity(result.volumeUL, state.autoUnit) : massQuantity(result.massMg, state.autoUnit);
   const actual = volume ? volumeQuantity(row.actualVolumeUL, state.autoUnit) : massQuantity(row.actualMassMg, state.autoUnit);
   const note = value ? purityAssumptionNote(result.purityAssumption) : '';
-  return '<div class="quantity-line"><span class="quantity-basis">计划</span>' + quantityMarkup(value, row.mode, issue) + '</div>'
-    + (actual
-      ? `<div class="quantity-line quantity-subline">${note}<span class="quantity-actual"><span class="quantity-basis">实际</span>${esc(quantityText(actual))}</span></div>`
-      : note);
+  const subParts = [
+    note,
+    actual ? `<span class="quantity-actual"><span class="quantity-basis">实际</span> ${esc(quantityText(actual))}</span>` : '',
+  ].filter(Boolean).join('');
+  return `<div class="qty-stack">
+    <div class="qty-primary"><span class="quantity-basis">计划</span>${quantityMarkup(value, row.mode, issue)}</div>
+    ${subParts ? `<div class="qty-sub">${subParts}</div>` : ''}
+  </div>`;
 }
 function headerCell(id: ColumnId, columns: readonly ColumnId[]): string {
   const def = column(id);
@@ -273,9 +330,14 @@ function numericInput(
   value: number | null,
   label: string,
   rawValue = ctx.row.rawInputs[field] ?? numberValue(value),
+  extraTdClass = '',
 ): string {
-  return `<td data-col="${id}" class="td td--right${columnsFirst(id, ctx) ? ' td--first' : ''}">
-      <input class="cell-input cell-input--num" data-field="${field}" data-row="${ctx.row.id}" data-focus="${field}:${ctx.row.id}" type="text" inputmode="decimal" value="${esc(rawValue)}" aria-label="${esc(label)}" placeholder="—" autocomplete="off">
+  const invalid = !isBlank(rawValue) && parseNumber(rawValue) === null;
+  const tdClass = `td td--right${columnsFirst(id, ctx) ? ' td--first' : ''}${extraTdClass}`;
+  const inputClass = `cell-input cell-input--num${invalid ? ' is-invalid' : ''}`;
+  const invalidAttr = invalid ? ' aria-invalid="true"' : '';
+  return `<td data-col="${id}" class="${tdClass}">
+      <input class="${inputClass}" data-field="${field}" data-row="${ctx.row.id}" data-focus="${field}:${ctx.row.id}" type="text" inputmode="decimal" value="${esc(rawValue)}" aria-label="${esc(label)}" placeholder="—"${invalidAttr} autocomplete="off">
     </td>`;
 }
 
@@ -289,44 +351,56 @@ function densityStatus(row: ReagentRow): string {
   return densityFor(row).statusText;
 }
 
-function cellHtml(id: ColumnId, ctx: RowContext, issue: string | null): string {
+function cellHtml(
+  id: ColumnId,
+  ctx: RowContext,
+  issue: string | null,
+  missing: { error: Set<ColumnId>; warn: Set<ColumnId> },
+): string {
   const { row, index, baseline } = ctx;
+  const missingClass = missing.error.has(id) ? ' td--missing' : missing.warn.has(id) ? ' td--missing-warn' : '';
   switch (id) {
     case 'name': {
       const hazard = regulationText(row.compoundReference?.id);
       const flag = issue
         ? `<span class="row-flag" role="img" aria-label="数据缺失：${esc(issue)}" title="${esc(issue)}"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>`
         : '';
-      const tag = baseline ? '<span class="baseline-tag" title="当前基准行，输入实际投料">基准</span>' : `<button type="button" class="baseline-choose" data-action="set-baseline" data-row="${row.id}" aria-label="设第 ${index + 1} 行为基准">设为基准</button>`;
-      return `<td data-col="name" class="td td--left td--name${columnsFirst(id, ctx) ? ' td--first' : ''}">
-          <div class="name-cell">${flag}${tag}<input class="cell-input cell-input--text" data-field="name" data-row="${row.id}" data-focus="name:${row.id}" type="text" value="${esc(row.name)}" aria-label="第 ${index + 1} 行试剂名称" autocomplete="off" spellcheck="false"><span class="catalog-hazard" title="${esc(hazard)}" ${hazard ? '' : 'hidden'}>${hazard ? '警示' : ''}</span></div>
+      const baseTag = baseline ? '<span class="baseline-tag" title="当前基准行，输入实际投料">基准</span>' : '';
+      const baseAction = baseline ? '' : `<button type="button" class="baseline-choose" data-action="set-baseline" data-row="${row.id}" aria-label="设第 ${index + 1} 行为基准">设为基准</button>`;
+      return `<td data-col="name" class="td td--left td--name${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">
+          <div class="name-cell">${flag}${baseTag}<input class="cell-input cell-input--text" data-field="name" data-row="${row.id}" data-focus="name:${row.id}" type="text" value="${esc(row.name)}" aria-label="第 ${index + 1} 行试剂名称" autocomplete="off" spellcheck="false"><span class="catalog-hazard" title="${esc(hazard)}" ${hazard ? '' : 'hidden'}>${hazard ? '警示' : ''}</span>${baseAction}</div>
         </td>`;
     }
     case 'cas':
       return textInput('cas', ctx, 'cas', row.cas, `第 ${index + 1} 行 CAS 号`, 'CAS');
     case 'mw':
-      return numericInput('mw', ctx, 'mw', row.mw, `第 ${index + 1} 行摩尔质量，单位 g/mol`);
+      return numericInput('mw', ctx, 'mw', row.mw, `第 ${index + 1} 行摩尔质量，单位 g/mol`, undefined, missingClass);
     case 'eq':
-      return numericInput('eq', ctx, 'eq', row.eq, `第 ${index + 1} 行 eq，相对基准行的当量`);
+      return numericInput('eq', ctx, 'eq', row.eq, `第 ${index + 1} 行 eq，相对基准行的当量`, undefined, missingClass);
     case 'mmol':
-      return `<td data-col="mmol" class="td td--right td--mmol${columnsFirst(id, ctx) ? ' td--first' : ''}">${mmolMarkup(ctx)}</td>`;
+      return `<td data-col="mmol" class="td td--right td--mmol${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">${mmolMarkup(ctx)}</td>`;
     case 'dose': {
       if (baseline) {
         const unit = row.mode === 'mass' ? '毫克' : '微升';
         const value = row.mode === 'mass' ? row.rawInputs.actualMassMg ?? numberValue(row.actualMassMg) : row.rawInputs.actualVolumeUL ?? numberValue(row.actualVolumeUL);
+        const invalid = !isBlank(value) && parseNumber(value) === null;
         const label =
           row.mode === 'mass'
             ? `第 ${index + 1} 行实际称量，单位毫克`
             : `第 ${index + 1} 行实际体积，单位微升`;
-        return `<td data-col="dose" class="td td--right td--dose td--baseline-dose${columnsFirst(id, ctx) ? ' td--first' : ''}">
-            <div class="dose-edit">
-              <span class="quantity-basis">实际</span>
-              <input class="cell-input cell-input--num cell-input--dose" data-field="actual" data-row="${row.id}" data-focus="actual:${row.id}" type="text" inputmode="decimal" value="${esc(value)}" aria-label="${label}" placeholder="待填写" autocomplete="off">
-              <span class="cell-unit">${unit}</span>
+        const planLine = baselinePlanSubline(ctx);
+        return `<td data-col="dose" class="td td--right td--dose td--baseline-dose${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">
+            <div class="qty-stack">
+              <div class="dose-edit">
+                <span class="quantity-basis">实际</span>
+                <input class="cell-input cell-input--num cell-input--dose${invalid ? ' is-invalid' : ''}" data-field="actual" data-row="${row.id}" data-focus="actual:${row.id}" type="text" inputmode="decimal" value="${esc(value)}" aria-label="${label}" placeholder="待填写"${invalid ? ' aria-invalid="true"' : ''} autocomplete="off">
+                <span class="cell-unit">${unit}</span>
+              </div>
+              ${planLine}
             </div>
           </td>`;
       }
-      return `<td data-col="dose" class="td td--right td--dose td--dose-${row.mode}${columnsFirst(id, ctx) ? ' td--first' : ''}">${doseMarkup(ctx, issue)}</td>`;
+      return `<td data-col="dose" class="td td--right td--dose td--dose-${row.mode}${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">${doseMarkup(ctx, issue)}</td>`;
     }
     case 'mode': {
       const label =
@@ -338,18 +412,30 @@ function cellHtml(id: ColumnId, ctx: RowContext, issue: string | null): string {
         </td>`;
     }
     case 'purity': {
-      const html = numericInput('purity', ctx, 'purity', row.purity, `第 ${index + 1} 行纯度，单位百分比`);
+      const raw = row.rawInputs.purity ?? numberValue(row.purity);
+      const invalid = !isBlank(raw) && parseNumber(raw) === null;
       const options = [['unknown', unspecifiedPurityLabel(ctx.result)], ['mass-percent', '质量百分比'], ['hplc-area-percent', 'HPLC面积'], ['assay-percent', 'assay含量']].map(([value, label]) => `<option value="${value}"${row.purityKind === value ? ' selected' : ''}>${label}</option>`).join('');
-      return html.replace('</td>', `<select class="source-select" data-purity-kind="${row.id}" aria-label="第 ${index + 1} 行纯度指标">${options}</select></td>`);
+      return `<td data-col="purity" class="td td--right${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">
+          <div class="cell-inline-pair">
+            <input class="cell-input cell-input--num${invalid ? ' is-invalid' : ''}" data-field="purity" data-row="${row.id}" data-focus="purity:${row.id}" type="text" inputmode="decimal" value="${esc(raw)}" aria-label="第 ${index + 1} 行纯度，单位百分比" placeholder="—"${invalid ? ' aria-invalid="true"' : ''} autocomplete="off">
+            <select class="source-select" data-purity-kind="${row.id}" aria-label="第 ${index + 1} 行纯度指标">${options}</select>
+          </div>
+        </td>`;
     }
     case 'density': {
       const manual = row.densitySelection.kind === 'manual';
       const density = densityFor(row);
       const value = manual ? row.rawInputs.density ?? numberValue(row.density) : numberValue(density.value);
-      const html = numericInput('density', ctx, 'density', density.value, `第 ${index + 1} 行密度，单位 g/mL`, value);
-      return html.replace('<input', '<div class="density-edit"><input')
-        .replace('type="text"', manual ? 'type="text"' : 'type="text" disabled')
-        .replace('</td>', `<span class="cell-unit">g/mL</span></div><small class="source-note" data-density-status title="${esc(density.issue ?? density.warnings.join('；'))}">${esc(densityStatus(row))}</small></td>`);
+      const invalid = manual && !isBlank(value) && parseNumber(value) === null;
+      return `<td data-col="density" class="td td--right${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">
+          <div class="qty-stack">
+            <div class="density-edit">
+              <input class="cell-input cell-input--num${invalid ? ' is-invalid' : ''}" data-field="density" data-row="${row.id}" data-focus="density:${row.id}" type="text"${manual ? '' : ' disabled'} inputmode="decimal" value="${esc(value)}" aria-label="第 ${index + 1} 行密度，单位 g/mL" placeholder="—"${invalid ? ' aria-invalid="true"' : ''} autocomplete="off">
+              <span class="cell-unit">g/mL</span>
+            </div>
+            <small class="source-note" data-density-status title="${esc(density.issue ?? density.warnings.join('；'))}">${esc(densityStatus(row))}</small>
+          </div>
+        </td>`;
     }
     case 'temp':
       return numericInput('temp', ctx, 'temp', row.temp, `第 ${index + 1} 行温度，单位摄氏度`);
@@ -375,15 +461,48 @@ function bodyRow(row: ReagentRow, index: number, result: RowCalculation, columns
   const baseline = row.id === state.baseReagentId;
   const ctx: RowContext = { row, index, baseline, result };
   const issue = result.issue;
+  const missing = missingColumnsFor(row, result, baseline);
   const classes = ['row'];
   if (baseline) classes.push('is-baseline');
   if (issue) classes.push('is-incomplete');
   if (row.id === selectedRowId()) classes.push('row--selected');
-  const cells = columns.map((id) => cellHtml(id, ctx, issue)).join('');
+  const cells = columns.map((id) => cellHtml(id, ctx, issue, missing)).join('');
   return `<tr class="${classes.join(' ')}" data-row="${row.id}" data-selected="${row.id === selectedRowId()}" title="${esc(rowDetails(result))}">
       ${cells}
       <td class="td td--actions"><button type="button" class="row-delete" data-action="delete-row" data-row="${row.id}" data-focus="delete:${row.id}" aria-label="删除第 ${index + 1} 行" title="删除该行"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></td>
     </tr>`;
+}
+
+/** 定位到指定行及字段；若目标字段当前列被隐藏或不可编辑则返回 false 供外层回退到右侧详情。 */
+export function focusRowField(rowId: string, field?: string): boolean {
+  const container = refs?.host;
+  if (!container) return false;
+  const tr = container.querySelector<HTMLElement>(`tr[data-row="${CSS.escape(rowId)}"]`);
+  if (!tr) return false;
+  selectRow(rowId);
+  tr.scrollIntoView({ block: 'nearest' });
+
+  if (field) {
+    const direct = tr.querySelector<HTMLInputElement>(`input[data-field="${CSS.escape(field)}"]:not(:disabled)`);
+    if (direct) {
+      direct.focus({ preventScroll: true });
+      direct.select();
+      return true;
+    }
+    if (field === 'purity') {
+      const select = tr.querySelector<HTMLElement>('[data-purity-kind]');
+      if (select) {
+        select.focus({ preventScroll: true });
+        return true;
+      }
+    }
+    return false;
+  }
+
+  const input = tr.querySelector<HTMLInputElement>('input[data-field="name"]');
+  if (!input) tr.tabIndex = -1;
+  (input ?? tr).focus({ preventScroll: true });
+  return true;
 }
 
 /** 只更新选中态的视觉标记，避免整表重绘导致输入焦点丢失。 */
@@ -490,8 +609,16 @@ export function refreshComputed(changedRowId: string | null = null): void {
     const baseline = row.id === state.baseReagentId;
     const result = results.get(row.id)!;
     const issue = result.issue;
+    const missing = missingColumnsFor(row, result, baseline);
     tr.classList.toggle('is-incomplete', issue !== null);
     tr.title = rowDetails(result);
+
+    for (const td of tr.querySelectorAll<HTMLElement>('td[data-col]')) {
+      const colId = td.dataset['col'];
+      if (!colId || !isColumnId(colId)) continue;
+      td.classList.toggle('td--missing', missing.error.has(colId));
+      td.classList.toggle('td--missing-warn', !missing.error.has(colId) && missing.warn.has(colId));
+    }
 
     const nameCell = tr.querySelector<HTMLElement>('[data-col="name"] .name-cell');
     const badge = nameCell?.querySelector<HTMLElement>('.catalog-hazard');
@@ -508,7 +635,7 @@ export function refreshComputed(changedRowId: string | null = null): void {
         flag.setAttribute('role', 'img');
         flag.setAttribute('aria-label', `数据缺失：${issue}`);
         flag.title = issue;
-        flag.textContent = '!';
+        flag.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>';
         nameCell.prepend(flag);
       } else if (!issue && existingFlag) {
         existingFlag.remove();
@@ -550,9 +677,30 @@ export function refreshComputed(changedRowId: string | null = null): void {
     }
     const mmolCell = tr.querySelector<HTMLElement>('td[data-col="mmol"]');
     if (mmolCell) mmolCell.innerHTML = mmolMarkup(ctx);
+    const doseCell = tr.querySelector<HTMLElement>('td[data-col="dose"]');
     if (!baseline) {
-      const doseCell = tr.querySelector<HTMLElement>('td[data-col="dose"]');
       if (doseCell) doseCell.innerHTML = doseMarkup(ctx, issue);
+    } else if (doseCell) {
+      const stack = doseCell.querySelector<HTMLElement>('.qty-stack');
+      const existingPlan = doseCell.querySelector<HTMLElement>('[data-baseline-plan]');
+      const planned = state.plan?.baseline
+        ? row.mode === 'volume'
+          ? volumeQuantity(result.volumeUL, state.autoUnit)
+          : massQuantity(result.massMg, state.autoUnit)
+        : null;
+      if (planned && stack) {
+        if (existingPlan) {
+          existingPlan.innerHTML = `<span class="quantity-basis">计划</span><span>${esc(quantityText(planned))}</span>`;
+        } else {
+          const line = document.createElement('div');
+          line.className = 'qty-sub';
+          line.dataset['baselinePlan'] = '';
+          line.innerHTML = `<span class="quantity-basis">计划</span><span>${esc(quantityText(planned))}</span>`;
+          stack.append(line);
+        }
+      } else if (existingPlan) {
+        existingPlan.remove();
+      }
     }
   }
 }
@@ -726,6 +874,54 @@ function onDoubleClick(event: MouseEvent): void {
 function onKeyDown(event: KeyboardEvent): void {
   const target = event.target;
   if (!(target instanceof HTMLElement)) return;
+
+  // Excel 级纵向行切换：Enter 移至下一行同列，Shift+Enter 移至上一行同列（保护中文输入法合成期）。
+  if (
+    event.key === 'Enter' &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    target instanceof HTMLInputElement &&
+    target.dataset['field'] &&
+    target.dataset['row']
+  ) {
+    if (event.isComposing || event.keyCode === 229) return;
+    const field = target.dataset['field'];
+    const rowId = target.dataset['row'];
+    const currentIndex = state.rows.findIndex((item) => item.id === rowId);
+    if (currentIndex < 0) return;
+    const step = event.shiftKey ? -1 : 1;
+    event.preventDefault();
+
+    for (let nextIndex = currentIndex + step; nextIndex >= 0 && nextIndex < state.rows.length; nextIndex += step) {
+      const nextRow = state.rows[nextIndex];
+      if (!nextRow) break;
+      const nextInput = refs?.host.querySelector<HTMLInputElement>(
+        `tr[data-row="${CSS.escape(nextRow.id)}"] input[data-field="${CSS.escape(field)}"]:not(:disabled)`,
+      );
+      if (nextInput) {
+        selectRow(nextRow.id);
+        nextInput.focus();
+        nextInput.select();
+        return;
+      }
+    }
+
+    // 若该列仅基准行有输入框（如 actual），则柔和跳至相邻行的名称或首个可编辑单元格。
+    const neighbor = state.rows[currentIndex + step];
+    if (neighbor) {
+      const fallback = refs?.host.querySelector<HTMLInputElement>(
+        `tr[data-row="${CSS.escape(neighbor.id)}"] input[data-field="name"], tr[data-row="${CSS.escape(neighbor.id)}"] input:not(:disabled)`,
+      );
+      if (fallback) {
+        selectRow(neighbor.id);
+        fallback.focus();
+        fallback.select();
+      }
+    }
+    return;
+  }
+
   const grip = target.closest<HTMLElement>('[data-grip]');
   if (!grip) return;
   if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
@@ -787,4 +983,3 @@ export function mountTable(next: TableRefs): void {
   });
   observer.observe(next.host);
 }
-import { regulationText } from '../catalog/regulation';

@@ -1,143 +1,764 @@
+/* ==========================================================================
+   LabStoich v2.0 · CDXML 合成路线画板（按需懒加载专属样式，仅由 structure-import/index.ts 引入）
+   - 严禁在 src/styles/index.css 或 src/main.ts 中引入本文件，守住首屏零加载边界
+   - 外围工作台遵循浅/深双主题 Liquid Glass；2D 化学结构画板与缩略图双主题下均保持 #f8fafc 纸白卡
+   ========================================================================== */
+
 .structure-dialog {
-  width: min(1470px, calc(100vw - 32px));
+  width: min(1440px, calc(100vw - 28px));
   max-width: none;
-  max-height: calc(100dvh - 32px);
-  padding: 18px;
+  height: min(880px, calc(100dvh - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  color: var(--text-primary);
+  box-shadow: var(--glass-specular), var(--shadow-modal);
   font: inherit;
 }
-.structure-dialog h2, .structure-dialog h3, .structure-calculation h2 { margin: 0; }
-.structure-dialog h2, .structure-calculation h2 { font-size: 20px; }
-.structure-dialog h3 { font-size: 14px; font-weight: 650; }
-.structure-dialog p { margin: 5px 0; overflow-wrap: anywhere; }
-.structure-header, .structure-controls {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+
+.structure-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
-.structure-header { justify-content: space-between; }
+
+.structure-dialog:not(.is-loaded) {
+  height: auto;
+  max-height: min(86dvh, calc(100dvh - 28px));
+}
+
+.structure-dialog h2,
+.structure-dialog h3,
+.structure-calculation h2 {
+  margin: 0;
+}
+
+.structure-dialog h2 {
+  color: var(--text-primary);
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  letter-spacing: -0.015em;
+}
+
+.structure-dialog h3 {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+}
+
+.structure-dialog p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+/* 顶部固定标题栏 */
+.structure-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  flex: none;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+}
+
+.structure-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* 顶栏下方文件加载/路线保存/状态条 */
+.structure-chrome {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.structure-dialog.is-loaded .structure-chrome {
+  padding: 8px 16px;
+  gap: 5px;
+}
+
+.structure-dialog.is-loaded .structure-chrome > .structure-hint {
+  display: none;
+}
+
+.structure-toolbar-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
 .structure-drop {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 9px;
-  padding: 8px; border: 1px dashed var(--hairline-strong);
-  background: var(--surface-2); margin-block: 9px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1 1 280px;
+  padding: 14px 16px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
-.structure-drop.is-dragging { border-color: var(--focus); background: var(--color-primary-soft); }
-.structure-file-label { cursor: pointer; position: relative; }
-.structure-file-label:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
-.structure-file-label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.structure-file-summary { color: var(--ink); font-variant-numeric: tabular-nums; }
-.structure-route-form { display: flex; flex-wrap: wrap; align-items: end; gap: 7px 12px; }
-.structure-route-form[hidden] { display: none; }
-.structure-route-form label { display: grid; gap: 3px; color: var(--ink-2); font-size: 12px; min-width: 0; }
-.structure-route-form input, .structure-route-form select { max-width: min(34ch, 65vw); }
-.structure-route-form small { color: var(--muted); }
-.structure-route-actions fieldset { display: grid; gap: 5px; margin: 9px 0; border: 1px solid var(--hairline); }
-.structure-route-actions button { justify-self: start; }
-.structure-status { min-height: 19px; color: var(--ok); }
-.structure-status[data-error='true'] { color: var(--danger); }
-.structure-hint { color: var(--muted); font-size: 12px; }
+
+.structure-dialog.is-loaded .structure-drop {
+  flex: 0 1 auto;
+  padding: 6px 10px;
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.structure-drop.is-dragging {
+  border-color: var(--accent-focus);
+  background: var(--action-primary-soft);
+}
+
+.structure-file-label {
+  cursor: pointer;
+  position: relative;
+}
+
+.structure-file-label:focus-within {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+.structure-file-label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.structure-file-summary {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-file-summary:empty {
+  display: none;
+}
+
+.structure-route-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 10px;
+}
+
+.structure-route-form[hidden] {
+  display: none;
+}
+
+.structure-route-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: var(--font-medium);
+  min-width: 0;
+}
+
+.structure-route-form input,
+.structure-route-form select {
+  height: 28px;
+  max-width: min(28ch, 58vw);
+  padding: 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+}
+
+.structure-route-form input:focus,
+.structure-route-form select:focus {
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.structure-route-form small {
+  color: var(--text-muted);
+  font-size: 11px;
+  align-self: center;
+}
+
+.structure-status {
+  margin: 0;
+  min-height: 16px;
+  color: var(--status-ok);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  line-height: 1.4;
+}
+
+.structure-status:empty {
+  display: none;
+}
+
+.structure-status[data-error='true'] {
+  color: var(--status-danger);
+}
+
+.structure-hint {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+/* 三栏主体工作区（独立内部滚动，零外层嵌套滚动条） */
 .structure-workspace {
-  display: grid; grid-template-columns: minmax(170px, .63fr) minmax(340px, 2fr) minmax(290px, 1.05fr);
-  align-items: stretch; border: 1px solid var(--hairline); border-radius: var(--radius-md);
+  display: grid;
+  grid-template-columns: minmax(195px, 236px) minmax(0, 1.55fr) minmax(300px, 376px);
+  grid-template-rows: minmax(0, 1fr);
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 }
-.structure-workspace[hidden] { display: none; }
-.structure-nav, .structure-preview, .structure-inspector { min-width: 0; padding: 10px; }
-.structure-nav {
-  background: var(--surface-rail); border-right: 1px solid var(--hairline);
-  display: flex; flex-direction: column; gap: 6px;
+
+.structure-workspace[hidden] {
+  display: none;
 }
-.structure-nav > label, .structure-inspector label, .structure-calculation label {
-  display: grid; gap: 3px; color: var(--ink-2); font-size: 12px; min-width: 0;
-}
-.structure-nav select, .structure-inspector input:not([type='checkbox']), .structure-inspector select, .structure-calculation input,
-.structure-calculation select {
-  min-width: 0; width: 100%; color: var(--ink); background: var(--surface); padding: 5px 7px;
-  border: 1px solid var(--hairline-strong); border-radius: var(--radius); font: inherit;
-}
-.structure-nav ul { list-style: none; padding: 0; margin: 0; max-height: 210px; overflow: auto; }
-.structure-nav li + li { margin-top: 4px; }
-.structure-nav li button {
-  display: grid; text-align: left; justify-content: stretch; width: 100%; white-space: normal; overflow-wrap: anywhere;
-}
-.structure-nav li button[aria-pressed='true'] {
-  background: var(--color-primary-soft); border-color: var(--focus); color: var(--ink);
-}
-.structure-nav small { color: var(--muted); font-size: 11px; font-weight: 500; }
-.structure-preview { background: var(--surface-2); }
-.structure-preview h3 { margin-bottom: 7px; }
-.structure-canvas canvas {
-  display: block; width: 100%; height: min(56vh, 530px); min-height: 240px;
-  margin-top: 6px; border: 1px solid var(--hairline); border-radius: var(--radius);
-  background: #f8faf7; cursor: grab; touch-action: none;
-}
-.structure-canvas canvas:active { cursor: grabbing; }
+
+.structure-nav,
+.structure-preview,
 .structure-inspector {
   min-width: 0;
-  border-left: 1px solid var(--hairline);
+  min-height: 0;
+  padding: 11px 12px;
 }
-.structure-inspector figure { margin: 5px 0; }
-.structure-inspector figure img { display: block; max-width: 100%; width: 100%; height: 86px; object-fit: contain; }
-.structure-inspector figcaption { text-align: center; color: var(--muted); font-size: 11px; }
+
+/* 左栏：图页筛选、结构列表与反应步骤 */
+.structure-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--glass-bg-subtle);
+  border-inline-end: 1px solid var(--border-subtle);
+}
+
+.structure-nav > label,
+.structure-inspector label,
+.structure-calculation label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  min-width: 0;
+}
+
+.structure-nav select,
+.structure-inspector input:not([type='checkbox']),
+.structure-inspector select,
+.structure-calculation input,
+.structure-calculation select {
+  min-width: 0;
+  width: 100%;
+  height: 29px;
+  padding: 0 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-solid);
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-nav select:focus,
+.structure-inspector input:focus,
+.structure-inspector select:focus,
+.structure-calculation input:focus,
+.structure-calculation select:focus {
+  border-color: var(--accent-focus);
+  outline: none;
+  box-shadow: var(--ring-focus);
+}
+
+.structure-nav h3 {
+  margin-top: 2px;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.structure-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.structure-nav li button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  height: auto;
+  padding: 7px 9px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.structure-nav li button:hover {
+  background: var(--bg-surface-solid);
+  border-color: var(--border-default);
+}
+
+.structure-nav li button[aria-pressed='true'] {
+  background: var(--bg-selected);
+  border-color: var(--action-primary-border);
+  color: var(--text-primary);
+  box-shadow: inset 3px 0 0 var(--action-primary-bg);
+}
+
+.structure-nav small {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  font-weight: var(--font-medium);
+}
+
+/* 中栏：纸白高对比 2D 化学结构画板卡（深色模式下强制柔和纸白 #f8fafc） */
+.structure-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.structure-preview h3 {
+  flex: none;
+  color: var(--text-primary);
+}
+
+.structure-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.structure-canvas > .structure-controls {
+  flex: none;
+}
+
+.structure-canvas canvas {
+  display: block;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 220px;
+  border: 1px solid var(--canvas-paper-border);
+  border-radius: var(--radius-md);
+  background: var(--canvas-paper);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+  cursor: grab;
+  touch-action: none;
+}
+
+:root[data-theme="dark"] .structure-canvas canvas {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42);
+}
+
+.structure-canvas canvas:active {
+  cursor: grabbing;
+}
+
+.structure-canvas > .structure-hint {
+  flex: none;
+  margin: 0;
+}
+
+/* 右栏：对象详情、材料确认、步骤角色与路线操作 */
+.structure-inspector {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-inline-start: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.structure-material,
+.structure-step {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.structure-inspector figure {
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--canvas-paper-border);
+  border-radius: var(--radius-md);
+  background: var(--canvas-paper);
+}
+
+:root[data-theme="dark"] .structure-inspector figure {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.structure-inspector figure img {
+  display: block;
+  max-width: 100%;
+  width: 100%;
+  height: 78px;
+  object-fit: contain;
+}
+
+.structure-inspector figcaption {
+  margin-top: 4px;
+  text-align: center;
+  color: #475569;
+  font-size: 10.5px;
+}
+
 .structure-material dl {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px 10px; margin: 8px 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
 }
-.structure-material dt { color: var(--muted); font-size: 11px; }
-.structure-material dd { margin: 0; overflow-wrap: anywhere; }
-.structure-material details, .structure-material form { margin-block: 7px; border-top: 1px solid var(--hairline); padding-top: 5px; }
-.structure-material summary { cursor: pointer; font-weight: 600; }
-.structure-material fieldset { border: 0; padding: 0; margin: 0 0 5px; }
-.structure-inspector label:has(input[type='checkbox']) { display: flex; align-items: center; gap: 5px; }
+
+.structure-material dl > div {
+  padding: 6px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  min-width: 0;
+}
+
+.structure-material dt {
+  color: var(--text-faint);
+  font-size: 10.5px;
+}
+
+.structure-material dd {
+  margin: 2px 0 0;
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-material details,
+.structure-material form,
+.structure-step form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.structure-material summary {
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.structure-material fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.structure-material fieldset > legend {
+  margin-bottom: 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.structure-material .structure-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 8px;
+}
+
+.structure-inspector label:has(input[type='checkbox']) {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-primary);
+  font-weight: var(--font-regular);
+  cursor: pointer;
+}
+
+.structure-inspector input[type='checkbox'] {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  accent-color: var(--action-primary-bg);
+}
+
 .structure-diagnostics {
-  margin: 6px 0; padding: 5px 6px 5px 20px; color: var(--warn); background: var(--warn-bg); font-size: 12px; overflow-wrap: anywhere;
+  margin: 0;
+  padding: 7px 10px 7px 22px;
+  border: 1px solid var(--status-warn-border);
+  border-radius: var(--radius-sm);
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
 }
-.structure-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 7px; }
-.structure-fields label:last-child { grid-column: 1 / -1; }
-.structure-role-list { max-height: 280px; overflow: auto; margin: 8px 0; padding-right: 3px; }
-.structure-role-list label { margin-bottom: 5px; }
-.structure-calculation { width: min(820px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); }
-.structure-calc-inputs { max-height: 38vh; overflow: auto; margin: 8px 0; }
-.structure-calc-top { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.structure-calc-inputs fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; border: 1px solid var(--hairline); }
-.structure-calculation table { width: 100%; margin: 7px 0; border-collapse: collapse; }
-.structure-calculation th, .structure-calculation td { text-align: left; border-bottom: 1px solid var(--hairline); padding: 4px; font-size: 12px; }
-.structure-calculation output { display: block; margin-top: 8px; color: var(--mass); font-weight: 650; }
-.structure-calculation > label { max-width: 250px; }
-@media (min-width: 981px) and (min-height: 600px) {
-  .structure-dialog[open] {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+
+.structure-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 9px;
+}
+
+.structure-fields label:last-child {
+  grid-column: 1 / -1;
+}
+
+.structure-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 250px;
+  overflow: auto;
+  padding-right: 3px;
+}
+
+.structure-route-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.structure-route-actions fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.structure-route-actions legend {
+  padding: 0 4px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+}
+
+.structure-route-actions button {
+  align-self: flex-start;
+}
+
+/* 只读投料与产率弹窗（三段式防裁切） */
+dialog.structure-calculation {
+  width: min(860px, calc(100vw - 28px));
+  max-width: none;
+}
+
+.structure-calc-body {
+  padding: 12px 16px 14px;
+  gap: 10px;
+}
+
+.structure-calc-target {
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-calc-top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 12px;
+  margin-bottom: 10px;
+}
+
+.structure-calc-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.structure-calc-inputs fieldset {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px 9px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.structure-calc-inputs legend {
+  padding: 0 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: var(--font-semibold);
+}
+
+.structure-calculation table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--bg-surface-solid);
+}
+
+.structure-calculation th,
+.structure-calculation td {
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px 8px;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.structure-calculation th {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-weight: var(--font-semibold);
+}
+
+.structure-calc-body > label {
+  max-width: 240px;
+}
+
+/* 矮屏与窄屏自适应 */
+@media (max-height: 640px) {
+  .structure-dialog {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
   }
-  .structure-workspace {
-    flex: 1 1 auto;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
+
+  .structure-header {
+    padding: 8px 14px;
   }
-  .structure-nav { overflow: auto; }
-  .structure-preview, .structure-canvas {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
+
+  .structure-dialog.is-loaded .structure-chrome {
+    padding: 6px 14px;
   }
-  .structure-canvas { flex: 1 1 auto; }
-  .structure-canvas canvas { flex: 1 1 auto; min-height: 0; }
+
+  .structure-nav,
+  .structure-preview,
   .structure-inspector {
+    padding: 8px 10px;
+  }
+
+  .structure-canvas canvas {
+    min-height: 160px;
+  }
+}
+
+@media (max-width: 1060px) and (min-width: 841px) {
+  .structure-workspace {
+    grid-template-columns: minmax(168px, 196px) minmax(0, 1.25fr) minmax(260px, 308px);
+  }
+}
+
+@media (max-width: 840px) {
+  .structure-dialog.is-loaded {
     overflow: auto;
-    overscroll-behavior: contain;
   }
-  .structure-material figure img { height: 70px; }
-  .structure-material .structure-checks {
-    display: grid;
+
+  .structure-workspace {
+    grid-template-columns: minmax(176px, 0.72fr) minmax(0, 1.28fr);
+    grid-template-rows: auto auto;
+    overflow: visible;
+  }
+
+  .structure-inspector {
+    grid-column: 1 / -1;
+    border-inline-start: 0;
+    border-top: 1px solid var(--border-subtle);
+    overflow: visible;
+  }
+
+  .structure-canvas canvas {
+    height: min(46vh, 380px);
+  }
+}
+
+@media (max-width: 600px) {
+  .structure-dialog,
+  dialog.structure-calculation {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .structure-header,
+  .structure-chrome {
+    padding: 9px 11px;
+  }
+
+  .structure-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .structure-nav {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border-subtle);
+    max-height: 220px;
+  }
+
+  .structure-material .structure-checks,
+  .structure-fields,
+  .structure-calc-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .structure-calc-inputs fieldset {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 6px;
   }
-}
-@media (max-width: 980px) {
-  .structure-workspace { grid-template-columns: minmax(160px, .62fr) minmax(0, 1.38fr); }
-  .structure-inspector { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--hairline); }
-}
-@media (max-width: 590px) {
-  .structure-dialog, .structure-calculation { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); padding: 10px; }
-  .structure-workspace { grid-template-columns: minmax(0, 1fr); }
-  .structure-nav { border-right: 0; border-bottom: 1px solid var(--hairline); }
-  .structure-nav ul { max-height: 130px; }
-  .structure-calc-inputs fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -79,25 +79,25 @@ export function createOriginalViewport(selectStructure: (id: string) => void) {
       if (ex < -30 || ey < -30 || sx > width + 30 || sy > height + 30) continue;
       const selected = highlight.has(object.id);
       if (selected || !object.nodes.length) {
-        ctx.fillStyle = '#e8f2ec'; ctx.strokeStyle = '#659785'; ctx.lineWidth = 1;
+        ctx.fillStyle = '#e0f0ff'; ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 1.25;
         ctx.fillRect(sx - 12, sy - 12, ex - sx + 24, ey - sy + 24);
         ctx.strokeRect(sx - 12, sy - 12, ex - sx + 24, ey - sy + 24);
       }
-      ctx.fillStyle = ctx.strokeStyle = '#26382f';
+      ctx.fillStyle = ctx.strokeStyle = '#0f172a';
       for (const bond of object.bonds) strokeBond(bond);
-      ctx.font = clamp(10 * scale, 10, 22) + 'px Segoe UI, Microsoft YaHei UI, sans-serif';
+      ctx.font = clamp(10 * scale, 10, 22) + 'px Inter, Segoe UI, Microsoft YaHei UI, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (const atom of object.nodes) {
         if (!atom.label) continue;
         const [px, py] = show(atom.at);
-        ctx.strokeStyle = selected ? '#e8f2ec' : '#f8faf7'; ctx.lineWidth = 3.2;
+        ctx.strokeStyle = selected ? '#e0f0ff' : '#f8fafc'; ctx.lineWidth = 3.2;
         ctx.strokeText(atom.label, px, py); ctx.fillText(atom.label, px, py);
       }
       if (!object.nodes.length) ctx.fillText('对象 ' + object.id, sx, sy);
     }
     for (const arrow of page.arrows) {
       const [a, b] = show(arrow.start), [c, d] = show(arrow.end);
-      ctx.strokeStyle = highlight.has(arrow.id) ? '#1e6b5b' : '#53675e'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = highlight.has(arrow.id) ? '#007aff' : '#475569'; ctx.lineWidth = 1.6;
       if (!arrow.directed) ctx.setLineDash([4, 3]);
       line(a, b, c, d); ctx.setLineDash([]);
       if (arrow.directed) {
@@ -106,7 +106,7 @@ export function createOriginalViewport(selectStructure: (id: string) => void) {
       }
     }
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.font = clamp(9 * scale, 10, 18) + 'px Segoe UI, Microsoft YaHei UI, sans-serif'; ctx.fillStyle = '#465651';
+    ctx.font = clamp(9 * scale, 10, 18) + 'px Inter, Segoe UI, Microsoft YaHei UI, sans-serif'; ctx.fillStyle = '#334155';
     for (const annotation of page.annotations) { const [a, b] = show(annotation.at); ctx.fillText(annotation.text, a, b); }
   }
 

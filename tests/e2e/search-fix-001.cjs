@@ -266,7 +266,7 @@ async function run(browser, url, channel) {
     assert.equal(await page.locator('#search-input').inputValue(), '合成分页样本');
     assert.equal(await page.locator('#inventory-single-mode').getAttribute('aria-pressed'), 'true');
     await page.locator('#search-input').fill('合成无匹配');
-    assert.match(await page.locator('#search-results').innerText(), /没有匹配/);
+    assert.match(await page.locator('#search-results').innerText(), /未找到匹配|没有匹配/);
     await page.locator('#search-input').fill('');
     assert.equal(await page.locator('[data-search-pager] span').innerText(), '1 / 2');
     checks.push('单项检索关键词、模式、页码保持，主动关键词和清除重置页码');
@@ -314,7 +314,7 @@ async function backupRace(browser, url) {
     });
     await owner.locator('#reaction-name').fill('合成恢复竞态');
     await owner.waitForFunction(() => document.querySelector('#save-status')?.dataset.state === 'saved');
-    await owner.locator('.backup-menu summary').click();
+    await owner.locator('#toolbox-menu > summary').click();
     const downloading = owner.waitForEvent('download');
     await owner.locator('#btn-backup-full-export').click();
     const raw = await fs.readFile(await (await downloading).path(), 'utf8');
@@ -346,6 +346,7 @@ async function backupRace(browser, url) {
     await identities(); await hold(reader);
     assert.equal((await reader.evaluate(() => window.auditHeld)).ids.length, 6);
     const previewer = await context.newPage(); await previewer.goto(url);
+    await previewer.locator('#toolbox-menu > summary').click();
     await previewer.locator('#btn-import').click();
     const wizard = previewer.locator('#import-root [role=dialog]');
     await wizard.locator('#wizard-file').setInputFiles({ name: 'synthetic-preview.csv', mimeType: 'text/csv', buffer: Buffer.from('名称,瓶号\n合成待导入,0100') });

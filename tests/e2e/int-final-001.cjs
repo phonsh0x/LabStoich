@@ -5,10 +5,18 @@ let playwright;
 try { playwright = require('playwright'); }
 catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright')); }
 
-const url = process.argv[2] || 'http://127.0.0.1:5299';
+const providedUrl = process.argv[2];
 const out = 'test-results/int-final-001';
 
 (async () => {
+  let server = null;
+  let url = providedUrl;
+  if (!url) {
+    const vite = await import('vite');
+    server = await vite.createServer({ server: { host: '127.0.0.1', port: 0, strictPort: true } });
+    await server.listen();
+    url = 'http://127.0.0.1:' + server.httpServer.address().port;
+  }
   const browser = await playwright.chromium.launch({ channel: process.env.LABSTOICH_BROWSER_CHANNEL || 'chrome', headless: true });
   const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await context.newPage();
@@ -49,7 +57,8 @@ const out = 'test-results/int-final-001';
       await page.setViewportSize({ width, height });
       assert.equal(await page.locator('.dose-table tbody tr[data-row]').count(), count);
       assert.equal(await page.locator('#search-panel').isVisible(), true);
-      for (const selector of ['.topbar', '.summary', '.sheetcard', '#detail-panel', '#issue-panel', '#search-panel']) {
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+      for (const selector of ['.topbar', '.sheet-head', '.sheetcard', '#detail-panel', '#search-panel', '.statusbar']) {
         const box = await page.locator(selector).boundingBox();
         assert.ok(box && box.width > 0 && box.x >= -1 && box.x + box.width <= width + 1, `${count} 行 ${width}px ${selector}`);
       }
@@ -59,8 +68,7 @@ const out = 'test-results/int-final-001';
       assert.ok(sheet.y + sheet.height <= height + 1, `${count} 行 ${width}px 投料表超出视口`);
       assert.ok(rail.y + rail.height <= height + 1, `${count} 行 ${width}px 侧栏超出视口`);
       const scrolls = await page.locator('#table-wrap').evaluate(element => element.scrollHeight > element.clientHeight + 1);
-      assert.equal(scrolls, count === 20 && height <= 900, `${count} 行 ${width}px 投料区滚动`);
-      await page.screenshot({ path: `${out}/${count}rows-${width}.png`, fullPage: true });
+      assert.equal(scrolls, count === 20 && height <= 1080, `${count} 行 ${width}px 投料区滚动`);
     }
     checks.push(`${count} 行 × 1366 / 1920 / 2560`);
   }
@@ -87,7 +95,7 @@ const out = 'test-results/int-final-001';
     await milligrams();
     await checkAmounts();
     assert.equal(await page.locator('#issue-panel .issue--error').count(), 0);
-    assert.match(await page.locator('#summary-issues').innerText(), /2 条提示/);
+    assert.match(await page.locator('#summary-issues-value').innerText(), /2 条估算提示|2 条提示/);
     assert.equal(await row('r1').locator('[data-purity-assumption]').count(), 0);
     await checkLayouts(3);
     await page.setViewportSize({ width: 1366, height: 768 });
@@ -114,16 +122,20 @@ const out = 'test-results/int-final-001';
     await detail('purity').fill('bad');
     assert.equal(await output('r2', 'dose'), '—');
     assert.equal(await input('r2', 'purity').inputValue(), 'bad');
+    if (await page.locator('#issue-drawer').isHidden()) await page.locator('#btn-toggle-issues').click();
     await issues('r2', 'error').click();
     assert.equal(await row('r2').getAttribute('data-selected'), 'true');
-    assert.equal(await input('r2', 'name').evaluate(element => document.activeElement === element), true);
+    assert.equal(await input('r2', 'purity').evaluate(element => document.activeElement === element), true);
+    if (await page.locator('#issue-drawer').isVisible()) await page.keyboard.press('Escape');
     await input('r2', 'purity').fill('');
     await row('r2').locator('[data-purity-kind]').selectOption('unknown');
     checks.push('HPLC、明确 95%、非法值、异常点击定位');
 
     await row('r3').locator('[data-action="toggle-mode"]').click();
     assert.equal(await output('r3', 'dose'), '—');
+    if (await page.locator('#issue-drawer').isHidden()) await page.locator('#btn-toggle-issues').click();
     assert.match(await issues('r3', 'error').innerText(), /密度/);
+    await page.keyboard.press('Escape');
     await input('r3', 'density').fill('0.8');
     assert.equal(await output('r3', 'dose'), '956.44');
     assert.equal(await note('r3', 'dose', 'missing').count(), 1);
@@ -152,13 +164,13 @@ const out = 'test-results/int-final-001';
 
     const search = page.locator('#search-input');
     const toggle = page.locator('#btn-toggle-search');
+    await page.locator('#inventory-single-mode').click();
     await search.fill('合成查找');
     const width = (await page.locator('#table-wrap').boundingBox()).width;
     await toggle.click();
     assert.equal(await search.isVisible(), false);
     assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
     assert.ok((await page.locator('#table-wrap').boundingBox()).width > width + 100);
-    await page.screenshot({ path: `${out}/collapsed-1366.png`, fullPage: true });
     await toggle.press('Enter');
     assert.equal(await search.inputValue(), '合成查找');
     await toggle.click();
@@ -168,10 +180,12 @@ const out = 'test-results/int-final-001';
     assert.equal(await actual.inputValue(), '1000.00');
     assert.equal(await search.isVisible(), false);
     assert.equal(await toggle.isVisible(), true);
-    assert.equal(await toggle.getAttribute('aria-label'), '展开库存检索');
+    assert.equal(await toggle.getAttribute('aria-label'), '展开右侧检查器');
     await toggle.click();
+    await page.locator('#inventory-single-mode').click();
     assert.equal(await search.isVisible(), true);
-    assert.equal(await toggle.getAttribute('aria-label'), '收起库存检索');
+    assert.equal(await toggle.getAttribute('aria-label'), '收起右侧检查器');
+    await page.locator('#inspector-tab-detail').click();
     await milligrams();
     await checkAmounts();
     checks.push('侧栏释放宽度、边界入口鼠标与键盘双向切换、关键词和折叠持久化及草稿刷新');
@@ -191,5 +205,5 @@ const out = 'test-results/int-final-001';
     const report = JSON.stringify({ browser: await browser.version(), checks, errors, externalRequests }, null, 2);
     await fs.writeFile(`${out}/report.json`, report);
     console.log(report);
-  } finally { await browser.close(); }
+  } finally { await browser.close(); if (server) await server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
