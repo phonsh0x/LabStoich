@@ -19,7 +19,8 @@ function readIon(form: FormData, id: string, prefix = ''): IonDefinition {
 interface MassActions {
   load: CompoundLoader;
   rows: () => { label: string; formula?: string; compoundId?: string | undefined }[];
-  applyAverage: (average: number, formula: string) => void;
+  averageTargets: () => { choices: [string, string][]; defaultTarget: string };
+  applyAverage: (average: number, formula: string, target: string) => Promise<string>;
   applyNotes: (text: string) => Promise<void>;
 }
 export function openMassSpectrum(actions: MassActions, exit: () => void) {
@@ -87,8 +88,36 @@ export function openMassSpectrum(actions: MassActions, exit: () => void) {
         }
       }
       const buttons: HTMLElement[] = [];
-      if (parsed?.average != null) buttons.push(button('应用平均摩尔质量…', () => actions.applyAverage(parsed.average!, name)));
-      if (result.length) buttons.push(button('关联质谱结果到实验备注…', () => void actions.applyNotes(result.join('\n')).catch(catalogError)));
+      if (parsed?.average != null) {
+        const { choices, defaultTarget } = actions.averageTargets();
+        const targetSelect = node('select');
+        targetSelect.name = 'applyTarget';
+        targetSelect.className = 'select select--small';
+        targetSelect.setAttribute('aria-label', '摩尔质量填入目标');
+        for (const [id, text] of choices) targetSelect.add(new Option(text, id));
+        targetSelect.value = defaultTarget;
+        targetSelect.addEventListener('input', event => event.stopPropagation());
+        targetSelect.addEventListener('change', event => event.stopPropagation());
+        const applyBtn = button('填入平均摩尔质量', () => {
+          applyBtn.disabled = true;
+          void actions.applyAverage(parsed.average!, name, targetSelect.value)
+            .then(msg => { dialog.error.textContent = msg; })
+            .catch(catalogError)
+            .finally(() => { applyBtn.disabled = false; });
+        });
+        applyBtn.className = 'btn btn--small btn--primary';
+        buttons.push(targetSelect, applyBtn);
+      }
+      if (result.length) {
+        const noteBtn = button('关联质谱结果到实验备注', () => {
+          noteBtn.disabled = true;
+          void actions.applyNotes(result.join('\n'))
+            .then(() => { dialog.error.textContent = '已追加质谱结果到当前实验备注'; })
+            .catch(catalogError)
+            .finally(() => { noteBtn.disabled = false; });
+        });
+        buttons.push(noteBtn);
+      }
       return { text: [...lines, ...result].join('\n'), actions: buttons };
     }, '分子式支持水合物、盐型与 [13C] 等同位素。填写分子式时使用其精确质量。加合表示以中性分子为基准。');
     ionSelection();

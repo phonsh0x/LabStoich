@@ -9,8 +9,9 @@ const sourceLabel = {
 const stereoLabel = { interpreted: '已读取部分或全部图示构型', ambiguous: '构型不完整或需复核', 'none-detected': '未检出立体标记', unavailable: '待核对' };
 const identityLabel = { candidate: '结构身份候选', 'user-reviewed': '人工复核图示身份', withheld: '身份待核对' };
 
+export type CommitFeedback = string | (() => string | { text: string; failure?: boolean });
 export interface MaterialViewActions {
-  commit(action: () => void, message: string): void;
+  commit(action: () => void, message: CommitFeedback): void;
   unsaved(): void;
   catalog(): Promise<readonly CatalogSelection[]>;
   revokeOnExit(url: string): void;
@@ -53,10 +54,17 @@ export function renderMaterial(session: StructureImportSession, id: string, acti
   metric('身份', identityLabel[decision.review.identity]);
   view.append(display);
 
+  const hasHardBlock = Boolean(effective.conflict || effective.average === null || (!effective.formula && !decision.correction?.massOnly));
+  const isReady = !decision.excluded && !hasHardBlock
+    && decision.review.composition !== 'pending' && decision.review.mass === 'confirmed' && decision.review.form === 'confirmed';
+
   const diagnostics = node('ul');
-  diagnostics.className = 'structure-diagnostics';
+  diagnostics.className = hasHardBlock ? 'structure-diagnostics is-error' : 'structure-diagnostics';
   for (const warning of [effective.conflict, ...evidence.issues, ...evidence.representation?.notices ?? []].filter(Boolean)) {
     diagnostics.append(node('li', warning!));
+  }
+  if (hasHardBlock && !diagnostics.childNodes.length) {
+    diagnostics.append(node('li', '缺少可用的分子式或平均摩尔质量，请补全修正或关联化合物库。'));
   }
   if (diagnostics.childNodes.length) view.append(diagnostics);
 
@@ -69,35 +77,37 @@ export function renderMaterial(session: StructureImportSession, id: string, acti
     node('p', '结构编码 ' + (evidence.identity ?? '留空')));
   if (decision.catalog) original.append(node('p', sourceLabel[decision.catalog.origin] + ' · ' + decision.catalog.compound.preferredName + ' · '
     + decision.catalog.compound.dataSources.map(source => source.reference).join(' / ')));
-  if (decision.correction) original.append(node('p', '人工修正依据 ' + decision.correction.reference));
+  if (decision.correction?.reference) original.append(node('p', '人工修正备注 ' + decision.correction.reference));
   original.open = Boolean(evidence.representation?.notices.length);
   view.append(original);
 
-  const confirmation = node('form');
-  confirmation.setAttribute('aria-label', '材料确认');
   const checkbox = (key: string, label: string, checked: boolean, disabled = false) => {
     const row = node('label', label), input = node('input');
     input.type = 'checkbox'; input.name = key; input.checked = checked; input.disabled = disabled;
     row.prepend(input); return row;
   };
-  const marks = node('fieldset');
-  marks.className = 'structure-checks';
-  marks.append(node('legend', '分层确认'),
-    checkbox('composition', '确认组成或明确只有质量依据', decision.review.composition !== 'pending'),
-    checkbox('mass', '确认平均摩尔质量用于计量', decision.review.mass === 'confirmed', effective.average === null),
-    checkbox('form', '确认实际化合物形态', decision.review.form === 'confirmed'),
-    checkbox('identity', '复核图示结构身份', decision.review.identity === 'user-reviewed', !effective.canReviewIdentity));
-  const confirm = node('button', '保存材料确认');
-  confirm.type = 'submit'; confirm.className = 'btn btn--primary btn--small';
-  confirmation.oninput = actions.unsaved;
-  confirmation.onsubmit = event => {
-    event.preventDefault();
-    const fields = new FormData(confirmation);
-    actions.commit(() => session.confirmMaterial(id, { composition: fields.has('composition'), mass: fields.has('mass'),
-      form: fields.has('form'), identity: fields.has('identity') }), '已更新材料确认。');
-  };
-  confirmation.append(marks, confirm);
-  view.append(confirmation);
+  if (decision.excluded) {
+    const excludedNote = node('p', '当前对象已标记为暂不参与计算。');
+    excludedNote.className = 'structure-hint';
+    view.append(excludedNote);
+  } else if (hasHardBlock) {
+    const blockNote = node('p', '此结构存在冲突或识别缺失，请先在下方补全修正或关联化合物库后方可用于计算。');
+    blockNote.className = 'structure-block-note';
+    view.append(blockNote);
+  } else if (!isReady) {
+    const reviewBar = node('div');
+    reviewBar.className = 'structure-controls';
+    const confirmOne = button('确认可用于计量', () => actions.commit(() => session.confirmMaterial(id, {
+      composition: true, mass: true, form: true, identity: decision.review.identity === 'user-reviewed',
+    }), '已确认该结构可用于计量。'));
+    confirmOne.className = 'btn btn--primary btn--small';
+    reviewBar.append(confirmOne);
+    view.append(reviewBar);
+  } else {
+    const readyNote = node('p', '已就绪 · 可直接用于步骤投料与产率计算');
+    readyNote.className = 'structure-ready';
+    view.append(readyNote);
+  }
 
   const correction = node('details'), form = node('form'), saved = decision.correction;
   form.setAttribute('aria-label', '化合物修正');
@@ -110,12 +120,12 @@ export function renderMaterial(session: StructureImportSession, id: string, acti
     { key: 'salt', label: '实际盐型', value: saved?.form.salt ?? '' },
     { key: 'hydrate', label: '水合物', value: saved?.form.hydrate ?? '' },
     { key: 'solvate', label: '溶剂化物', value: saved?.form.solvate ?? '' },
-    { key: 'reference', label: '修正依据', value: saved?.reference ?? '' },
+    { key: 'reference', label: '修正备注（选填）', value: saved?.reference ?? '' },
   ]);
-  const save = node('button', '暂存修正');
+  const save = node('button', '保存修正');
   save.type = 'submit'; save.className = 'btn btn--primary btn--small';
   const controls = node('div'); controls.className = 'structure-controls';
-  controls.append(save, button('撤销临时修正', () => actions.commit(() => session.undo(id), '已恢复原始导入候选并清除该对象的临时确认。')));
+  controls.append(save, button('撤销临时修正', () => actions.commit(() => session.undo(id), '已恢复原始导入状态。')));
   form.append(fields, checkbox('massOnly', '仅有可靠质量依据，组成暂留空', saved?.massOnly === true), controls);
   form.oninput = actions.unsaved;
   form.onsubmit = event => {
@@ -123,14 +133,19 @@ export function renderMaterial(session: StructureImportSession, id: string, acti
     const data = new FormData(form);
     actions.commit(() => session.correct(id, { name: value(data, 'name'), formula: value(data, 'formula'),
       mass: optionalNumber(data, 'mass', '平均摩尔质量') ?? null, reference: value(data, 'reference'), massOnly: data.has('massOnly'),
-      form: { salt: value(data, 'salt'), hydrate: value(data, 'hydrate'), solvate: value(data, 'solvate') } }), '已暂存修正，请核对分层确认。');
+      form: { salt: value(data, 'salt'), hydrate: value(data, 'hydrate'), solvate: value(data, 'solvate') } }), () => {
+      const after = session.values(id);
+      if (after.conflict) return { text: after.conflict, failure: true };
+      if (after.average === null) return { text: '已保存修正，但仍缺少可用平均摩尔质量，请补全分子式或手动质量。', failure: true };
+      return { text: '已保存修正并确认可用于计量。' };
+    });
   };
   correction.append(node('summary', '人工补全与修正'), form);
-  correction.open = Boolean(saved || evidence.status === 'unresolved' || evidence.status === 'formula-only');
+  correction.open = Boolean(saved || hasHardBlock);
   view.append(correction);
   view.append(catalogPicker(session, id, actions),
     button(decision.excluded ? '恢复参与计算候选' : '标记暂不参与计算', () => actions.commit(
-      () => session.exclude(id, !decision.excluded), decision.excluded ? '已恢复候选，仍需确认。' : '当前对象已排除。')));
+      () => session.exclude(id, !decision.excluded), decision.excluded ? '已恢复参与计算候选。' : '当前对象已排除。')));
   return view;
 }
 
@@ -162,7 +177,12 @@ function catalogPicker(session: StructureImportSession, id: string, actions: Mat
       const confirm = button('确认关联所选库候选', () => {
         const entry = selected();
         if (!entry) { status.textContent = '请先选择一个明确的库候选。'; return; }
-        actions.commit(() => session.selectCatalog(id, entry), '已关联库候选，请核对组成和实际化合物形态。');
+        actions.commit(() => session.selectCatalog(id, entry), () => {
+          const after = session.values(id);
+          if (after.conflict) return { text: after.conflict, failure: true };
+          if (after.average === null) return { text: '已关联库候选，但仍缺少可用平均摩尔质量，请补全修正。', failure: true };
+          return { text: '已关联库候选并确认可用于计量。' };
+        });
       });
       confirm.disabled = true;
       input.oninput = () => {

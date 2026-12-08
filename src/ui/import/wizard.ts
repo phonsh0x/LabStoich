@@ -3,9 +3,24 @@ import { importFields } from '../../import/preview-types';
 import { checkFieldMapping, previewImport, recommendFieldMapping } from '../../import/preview';
 import type { ImportCommitFailure, ImportCommitReceipt, ImportCommitRequest, ImportPreparationSummary, ImportResult } from '../../import/commit-types';
 import type { CsvEncoding, ParsedSheet, ParsedWorkbook, WorkbookParseResult } from '../../import/types';
-import { openImportAccess } from './access';
+import { createInventoryRepository } from '../../storage/inventory-repository';
+import { openImportAccess, workbenchDatabaseName } from './access';
 import { confirmRowDecision, decisionLabel, renderImportFailure, renderImportReceipt, renderRowDecision } from './review-view';
 import { escapeHtml, fieldLabel, formatBytes, locationOriginLabels, rowStatusLabels, severityLabels } from './field-labels';
+import {
+  analyzeQuickPreview,
+  applyBackfillUpdates,
+  buildAiBackfillPrompt,
+  buildQuickMapping,
+  inspectBatchMissing,
+  matchBatchWithCatalog,
+  parseAiBackfillInput,
+  pickBestHeaderRow,
+  type AiBackfillParseResult,
+  type BackfillUpdate,
+  type BatchMissingReport,
+  type QuickPreviewPlan,
+} from './quick-import';
 
 export interface ImportWizardOptions {
   readonly onClose?: (message: string | null) => void;
@@ -13,6 +28,7 @@ export interface ImportWizardOptions {
 }
 
 type StepNumber = 1 | 2 | 3 | 4 | 5;
+type WizardMode = 'quick' | 'detailed';
 type ParseStatus = 'idle' | 'parsing' | 'ready' | 'failed' | 'cancelled';
 type PreviewStatus = 'idle' | 'loading' | 'ready' | 'failed';
 type FilterKind = 'all' | 'error' | 'warning' | 'review' | 'duplicate';
@@ -61,6 +77,11 @@ const STEPS: readonly { readonly title: string; readonly hint: string }[] = [
   { title: '字段映射', hint: '对齐 LabStoich 字段' },
   { title: '预览与校验', hint: '逐条核对异常' },
   { title: '确认统计', hint: '核对后提交' },
+];
+
+const QUICK_STEPS: readonly { readonly title: string; readonly hint: string }[] = [
+  { title: '选择文件并导入', hint: '自动识别 · 一屏确认' },
+  { title: '缺失体检与补全', hint: '内置库 / AI 离线补全' },
 ];
 
 const PAGE_SIZE = 50;
@@ -147,6 +168,20 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   let revisionReadInProgress = false;
   let visibleRows: readonly string[] = [];
 
+  // 极速导入默认模式与导后缺失体检状态
+  let mode: WizardMode = 'quick';
+  let quickPlan: QuickPreviewPlan | null = null;
+  let quickSkipDuplicates = true;
+  let quickMappingOpen = false;
+  let quickHealth: BatchMissingReport | null = null;
+  let quickHealthLoading = false;
+  let quickHealthNotice: string | null = null;
+  let quickCatalogMatches: readonly BackfillUpdate[] | null = null;
+  let quickCatalogLoading = false;
+  let quickAiPasteText = '';
+  let quickAiParsed: AiBackfillParseResult | null = null;
+  let quickCopyStatus: string | null = null;
+
   const state: WizardState = {
     step: 1,
     parseStatus: 'idle',
@@ -184,11 +219,14 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
               <h2 id="wizard-title" class="wizard-title">导入试剂库存</h2>
               ${modeBadgeHtml}
             </div>
-            <p class="wizard-sub">选择 .xlsx 或 .csv 文件，逐表确认字段映射，核对库存比对结果与每行处理决定。</p>
+            <p class="wizard-sub" id="wizard-subtitle">选择 .xlsx 或 .csv 文件，自动识别字段并一键导入，完成后自动体检并离线补全缺失物性。</p>
           </div>
-          <button type="button" class="btn btn--small btn--ghost btn--icon wizard-close" data-action="close" aria-label="关闭导入向导" title="关闭（Esc）">
-            <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
-          </button>
+          <div class="wizard-head-actions">
+            <button type="button" class="btn btn--small btn--ghost wizard-mode-switch" id="wizard-mode-switch" data-action="switch-detailed">切换逐条核对模式</button>
+            <button type="button" class="btn btn--small btn--ghost btn--icon wizard-close" data-action="close" aria-label="关闭导入向导" title="关闭（Esc）">
+              <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+            </button>
+          </div>
         </header>
         <p class="wizard-demo-notice" data-tone="${noticeTone}">${escapeHtml(writeBlockText ?? (access.isolated
           ? '隔离验收模式 · 提交只写入专用测试数据库。'
@@ -200,7 +238,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
           <div class="wizard-actions">
             <button type="button" class="btn btn--small btn--ghost" data-action="cancel">取消导入</button>
             <button type="button" class="btn btn--small" data-action="prev">上一步</button>
-            <button type="button" class="btn btn--small btn--primary" data-action="next">下一步</button>
+            <button type="button" class="btn btn--small btn--primary" id="wizard-primary-btn" data-action="next">下一步</button>
           </div>
         </footer>
       </section>
@@ -211,6 +249,8 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   const bodyEl = root.querySelector<HTMLElement>('#wizard-body');
   const stepperEl = root.querySelector<HTMLElement>('#wizard-stepper');
   const footNoteEl = root.querySelector<HTMLElement>('#wizard-footnote');
+  const subtitleEl = root.querySelector<HTMLElement>('#wizard-subtitle');
+  const modeSwitchEl = root.querySelector<HTMLButtonElement>('#wizard-mode-switch');
   if (!backdropEl || !dialogCandidate || !bodyEl || !stepperEl || !footNoteEl) {
     root.innerHTML = '';
     return;
@@ -256,6 +296,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     reviewed = null;
     prepared = null;
     commitError = null;
+    quickPlan = null;
     state.page = 1;
     state.openRowKey = null;
   };
@@ -318,7 +359,36 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     return null;
   };
 
+  const renderHeaderMode = (): void => {
+    if (subtitleEl) {
+      subtitleEl.textContent = mode === 'quick'
+        ? '选择 .xlsx 或 .csv 文件，自动识别字段并一键导入，完成后自动体检并离线补全缺失物性。'
+        : '选择 .xlsx 或 .csv 文件，逐表确认字段映射，核对库存比对结果与每行处理决定。';
+    }
+    if (modeSwitchEl) {
+      modeSwitchEl.hidden = outcome !== null;
+      modeSwitchEl.disabled = busy;
+      modeSwitchEl.dataset.action = mode === 'quick' ? 'switch-detailed' : 'switch-quick';
+      modeSwitchEl.textContent = mode === 'quick' ? '切换逐条核对模式' : '返回极速导入';
+    }
+  };
+
   const renderStepper = (): void => {
+    renderHeaderMode();
+    if (mode === 'quick') {
+      const currentQuick = outcome ? 2 : 1;
+      stepperEl.classList.add('stepper--quick');
+      stepperEl.innerHTML = QUICK_STEPS.map((step, index) => {
+        const number = index + 1;
+        const status = number === currentQuick ? 'step--current' : number < currentQuick ? 'step--done' : '';
+        return `<li class="step ${status}"${number === currentQuick ? ' aria-current="step"' : ''}>
+          <span class="step-btn"><span class="step-index">${number}</span>
+          <span class="step-text"><span class="step-name">${escapeHtml(step.title)}</span><span class="step-hint">${escapeHtml(step.hint)}</span></span></span>
+        </li>`;
+      }).join('');
+      return;
+    }
+    stepperEl.classList.remove('stepper--quick');
     stepperEl.innerHTML = STEPS.map((step, index) => {
       const number = index + 1;
       const status = number === state.step ? 'step--current' : number < state.step ? 'step--done' : '';
@@ -333,7 +403,30 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     footNoteEl.textContent = state.footNote ?? '';
     const cancel = dialogEl.querySelector<HTMLButtonElement>('[data-action="cancel"]');
     const prev = dialogEl.querySelector<HTMLButtonElement>('[data-action="prev"]');
-    const next = dialogEl.querySelector<HTMLButtonElement>('[data-action="next"]');
+    const next = dialogEl.querySelector<HTMLButtonElement>('#wizard-primary-btn');
+
+    if (mode === 'quick') {
+      if (cancel) cancel.hidden = outcome !== null;
+      if (prev) prev.hidden = true;
+      if (next) {
+        if (outcome) {
+          next.dataset.action = 'quick-done';
+          next.textContent = '完成并关闭';
+          next.disabled = busy;
+        } else {
+          next.dataset.action = 'quick-commit';
+          const block = access.writeBlock();
+          next.textContent = busy
+            ? '正在导入…'
+            : block
+              ? '当前页面仅可预览'
+              : '确认导入本地库';
+          next.disabled = busy || !access.canWrite || !quickPlan || quickPlan.importableCount === 0;
+        }
+      }
+      return;
+    }
+
     const nextLabel = outcome || state.step === 5 ? '关闭' : state.step === 4 ? '核对并准备提交' : '下一步';
     if (cancel) {
       cancel.hidden = outcome !== null;
@@ -344,6 +437,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       prev.textContent = '上一步';
     }
     if (next) {
+      next.dataset.action = 'next';
       next.textContent = nextLabel;
       next.disabled = busy || (state.step !== 5 && canAdvance() !== null);
     }
@@ -710,7 +804,309 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     </div>`;
   };
 
+  const formatPatchSummary = (update: BackfillUpdate): string => {
+    const parts: string[] = [];
+    if (update.patch.mw !== undefined) parts.push(`MW ${update.patch.mw}`);
+    if (update.patch.cas !== undefined) parts.push(`CAS ${update.patch.cas}`);
+    if (update.patch.density !== undefined) parts.push(`密度 ${update.patch.density.value} g/mL`);
+    return parts.join(' · ');
+  };
+
+  const renderQuickMappingDetails = (): string => {
+    if (!state.workbook || state.sheets.length === 0) return '';
+    const chosen = selectedSheets();
+    const active = chosen.find((item) => item.sheet.sheetId === state.activeSheetId) ?? chosen[0] ?? state.sheets[0];
+    if (!active) return '';
+    state.activeSheetId = active.sheet.sheetId;
+    const totalMapped = chosen.reduce((sum, item) => sum + item.mapping.columns.length, 0);
+
+    const sheetBar = state.sheets.length > 1
+      ? `<div class="quick-sheet-bar">${state.sheets.map((item) =>
+          `<label class="quick-sheet-chip">
+            <input type="checkbox" data-sheet="${escapeHtml(item.sheet.sheetId)}" ${item.selected ? 'checked' : ''}>
+            <button type="button" class="quick-sheet-name${item.sheet.sheetId === active.sheet.sheetId ? ' is-active' : ''}" data-sheet-tab="${escapeHtml(item.sheet.sheetId)}">${escapeHtml(sheetDisplayName(item.sheet))} (${item.sheet.rowCount}行)</button>
+          </label>`).join('')}</div>`
+      : '';
+
+    const headerCells = new Map<number, string | null>();
+    for (const row of active.sheet.rows) {
+      if (row.rowNumber !== active.headerRow) continue;
+      for (const cell of row.cells) headerCells.set(cell.columnIndex, cell.displayText);
+    }
+    const dataCells = new Map<number, string | null>();
+    for (const row of active.sheet.rows) {
+      if (row.rowNumber < active.firstDataRow) continue;
+      for (const cell of row.cells) if (!dataCells.has(cell.columnIndex)) dataCells.set(cell.columnIndex, cell.displayText);
+      if (dataCells.size > 0) break;
+    }
+    const columns = [...headerCells.keys()].sort((left, right) => left - right);
+    const mappedByColumn = new Map(active.mapping.columns.map((column) => [column.columnIndex, column.target]));
+    const rowsHtml = columns.map((column) => {
+      const target = mappedByColumn.get(column);
+      const options = ['<option value="">— 忽略 —</option>', ...importFields.map((field) =>
+        `<option value="${field}" ${field === target ? 'selected' : ''}>${escapeHtml(fieldLabel(field))}</option>`)].join('');
+      return `<tr>
+        <td>${escapeHtml(headerCells.get(column) ?? `第 ${column} 列`)}</td>
+        <td><span class="field-sample" title="${escapeHtml(dataCells.get(column) ?? '—')}">${escapeHtml(dataCells.get(column) ?? '—')}</span></td>
+        <td><select class="select select--cell" data-map="${escapeHtml(active.sheet.sheetId)}:${column}">${options}</select></td>
+      </tr>`;
+    }).join('');
+
+    return `<details class="quick-mapping-details" data-quick-mapping ${quickMappingOpen ? 'open' : ''}>
+      <summary>查看/调整字段对应（已识别 ${totalMapped} 列 · ${chosen.length} 个工作表）</summary>
+      <div class="quick-mapping-body">
+        ${sheetBar}
+        <div class="quick-mapping-bar">
+          <label class="field-inline"><span>表头行</span><input class="cell-input cell-input--num quick-row-num" type="number" min="1" max="${maxRowOf(active.sheet)}" value="${active.headerRow}" data-header="${escapeHtml(active.sheet.sheetId)}"></label>
+          <label class="field-inline"><input type="checkbox" data-mw-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.averageMolarMassUnit ? 'checked' : ''}><span>MW 默认 g/mol</span></label>
+          <label class="field-inline"><input type="checkbox" data-density-unit="${escapeHtml(active.sheet.sheetId)}" ${active.mapping.densityUnit ? 'checked' : ''}><span>密度默认 g/mL</span></label>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead><tr><th>原始列名</th><th>首行示例</th><th>对应字段</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    </details>`;
+  };
+
+  const renderQuickStep1 = (): string => {
+    const info = state.fileInfo;
+    const statusClass = state.parseStatus === 'parsing' ? 'file-status--busy'
+      : state.parseStatus === 'ready' ? 'file-status--ok'
+        : state.parseStatus === 'failed' || state.parseStatus === 'cancelled' ? 'file-status--error' : '';
+    const statusText = state.parseStatus === 'idle' ? '尚未选择文件'
+      : state.parseStatus === 'parsing' ? '正在解析…'
+        : state.parseStatus === 'ready' ? '解析完成'
+          : state.parseStatus === 'cancelled' ? '已取消解析'
+            : '解析失败';
+    const actions = state.parseStatus === 'parsing'
+      ? '<button type="button" class="btn btn--small" data-action="cancel-parse">取消解析</button>'
+      : '<button type="button" class="btn btn--small btn--primary" data-action="pick-file"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg><span>选择本地表格</span></button>';
+
+    const fileMeta = info
+      ? `<div class="file-card ${state.parseStatus === 'failed' ? 'file-card--error' : ''}">
+          <span class="file-icon" aria-hidden="true">${escapeHtml(info.extension.replace('.', '').toUpperCase())}</span>
+          <div class="file-meta">
+            <p class="file-name">${escapeHtml(info.name)}</p>
+            <p class="file-note">${formatBytes(info.size)} · ${escapeHtml(info.extension)}${state.workbook ? ` · ${state.workbook.sheets.length} 个工作表` : ''}</p>
+          </div>
+          <span class="file-status ${statusClass}">${escapeHtml(statusText)}</span>
+        </div>`
+      : '';
+
+    const mappingErr = state.parseStatus === 'ready' ? (selectionProblem() ?? mappingConflict()) : null;
+    let summaryHtml = '';
+    if (state.parseStatus === 'ready') {
+      if (mappingErr) {
+        quickMappingOpen = true;
+        summaryHtml = `<section class="quick-summary-card quick-summary-card--warn">
+          <p class="quick-summary-headline">${escapeHtml(mappingErr)}</p>
+          <p class="quick-summary-sub">请展开下方「查看/调整字段对应」确认工作表或指定试剂名称列，确认后将自动重新统计。</p>
+          ${renderQuickMappingDetails()}
+        </section>`;
+      } else if (state.previewStatus === 'loading') {
+        summaryHtml = `<section class="quick-summary-card">
+          <p class="quick-summary-headline">正在自动识别字段并统计可导入试剂…</p>
+        </section>`;
+      } else if (state.previewStatus === 'failed') {
+        summaryHtml = `<section class="quick-summary-card quick-summary-card--warn">
+          <p class="quick-summary-headline">自动预览失败</p>
+          <ul class="parse-issues">${state.previewIssues.map((issue) => `<li>${escapeHtml(issue.message)}</li>`).join('')}</ul>
+          <button type="button" class="btn btn--small" data-action="refresh-preview">重试自动识别</button>
+        </section>`;
+      } else if (quickPlan) {
+        const skips: string[] = [];
+        if (quickPlan.skippedBlankCount > 0) skips.push(`已自动跳过 ${quickPlan.skippedBlankCount} 个空行`);
+        if (quickPlan.skippedInvalidCount > 0) skips.push(`${quickPlan.skippedInvalidCount} 条缺品名无法导入`);
+        if (quickPlan.duplicateCount > 0 && quickSkipDuplicates) skips.push(`跳过 ${quickPlan.skippedDuplicateCount} 条疑似重复`);
+        const skipNote = skips.length > 0 ? `（${skips.join(' / ')}）` : '（未发现空行或无效行）';
+        const dupControl = quickPlan.duplicateCount > 0
+          ? `<label class="quick-dup-opt">
+              <input type="checkbox" data-quick-skip-dup ${quickSkipDuplicates ? 'checked' : ''}>
+              <span>发现 <strong>${quickPlan.duplicateCount}</strong> 条疑似重复记录，自动跳过重复（取消勾选则保留为独立库存瓶，或<button type="button" class="quick-link-btn" data-action="switch-detailed">切换逐条核对</button>）</span>
+            </label>`
+          : '';
+        summaryHtml = `<section class="quick-summary-card" data-quick-summary>
+          <div class="quick-summary-top">
+            <p class="quick-summary-headline">识别到 <strong>${quickPlan.importableCount}</strong> 条可导入试剂<span class="quick-summary-skip">${escapeHtml(skipNote)}</span></p>
+            <span class="badge ${quickPlan.importableCount > 0 ? 'badge--ok' : 'badge--warn'}">${quickPlan.importableCount > 0 ? '可直接入库' : '无可导入行'}</span>
+          </div>
+          <p class="quick-summary-sub">有啥填啥，空行与缺品名行已自动跳过；导入完成后立即进入「缺失数据体检与补全」。</p>
+          ${dupControl}
+          ${renderQuickMappingDetails()}
+        </section>`;
+      }
+    }
+
+    const parseIssues = state.parseIssues.length > 0 && state.parseStatus === 'failed'
+      ? `<ul class="parse-issues">${state.parseIssues.slice(0, 6).map((issue) => `<li><strong>${escapeHtml(severityLabels[issue.severity])}</strong> ${escapeHtml(issue.message)}</li>`).join('')}</ul>`
+      : '';
+
+    return `<div class="wizard-step quick-step">
+      <div class="quick-upload-row">
+        <div class="dropzone quick-dropzone" data-dropzone>
+          <span class="dropzone-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg></span>
+          <div class="quick-dropzone-text">
+            <p class="dropzone-title">拖入试剂库存表（.xlsx / .csv），或点击选择文件</p>
+            <p class="dropzone-note">全程本机离线解析，自动识别表头与字段，静默跳过空行（上限 20 MiB）。</p>
+          </div>
+          ${actions}
+        </div>
+        <div class="quick-file-tools">
+          <label class="field-inline"><span>CSV 编码</span>
+            <select class="select select--small" data-encoding ${state.parseStatus === 'parsing' ? 'disabled' : ''}>
+              ${[['utf-8', 'UTF-8'], ['gb18030', 'GB18030'], ['gbk', 'GBK']].map(([value, label]) =>
+                `<option value="${value}" ${csvEncoding === value ? 'selected' : ''}>${label}</option>`).join('')}
+            </select>
+          </label>
+          ${access.latestReceiptKey() ? '<button type="button" class="btn btn--small btn--ghost" data-action="recover-receipt">查询最近回执</button>' : ''}
+        </div>
+      </div>
+      ${fileMeta}
+      ${commitError ? renderImportFailure(commitError) : ''}
+      ${state.notice ? `<p class="wizard-notice" role="status">${escapeHtml(state.notice)}</p>` : ''}
+      ${state.parseNote ? `<p class="wizard-notice">${escapeHtml(state.parseNote)}</p>` : ''}
+      ${parseIssues}
+      ${summaryHtml}
+      <input id="wizard-file" type="file" accept=".xlsx,.csv" hidden>
+    </div>`;
+  };
+
+  const renderQuickStep2 = (): string => {
+    if (!outcome) return '';
+    const { counts } = outcome;
+    const title = outcome.status === 'already-imported' ? '已恢复原提交回执' : access.isolated ? '测试库存已提交' : '本地库存导入完成';
+    const blockReason = access.writeBlock();
+
+    let healthHtml = '';
+    if (quickHealthLoading) {
+      healthHtml = '<section class="quick-health-card"><p class="quick-summary-headline">正在体检本批导入试剂的缺失物性…</p></section>';
+    } else if (quickHealth) {
+      const missingItems = quickHealth.items.filter((item) => item.missingMw || item.missingCas || item.missingDensity);
+      const missingListHtml = missingItems.length > 0
+        ? `<details class="quick-missing-details">
+            <summary>展开查看缺失项试剂列表（共 ${missingItems.length} 条）</summary>
+            <ul class="quick-missing-list">${missingItems.slice(0, 80).map((item) => {
+              const tags = [
+                item.missingMw ? '<span class="badge badge--warn">缺 MW</span>' : '',
+                item.missingCas ? '<span class="badge badge--neutral">缺 CAS</span>' : '',
+                item.missingDensity ? '<span class="badge badge--neutral">缺密度</span>' : '',
+              ].filter(Boolean).join('');
+              return `<li><span class="quick-missing-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span><span class="quick-missing-tags">${tags}</span></li>`;
+            }).join('')}${missingItems.length > 80 ? `<li class="quick-missing-more">仅展示前 80 条（共 ${missingItems.length} 条）</li>` : ''}</ul>
+          </details>`
+        : '';
+
+      const catalogPreviewHtml = quickCatalogMatches !== null
+        ? quickCatalogMatches.length === 0
+          ? '<p class="quick-inline-note">内置 1,888 化合物库中未找到新的高置信度可补全项（仅精确 CAS / 唯一品名匹配且不覆盖已有值）。</p>'
+          : `<div class="quick-backfill-preview" data-catalog-preview>
+              <div class="quick-backfill-preview-head">
+                <span>可补全 <strong>${quickCatalogMatches.length}</strong> 条（只填空项，绝不覆盖原表已有值）</span>
+                <button type="button" class="btn btn--small btn--primary" data-action="quick-catalog-apply" ${!access.canWrite || busy ? 'disabled' : ''}>一键写入补全</button>
+              </div>
+              <ul class="quick-backfill-list">${quickCatalogMatches.slice(0, 8).map((item) =>
+                `<li><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(formatPatchSummary(item))}</span></li>`).join('')}${quickCatalogMatches.length > 8 ? `<li><span>其余 ${quickCatalogMatches.length - 8} 条将一并写入…</span></li>` : ''}</ul>
+            </div>`
+        : '';
+
+      const aiPromptText = missingItems.length > 0 ? buildAiBackfillPrompt(quickHealth.items) : '';
+      const aiPreviewHtml = quickAiParsed !== null
+        ? `<div class="quick-backfill-preview" data-ai-preview>
+            <div class="quick-backfill-preview-head">
+              <span>识别到 <strong>${quickAiParsed.updates.length}</strong> 条可补全记录${quickAiParsed.skippedExistingCount > 0 ? `（保留原值跳过 ${quickAiParsed.skippedExistingCount} 条）` : ''}${quickAiParsed.unmatchedNames.length > 0 ? `（未匹配本批 ${quickAiParsed.unmatchedNames.length} 条）` : ''}</span>
+              <button type="button" class="btn btn--small btn--primary" data-action="quick-ai-apply" ${!access.canWrite || busy || quickAiParsed.updates.length === 0 ? 'disabled' : ''}>确认写入补全</button>
+            </div>
+            ${quickAiParsed.updates.length > 0
+              ? `<ul class="quick-backfill-list">${quickAiParsed.updates.slice(0, 8).map((item) =>
+                  `<li><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(formatPatchSummary(item))}</span></li>`).join('')}</ul>`
+              : ''}
+            ${quickAiParsed.rejectedMessages.length > 0
+              ? `<ul class="parse-issues">${quickAiParsed.rejectedMessages.slice(0, 5).map((msg) => `<li>${escapeHtml(msg)}</li>`).join('')}</ul>`
+              : ''}
+          </div>`
+        : '';
+
+      const backfillSectionHtml = missingItems.length === 0
+        ? '<p class="quick-all-good">本批导入试剂的分子量、CAS 号与密度均已齐全，无需额外补全。</p>'
+        : `<div class="quick-backfill-grid">
+            <div class="quick-method-card">
+              <div class="quick-method-head">
+                <span class="quick-method-badge">办法一</span>
+                <h4>内置 1,888 化合物库一键离线补全</h4>
+              </div>
+              <p class="quick-method-desc">按精确 CAS 或规范化品名高置信度匹配，仅填补空白字段，绝不覆盖原表已有数值。</p>
+              <div class="quick-method-actions">
+                <button type="button" class="btn btn--small" data-action="quick-catalog-match" ${quickCatalogLoading || busy ? 'disabled' : ''}>${quickCatalogLoading ? '正在加载内置库…' : '用内置化合物库自动匹配'}</button>
+              </div>
+              ${catalogPreviewHtml}
+            </div>
+
+            <div class="quick-method-card">
+              <div class="quick-method-head">
+                <span class="quick-method-badge">办法二</span>
+                <h4>复制给 AI 补全 + 粘贴回填（100% 离线）</h4>
+              </div>
+              <p class="quick-method-desc">复制缺失清单与防编造提示词交给任意 AI，再把返回的 JSON 或制表符文本粘贴回来自动校验写回。</p>
+              <div class="quick-method-actions">
+                <button type="button" class="btn btn--small" data-action="quick-copy-prompt">复制缺失清单与 AI 提示词</button>
+                ${quickCopyStatus ? `<span class="quick-copy-status" role="status">${escapeHtml(quickCopyStatus)}</span>` : ''}
+              </div>
+              <details class="quick-prompt-details">
+                <summary>查看提示词内容</summary>
+                <pre class="quick-prompt-pre">${escapeHtml(aiPromptText)}</pre>
+              </details>
+              <textarea id="quick-ai-paste" class="quick-ai-textarea" rows="4" data-quick-ai-paste placeholder="粘贴 AI 返回的 JSON 数组（如 [{&quot;name&quot;:&quot;乙醇&quot;,&quot;mw&quot;:46.07,&quot;cas&quot;:&quot;64-17-5&quot;}]）或制表符分隔行…">${escapeHtml(quickAiPasteText)}</textarea>
+              <div class="quick-method-actions">
+                <button type="button" class="btn btn--small" data-action="quick-ai-parse" ${busy ? 'disabled' : ''}>识别并回填</button>
+                ${blockReason ? `<span class="quick-gate-note">${escapeHtml(blockReason)}</span>` : ''}
+              </div>
+              ${aiPreviewHtml}
+            </div>
+          </div>`;
+
+      healthHtml = `<section class="quick-health-card" data-quick-health>
+        <div class="quick-health-head">
+          <h4>缺失数据体检与补全</h4>
+          <span class="badge ${quickHealth.missingAnyCount === 0 ? 'badge--ok' : 'badge--warn'}">共检查 ${quickHealth.totalItems} 条</span>
+        </div>
+        <div class="quick-health-stats">
+          <div class="quick-stat-pill" data-missing-mw="${quickHealth.missingMwCount}"><span>缺分子量 (MW)</span><strong>${quickHealth.missingMwCount}</strong></div>
+          <div class="quick-stat-pill" data-missing-cas="${quickHealth.missingCasCount}"><span>缺 CAS 号</span><strong>${quickHealth.missingCasCount}</strong></div>
+          <div class="quick-stat-pill" data-missing-density="${quickHealth.missingDensityCount}"><span>缺密度</span><strong>${quickHealth.missingDensityCount}</strong></div>
+        </div>
+        ${quickHealthNotice ? `<p class="wizard-notice" role="status">${escapeHtml(quickHealthNotice)}</p>` : ''}
+        ${missingListHtml}
+        ${backfillSectionHtml}
+      </section>`;
+    }
+
+    return `<div class="wizard-step quick-step">
+      <section class="quick-receipt-bar" role="status">
+        <div class="quick-receipt-main">
+          <h3 class="step-title" tabindex="-1">${escapeHtml(title)}</h3>
+          <p>本次已新增 <strong>${counts.items}</strong> 瓶库存、<strong>${counts.compounds}</strong> 个化合物，跳过 ${counts.skipped} 行。</p>
+        </div>
+        <span class="badge badge--ok">修订 ${outcome.inventoryRevisionBefore} → ${outcome.inventoryRevisionAfter}</span>
+      </section>
+      ${healthHtml}
+    </div>`;
+  };
+
   const renderBody = (): void => {
+    if (mode === 'quick') {
+      bodyEl.innerHTML = outcome ? renderQuickStep2() : renderQuickStep1();
+      state.footNote = outcome
+        ? (quickHealth?.missingAnyCount ? `还有 ${quickHealth.missingAnyCount} 条试剂存在可补全的缺失字段。` : '本批导入与体检已完成。')
+        : (access.writeBlock() ?? (quickPlan && quickPlan.importableCount > 0
+            ? `已准备就绪，将导入 ${quickPlan.importableCount} 条试剂。`
+            : '选择 .xlsx 或 .csv 文件后自动解析并生成一键导入汇总。'));
+      renderFoot();
+      return;
+    }
+
     if (outcome) bodyEl.innerHTML = renderImportReceipt(outcome, access.isolated);
     else if (state.step === 1) bodyEl.innerHTML = renderFileStep();
     else if (state.step === 2) bodyEl.innerHTML = renderSheetStep();
@@ -784,6 +1180,37 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     state.parseIssues = result.issues;
     state.parseStatus = 'ready';
     state.parseNote = null;
+    if (mode === 'quick') {
+      const built: SheetState[] = workbook.sheets.map(sheet => {
+        const headerRow = pickBestHeaderRow(sheet);
+        const mapping = buildQuickMapping(sheet, headerRow);
+        const hasName = mapping.columns.some(col => ['name', 'nameZh', 'nameEn'].includes(col.target));
+        const hasData = sheet.rows.some(row => row.rowNumber > headerRow);
+        return {
+          sheet,
+          selected: sheet.visibility === 'visible' && hasName && hasData,
+          headerRow,
+          firstDataRow: headerRow + 1,
+          locationText: '',
+          locationConfirmed: false,
+          laboratoryId: '',
+          mapping,
+          mappingTouched: false,
+        };
+      });
+      if (!built.some(item => item.selected)) {
+        const fallback = built.find(item => item.sheet.visibility === 'visible' && item.sheet.rowCount > 0) ?? built[0];
+        if (fallback) fallback.selected = true;
+      }
+      state.sheets = built;
+      state.activeSheetId = (state.sheets.find(item => item.selected) ?? state.sheets[0])?.sheet.sheetId ?? null;
+      quickMappingOpen = false;
+      renderAll();
+      if (!selectionProblem() && !mappingConflict()) {
+        void runPreview();
+      }
+      return;
+    }
     state.sheets = workbook.sheets.map(sheet => {
       const headerRow = sheet.headerCandidates[0] ?? 1;
       return {
@@ -821,6 +1248,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       previewRows = new Map(result.rows.map(row => [row.rowKey, row]));
       state.previewIssues = result.issues;
       state.previewStatus = result.previewId === null ? 'failed' : 'ready';
+      quickPlan = result.previewId !== null ? analyzeQuickPreview(result, quickSkipDuplicates) : null;
     } catch (error) {
       if (request !== previewRequest) return;
       state.previewStatus = 'failed';
@@ -833,7 +1261,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
 
   const stale = (message: string): void => {
     invalidatePreview();
-    state.step = 4;
+    if (mode === 'detailed') state.step = 4;
     state.notice = message;
     renderAll();
   };
@@ -852,6 +1280,184 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       if (!closed && !busy && request === previewRequest && !outcome) stale('无法核对当前库存修订。请重新生成预览后再继续。');
     } finally {
       revisionReadInProgress = false;
+    }
+  }
+
+  async function loadPostImportHealth(): Promise<void> {
+    if (!outcome || closed) return;
+    quickHealthLoading = true;
+    renderBody();
+    try {
+      const repo = createInventoryRepository(indexedDB, workbenchDatabaseName());
+      const archive = await repo.readInventoryArchive();
+      if (closed) return;
+      quickHealth = inspectBatchMissing(archive, outcome.inventoryItemIds);
+    } catch {
+      if (!closed) {
+        quickHealth = null;
+        quickHealthNotice = '读取刚导入的库存体检数据失败，请关闭后在库存管理中核对。';
+      }
+    } finally {
+      quickHealthLoading = false;
+      if (!closed) renderBody();
+    }
+  }
+
+  async function quickCommit(): Promise<void> {
+    if (busy || outcome || !access.canWrite || !snapshot || !state.workbook || !state.preview?.previewId || !quickPlan || quickPlan.importableCount === 0) {
+      return;
+    }
+    busy = true;
+    commitError = null;
+    state.notice = null;
+    renderBody();
+    try {
+      const input = {
+        requestId: crypto.randomUUID(),
+        previewId: state.preview.previewId,
+        expectedInventoryRevision: snapshot.inventoryRevision,
+        workbook: state.workbook,
+        selections: buildSelections(),
+        mappings: buildMappings(),
+        decisions: [...quickPlan.decisions],
+      };
+      let prep = await access.prepare(input);
+      const recent = prep.status === 'prepared' ? access.receiptKeyForPlan(prep.request.planFingerprint) : null;
+      if (prep.status === 'prepared' && recent) {
+        prep = await access.prepare({ ...input, requestId: recent.requestId });
+      }
+      if (closed) return;
+      if (prep.status !== 'prepared') {
+        applyCommitResult(prep);
+        return;
+      }
+      prepared = prep.request;
+      reviewed = prep.summary;
+      let result = await access.getReceipt(prep.request.requestId, prep.request.planFingerprint);
+      if (closed) return;
+      if (result === null) {
+        writeStarted = true;
+        result = await access.commit(prep.request);
+      }
+      if (!closed) applyCommitResult(result);
+    } catch (error) {
+      if (!closed) state.notice = error instanceof Error ? error.message : '导入提交发生异常，请重试。';
+    } finally {
+      busy = false;
+      if (!closed) {
+        renderAll();
+        if (outcome && mode === 'quick') void loadPostImportHealth();
+      }
+    }
+  }
+
+  async function quickCatalogMatch(): Promise<void> {
+    if (!quickHealth || quickCatalogLoading || busy) return;
+    quickCatalogLoading = true;
+    quickHealthNotice = null;
+    renderBody();
+    try {
+      const { loadCatalog } = await import('../../catalog/library');
+      if (closed || !quickHealth) return;
+      quickCatalogMatches = matchBatchWithCatalog(quickHealth.items, loadCatalog().entries);
+    } catch {
+      if (!closed) quickHealthNotice = '加载内置化合物库失败，请稍后重试。';
+    } finally {
+      quickCatalogLoading = false;
+      if (!closed) renderBody();
+    }
+  }
+
+  async function quickCatalogApply(): Promise<void> {
+    if (!quickCatalogMatches || quickCatalogMatches.length === 0 || !access.canWrite || busy) return;
+    busy = true;
+    quickHealthNotice = null;
+    renderBody();
+    try {
+      const res = await applyBackfillUpdates(
+        workbenchDatabaseName(),
+        access.writeBlock,
+        quickCatalogMatches,
+        { kind: 'external-reference', reference: '内置 1,888 化合物库离线补全' },
+      );
+      if (closed) return;
+      quickCatalogMatches = null;
+      quickAiParsed = null;
+      quickHealthNotice = `已从内置化合物库补全 ${res.appliedCount} 条记录（库存修订 #${res.revision}）。`;
+    } catch (error) {
+      if (!closed) quickHealthNotice = error instanceof Error ? error.message : '补全写入失败，请重试。';
+    } finally {
+      busy = false;
+      if (!closed) await loadPostImportHealth();
+    }
+  }
+
+  async function quickCopyPrompt(): Promise<void> {
+    if (!quickHealth) return;
+    const text = buildAiBackfillPrompt(quickHealth.items);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        quickCopyStatus = '已复制到剪贴板';
+      } else {
+        quickCopyStatus = '请展开下方提示词手动复制';
+      }
+    } catch {
+      quickCopyStatus = '剪贴板不可用，请展开下方提示词手动复制';
+    }
+    if (!closed) renderBody();
+  }
+
+  function quickAiParse(): void {
+    if (!quickHealth) return;
+    const textarea = dialogEl.querySelector<HTMLTextAreaElement>('#quick-ai-paste');
+    if (textarea) quickAiPasteText = textarea.value;
+    quickHealthNotice = null;
+    quickAiParsed = parseAiBackfillInput(quickAiPasteText, quickHealth.items);
+    renderBody();
+  }
+
+  async function quickAiApply(): Promise<void> {
+    if (!quickAiParsed || quickAiParsed.updates.length === 0 || !access.canWrite || busy) return;
+    busy = true;
+    quickHealthNotice = null;
+    renderBody();
+    try {
+      const res = await applyBackfillUpdates(
+        workbenchDatabaseName(),
+        access.writeBlock,
+        quickAiParsed.updates,
+        { kind: 'user-input', reference: 'AI 离线粘贴补全（已人工核对）' },
+      );
+      if (closed) return;
+      quickAiParsed = null;
+      quickCatalogMatches = null;
+      quickAiPasteText = '';
+      quickHealthNotice = `已通过离线粘贴补全 ${res.appliedCount} 条记录（库存修订 #${res.revision}）。`;
+    } catch (error) {
+      if (!closed) quickHealthNotice = error instanceof Error ? error.message : '粘贴补全写入失败，请重试。';
+    } finally {
+      busy = false;
+      if (!closed) await loadPostImportHealth();
+    }
+  }
+
+  function switchMode(nextMode: WizardMode): void {
+    if (busy || mode === nextMode) return;
+    mode = nextMode;
+    commitError = null;
+    state.notice = null;
+    if (nextMode === 'detailed') {
+      state.step = state.parseStatus === 'ready' && state.workbook ? 2 : 1;
+      if (state.workbook && state.sheets.length > 0) {
+        invalidatePreview();
+      }
+      renderAll();
+    } else {
+      renderAll();
+      if (state.parseStatus === 'ready' && state.workbook && !outcome && !selectionProblem() && !mappingConflict()) {
+        void runPreview();
+      }
     }
   }
 
@@ -942,7 +1548,10 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       if (!closed) state.notice = '无法读取回执。保留原请求号，稍后重试查询。';
     } finally {
       busy = false;
-      if (!closed) renderAll();
+      if (!closed) {
+        renderAll();
+        if (outcome && mode === 'quick') void loadPostImportHealth();
+      }
     }
   }
 
@@ -990,11 +1599,19 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     if (!target) return;
     const actionEl = target.closest<HTMLElement>('[data-action]');
     const action = actionEl?.dataset.action;
-    if (action === 'close' || action === 'cancel') {
+    if (action === 'close' || action === 'cancel' || action === 'quick-done') {
       close();
       return;
     }
     if (busy) return;
+    if (action === 'switch-detailed') { switchMode('detailed'); return; }
+    if (action === 'switch-quick') { switchMode('quick'); return; }
+    if (action === 'quick-commit') { void quickCommit(); return; }
+    if (action === 'quick-catalog-match') { void quickCatalogMatch(); return; }
+    if (action === 'quick-catalog-apply') { void quickCatalogApply(); return; }
+    if (action === 'quick-copy-prompt') { void quickCopyPrompt(); return; }
+    if (action === 'quick-ai-parse') { quickAiParse(); return; }
+    if (action === 'quick-ai-apply') { void quickAiApply(); return; }
     if (action === 'commit') { void commit(); return; }
     if (action === 'recover-receipt') { void recoverReceipt(); return; }
     if (action === 'refresh-preview') { void runPreview(); return; }
@@ -1143,12 +1760,19 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       if (file) void parseFile(file);
       return;
     }
+    if (target instanceof HTMLInputElement && 'quickSkipDup' in target.dataset) {
+      quickSkipDuplicates = target.checked;
+      if (state.preview) quickPlan = analyzeQuickPreview(state.preview, quickSkipDuplicates);
+      renderBody();
+      return;
+    }
     if (target instanceof HTMLInputElement && target.dataset.sheet) {
       const sheetId = target.dataset.sheet;
       updateSheet(sheetId, { selected: target.checked });
       if (target.checked) state.activeSheetId = sheetId;
       invalidatePreview();
       renderBody();
+      if (mode === 'quick' && !selectionProblem() && !mappingConflict()) void runPreview();
       return;
     }
     if (target instanceof HTMLInputElement && target.dataset.header) {
@@ -1158,10 +1782,11 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       if (item && Number.isInteger(value)) {
         item.headerRow = value;
         item.firstDataRow = Math.max(item.firstDataRow, value + 1);
-        item.mapping = defaultMapping(item.sheet, value);
+        item.mapping = mode === 'quick' ? buildQuickMapping(item.sheet, value) : defaultMapping(item.sheet, value);
         invalidatePreview();
         state.notice = '表头行已更改，映射已按新表头重新推荐。';
         renderBody();
+        if (mode === 'quick' && !selectionProblem() && !mappingConflict()) void runPreview();
       }
       return;
     }
@@ -1208,6 +1833,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
         item.mappingTouched = true;
         invalidatePreview();
         renderBody();
+        if (mode === 'quick' && !selectionProblem() && !mappingConflict()) void runPreview();
       }
       return;
     }
@@ -1223,6 +1849,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
           item.mapping = { ...item.mapping, purityScale: target.value === 'percent' || target.value === 'fraction' ? target.value : null };
         }
         invalidatePreview();
+        if (mode === 'quick' && !selectionProblem() && !mappingConflict()) void runPreview();
       }
       return;
     }
@@ -1246,7 +1873,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     }
     if (event.key !== 'Tab') return;
     const focusable = Array.from(dialogEl.querySelectorAll<HTMLElement>(
-      'button:not([disabled]), input:not([disabled]), select:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
     )).filter(element => element.offsetParent !== null || element === document.activeElement);
     if (focusable.length === 0) return;
     const first = focusable[0];
@@ -1267,10 +1894,22 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   document.addEventListener('visibilitychange', checkRevision);
   dialogEl.addEventListener('click', onClick);
   dialogEl.addEventListener('change', onChange);
+  dialogEl.addEventListener('input', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLTextAreaElement && 'quickAiPaste' in target.dataset) {
+      quickAiPasteText = target.value;
+    }
+  });
+  dialogEl.addEventListener('toggle', (event) => {
+    const target = event.target;
+    if (target instanceof HTMLDetailsElement && 'quickMapping' in target.dataset) {
+      quickMappingOpen = target.open;
+    }
+  }, true);
   dialogEl.addEventListener('keydown', onKeyDown);
   dialogEl.addEventListener('dragover', (event) => {
     const zone = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-dropzone]') : null;
-    if (!zone || state.step !== 1 || busy) return;
+    if (!zone || (mode === 'detailed' && state.step !== 1) || (mode === 'quick' && outcome !== null) || busy) return;
     event.preventDefault();
     zone.classList.add('is-dragover');
   });
@@ -1280,7 +1919,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   });
   dialogEl.addEventListener('drop', (event) => {
     const zone = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-dropzone]') : null;
-    if (!zone || state.step !== 1 || busy) return;
+    if (!zone || (mode === 'detailed' && state.step !== 1) || (mode === 'quick' && outcome !== null) || busy) return;
     event.preventDefault();
     zone.classList.remove('is-dragover');
     const file = event.dataTransfer?.files?.[0];

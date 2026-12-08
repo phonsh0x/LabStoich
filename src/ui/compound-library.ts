@@ -8,13 +8,50 @@ import type { InventorySnapshot } from '../import/preview-types';
 import type { InventoryItem } from '../inventory/types';
 import { createInventoryRepository } from '../storage/inventory-repository';
 import { announceInventoryChange } from './inventory-events';
-import { findRow, setMessage, updateRow } from './model';
-import { selectedRowId } from './selection';
+import { addRow, findRow, setMessage, updateRow } from './model';
+import type { ReagentRow } from './model';
+import { selectRow, selectedRowId } from './selection';
 
 const MAX_RENDERED_CARDS = 120;
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 function esc(value: string | number | null | undefined): string {
   return String(value ?? '').replace(/[&<>"']/g, (ch) => ESCAPES[ch] ?? ch);
+}
+
+/** 判断投料行是否为空白行（无试剂身份、分子量、密度、实际投料、瓶号、备注及库存/溶液关联）。 */
+export function isEmptyReagentRow(row: ReagentRow): boolean {
+  const hasRaw = (key: string) => (row.rawInputs[key]?.trim() ?? '') !== '';
+  return (
+    row.name.trim() === '' &&
+    row.cas.trim() === '' &&
+    row.mw === null &&
+    !hasRaw('mw') &&
+    row.density === null &&
+    !hasRaw('density') &&
+    row.actualMassMg === null &&
+    !hasRaw('actualMassMg') &&
+    row.actualVolumeUL === null &&
+    !hasRaw('actualVolumeUL') &&
+    row.bottle.trim() === '' &&
+    row.note.trim() === '' &&
+    row.inventoryItemId === null &&
+    row.compoundReference === undefined &&
+    row.solution === undefined
+  );
+}
+
+/** 库条目含可溯源参考密度且与目标行无温度/形态冲突时，默认勾选参考密度。 */
+export function canDefaultCatalogDensity(
+  entry: CatalogEntry | undefined,
+  targetRow: Pick<ReagentRow, 'temp'> | undefined,
+): boolean {
+  if (!entry?.record || entry.record.form.kind === 'solution') return false;
+  const density = entry.record.density;
+  if (!density) return false;
+  const hasEvidence = entry.record.sources.some((source) => source.fields.includes('density'));
+  if (!hasEvidence) return false;
+  if (targetRow && targetRow.temp !== null && Math.abs(targetRow.temp - density.temperatureC) > 1e-6) return false;
+  return true;
 }
 
 type SourceFilter = 'all' | 'builtin' | 'custom';
@@ -42,12 +79,18 @@ export function mountCompoundLibrary(databaseName: string, writeBlock: () => str
   let search = createCatalogSearch([]);
   let busy = false;
   let selectedId = '';
+  let lastDensityEntryId = '';
   let sourceFilter: SourceFilter = 'all';
 
   const builtins = library.entries.map((entry) => entry.compound);
   const current = () => entries.get(selectedId);
   const bottle = () => snapshot?.items.find((item) => item.inventoryItemId === bottles.value);
   const custom = () => snapshot?.compounds.filter(isCustomCompound) ?? [];
+  const selectedEmptyRow = (): ReagentRow | undefined => {
+    const rowId = selectedRowId();
+    const row = rowId ? findRow(rowId) : undefined;
+    return row && isEmptyReagentRow(row) ? row : undefined;
+  };
 
   regulations.replaceChildren(
     new Option('全部安全标签', ''),
@@ -106,7 +149,11 @@ export function mountCompoundLibrary(databaseName: string, writeBlock: () => str
 
   function renderDetail(): void {
     const entry = current(), previousBottle = bottles.value;
-    input('density').checked = false;
+    const entryId = entry?.compound.compoundId ?? '';
+    if (entryId !== lastDensityEntryId) {
+      lastDensityEntryId = entryId;
+      input('density').checked = canDefaultCatalogDensity(entry, selectedEmptyRow());
+    }
     query('#catalog-density-label').hidden = !entry?.record?.density;
     button('fill').disabled = !entry || entry.record?.form.kind === 'solution';
     button('edit').disabled = button('remove').disabled = !entry || !isCustomCompound(entry.compound) || !!writeBlock();
@@ -335,20 +382,45 @@ export function mountCompoundLibrary(databaseName: string, writeBlock: () => str
   }
 
   function fill(fromBottle: boolean): void {
-    const rowId = selectedRowId(), row = rowId ? findRow(rowId) : undefined;
     const entry = current(), item = fromBottle ? bottle() : undefined;
-    if (!row || !entry || (fromBottle && item?.compoundId !== entry.compound.compoundId)) throw new Error('请先选择投料行、化合物或关联瓶。');
-    const { patch, changes } = planCatalogFill(
-      row,
+    if (!entry || (fromBottle && item?.compoundId !== entry.compound.compoundId)) throw new Error('请先选择化合物或关联瓶。');
+    const reusable = selectedEmptyRow();
+    const useDensity = input('density').checked;
+    const probeRow: ReagentRow = reusable ?? {
+      id: '__probe__',
+      inventoryItemId: null,
+      purityKind: 'unknown',
+      densitySelection: { kind: 'manual' },
+      rawInputs: {},
+      name: '',
+      cas: '',
+      mw: null,
+      eq: 1,
+      purity: null,
+      density: null,
+      temp: null,
+      mode: 'mass',
+      actualMassMg: null,
+      actualVolumeUL: null,
+      bottle: '',
+      note: '',
+    };
+    const { patch } = planCatalogFill(
+      probeRow,
       entry,
-      input('density').checked,
+      useDensity,
       item ? { id: item.inventoryItemId, number: item.bottleNumber ?? null } : undefined,
     );
-    const description = '将「' + entry.compound.preferredName + '」填入「' + (row.name || '未命名投料行') + '」？\n' + changes.join('\n');
-    if (!window.confirm(description)) return;
-    updateRow(row.id, patch);
+    const targetRow = reusable ?? addRow({ eq: 1 });
+    updateRow(targetRow.id, patch);
+    selectRow(targetRow.id);
     dialog.close();
-    setMessage('已填充化合物身份与投料参数，纯度、当量和实际输入已保留。');
+    const densityNote = useDensity && entry.record?.density ? '（含参考密度）' : '';
+    setMessage(
+      reusable
+        ? `已将「${entry.compound.preferredName}」填入当前空行${densityNote}。`
+        : `已新增一行并加入「${entry.compound.preferredName}」${densityNote}。`,
+    );
   }
 
   async function link(unlink: boolean): Promise<void> {
@@ -540,8 +612,11 @@ export function mountCompoundLibrary(databaseName: string, writeBlock: () => str
     button('commit-import').disabled = true;
     const rowId = selectedRowId();
     const row = rowId ? findRow(rowId) : undefined;
+    lastDensityEntryId = '';
     input('query').value = row?.name ?? '';
-    query('#catalog-target').textContent = '目标行：' + (row?.name || '未命名投料行');
+    query('#catalog-target').textContent = row && isEmptyReagentRow(row)
+      ? '目标：填入当前空行'
+      : '目标：新增一行加入（不覆盖当前行）';
     input('bottle-query').value = '';
     button('new').disabled = input('import').disabled = !!writeBlock();
     dialog.showModal();

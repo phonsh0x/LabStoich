@@ -1,20 +1,37 @@
 import { allocateName, destination, reactionRecord, type WorkspaceSnapshot } from '../history/workspace';
 import type { RouteExperimentSnapshot, StructureRoute } from '../history/structure-route';
 import { blankReactionRow, type ReagentRow } from '../ui/model';
-import { quantitativeRole, type StructureImportSession } from './session';
+import { quantitativeRole, type Role, type StructureImportSession } from './session';
 
-export function stepMaterials(session: StructureImportSession, stepId: string) {
+const experimentRoleOrder: Partial<Record<Role, number>> = {
+  'starting-material': 0,
+  reactant: 1,
+  intermediate: 2,
+  reagent: 3,
+  catalyst: 4,
+};
+export const experimentRole = (role: Role) => Object.hasOwn(experimentRoleOrder, role);
+
+export function stepMaterials(session: StructureImportSession, stepId: string, requireConfirmed = true) {
   const step = session.step(stepId);
-  if (step.relation !== 'confirmed') throw new Error('请先人工确认步骤关系。');
+  if (requireConfirmed && step.relation !== 'confirmed') throw new Error('请先人工确认步骤关系。');
+  if (step.origin === 'references' && step.evidence?.relationStatus === 'review-required') {
+    throw new Error('原步骤包含异常对象或箭头。可新建独立人工步骤并重新选择结构。');
+  }
   const participants = Object.entries(step.roles);
-  const targetId = participants.find(([, role]) => role === 'target')?.[0];
-  if (!targetId) throw new Error('请选择目标产物。');
+  const targets = participants.filter(([, role]) => role === 'target');
+  if (targets.length !== 1) throw new Error('请选择目标产物。');
+  if (!participants.some(([, role]) => quantitativeRole(role))) throw new Error('请至少选择一个计量原料。');
+  const targetId = targets[0]![0];
   const target = session.calculationMaterial(targetId);
-  const reactants = participants.filter(([, role]) => quantitativeRole(role)).map(([id, role]) => {
-    try { return { id, role, name: session.values(id).name, ...session.materialForStep(stepId, id), problem: null }; }
-    catch (error) { return { id, role, name: session.values(id).name, material: null, from: null,
-      problem: error instanceof Error ? error.message : '需要确认计量数据' }; }
-  });
+  const reactants = participants
+    .filter(([, role]) => experimentRole(role))
+    .sort(([, a], [, b]) => (experimentRoleOrder[a] ?? 9) - (experimentRoleOrder[b] ?? 9))
+    .map(([id, role]) => {
+      try { return { id, role, name: session.values(id).name, ...session.materialForStep(stepId, id), problem: null }; }
+      catch (error) { return { id, role, name: session.values(id).name, material: null, from: null,
+        problem: error instanceof Error ? error.message : '需要确认计量数据' }; }
+    });
   return { target, reactants };
 }
 
@@ -45,14 +62,15 @@ export function createRouteExperiment(workspace: WorkspaceSnapshot, route: Struc
     const material = structuredClone(choice.material!);
     const source = '路线 ' + saved.name + ' · 步骤 ' + stepId + ' · 对象 ' + choice.id
       + (choice.from ? ' · 复用步骤 ' + choice.from + ' 产物' : '');
-    const row: ReagentRow = { ...blankReactionRow(), name: material.name, mw: material.mw, eq: null,
+    const isBaseline = rows.length === 0;
+    const row: ReagentRow = { ...blankReactionRow(), name: material.name, mw: material.mw, eq: isBaseline ? 1 : null,
       ...(material.formula ? { formulaSnapshot: { formula: material.formula, source } } : {}) };
     rows.push(row);
     routeSnapshot.reactants.push({ rowId: row.id, material, intermediateFrom: choice.from });
   }
   const record = reactionRecord({
     schemaVersion: rows.some(row => row.formulaSnapshot) ? 4 : 1,
-    reactionId: requestId, reactionName: allocateName(workspace.head, project, now), baselineReagentId: null,
+    reactionId: requestId, reactionName: allocateName(workspace.head, project, now), baselineReagentId: rows[0]!.id,
     reagents: rows, updatedAt: now.toISOString(), revision: 1,
   }, target, now.toISOString());
   record.route = { routeId: saved.id, stepId };

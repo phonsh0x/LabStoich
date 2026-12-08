@@ -71,6 +71,7 @@ async function adversarial(browser, url, report) {
     await page.locator('#toolbox-menu > summary').click();
     await page.locator('#btn-import').click();
     const dialog = page.locator('#import-root [role=dialog]');
+    await dialog.locator('[data-action=switch-detailed]').click();
     const csv = '名称,CAS,位置,备注\n' + [payloads[0], payloads[1], payloads[2], payloads[4]].map(csvCell).join(',');
     await dialog.locator('#wizard-file').setInputFiles({ name: payloads[0] + '.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
     await dialog.getByText(/解析完成/).waitFor(); await cleanDom(page);
@@ -92,10 +93,11 @@ async function productionGate(browser, url, json, report) {
     const page = await context.newPage(); await page.goto(url + '/?mode=import-ui-test&canWrite=true'); await ready(page);
     await page.locator('#backup-file').setInputFiles({ name: 'synthetic-full.json', mimeType: 'application/json', buffer: Buffer.from(json) });
     await page.locator('#backup-preview').waitFor();
-    assert.match(await page.locator('#backup-preview').innerText(), /完整恢复写入仅在隔离验收环境开放/);
+    assert.match(await page.locator('#backup-preview').innerText(), /当前地址仅可预览.*127\.0\.0\.1:4173/);
     assert.equal(await page.locator('#backup-confirm').isDisabled(), true); await page.locator('#backup-cancel').click();
     await page.locator('#toolbox-menu > summary').click();
     await page.locator('#btn-import').click(); const dialog = page.locator('#import-root [role=dialog]');
+    await dialog.locator('[data-action=switch-detailed]').click();
     await dialog.locator('#wizard-file').setInputFiles({ name: 'synthetic.csv', mimeType: 'text/csv', buffer: Buffer.from('名称,瓶号\n合成生产门禁,0001') });
     await dialog.getByText(/解析完成/).waitFor();
     for (let i = 0; i < 3; i++) await dialog.locator('[data-action=next]').click();

@@ -155,12 +155,12 @@ async function p0(page, context, url, dbName = 'labstoich-reactions') {
   const archive = await download(page);
   assert.ok(JSON.parse(archive).formatVersion >= 5);
   await control(page, '新建反应').click();
-  await waitName(page, /^RXN-\d{8}-003$/);
+  await waitName(page, /^SYN-\d{8}-003$/);
   await saved(page);
   await restore(page, archive);
   assert.equal((await state(page, dbName))[1].length, beforeFault[1].length);
   await control(page, '新建反应').click();
-  await waitName(page, /^RXN-\d{8}-004$/);
+  await waitName(page, /^SYN-\d{8}-004$/);
   const keep = await download(page);
   const beforeProjectRemoval = (await state(page, dbName))[1].find(row => row.id === copied.id);
   const projectMenuBtn = () => group.locator(':scope > .ps-group-head').getByRole('button', { name: '项目操作', exact: true });
@@ -171,7 +171,7 @@ async function p0(page, context, url, dbName = 'labstoich-reactions') {
   await openContextMenu(page, projectMenuBtn(), '恢复项目');
   await control(page, '隐藏归档').click();
   const confirmation = page.waitForEvent('dialog').then(dialog => {
-    assert.match(dialog.message(), /2 条反应.*0 个系列/);
+    assert.match(dialog.message(), /3 条反应.*0 个系列/);
     return dialog.accept();
   });
   await openContextMenu(page, projectMenuBtn(), '删除项目');
@@ -263,6 +263,7 @@ async function p1(page, url, dbName = 'labstoich-reactions') {
   await experiment.locator('[name=plannedTime]').fill('合成计划时长');
   await experiment.locator('[name=actualTime]').fill('合成实际时长');
   await experiment.locator('[name=notes]').fill('=C12+5 独立合成验证');
+  await experiment.locator('.ls-yield-extra > summary').click();
   await experiment.locator('[name=yield]').fill('42.25');
   await experiment.locator('[name=yieldBasis]').fill('人工录入的合成参考底物及化学计量依据');
   await experiment.getByRole('button', { name: '保存实验详情' }).click();

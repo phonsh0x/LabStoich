@@ -1,5 +1,6 @@
 import { recipeMethods, scaleRecipe, validRecipe, type Recipe, type RecipeComponent } from '../history/recipes';
 import type { WorkspaceSnapshot } from '../history/workspace';
+import { setMessage } from './model';
 import { appendFields, button, formDialog, node, value, type Field } from './project-dialog';
 import { displayNumber as show, numeric, pick, requiredNumber } from './tool-dialog';
 
@@ -199,21 +200,15 @@ export function openRecipeBook(actions: Actions, exit: () => void) {
             ['原始基准', recipe.basis.value, recipe.basis.unit], ['目标配制规模', target.valueAsNumber, recipe.basis.unit],
             ['组分', '放大后的用量', '单位', '口径'], ...rows()], 6)).catch(e => { status.textContent = String(e); });
       }),
-      editable('关联到反应…', async () => {
-        const summary = trace(), targetAmount = target.valueAsNumber;
-        const choices: [string, string][] = (actions.current()?.records ?? []).filter(row => !row.archived)
-          .map(row => [row.id, row.draft.reactionName]);
-        if (!choices.length) throw new Error('没有可关联的未归档反应');
-        const select = await formDialog('选择关联反应', [pick('id', '目标反应', choices, actions.current()?.head.activeId)], '查看关联内容');
-        if (!select) return;
-        const id = value(select, 'id'), before = actions.current()?.records.find(r => r.id === id);
-        if (!before) throw new Error('反应已不存在');
-        const original = before.experiment.recipeUses?.map(use => use.recipe.name + ' ' + use.target + ' ' + use.recipe.basis.unit).join('；') || '空白';
-        if (!await formDialog('确认关联配方快照', [], '确认关联', before.draft.reactionName + '\n原先关联：' + original + '\n新增：\n' + summary)) return;
+      editable('关联到当前反应', async () => {
+        trace();
+        const targetAmount = target.valueAsNumber;
+        const snapshot = actions.current();
+        const before = snapshot?.records.find(r => r.id === snapshot.head.activeId && !r.archived);
+        if (!before) throw new Error('没有可关联的当前未归档反应');
         await actions.mutate(workspace => {
-          const record = workspace.records.find(r => r.id === id && !r.archived);
-          if (!record || JSON.stringify(record.experiment.recipeUses) !== JSON.stringify(before.experiment.recipeUses))
-            throw new Error('目标关联已变化，请重新确认');
+          const record = workspace.records.find(r => r.id === before.id && !r.archived);
+          if (!record) throw new Error('当前反应已不存在或已归档');
           const uses = record.experiment.recipeUses ??= [];
           if (uses.length >= 100) throw new Error('本反应关联配方数量已达到上限');
           const now = new Date().toISOString();
@@ -221,6 +216,7 @@ export function openRecipeBook(actions: Actions, exit: () => void) {
           record.modifiedAt = now;
         });
         status.textContent = '已保存到目标反应';
+        setMessage(`已将配方「${recipe.name}」关联到当前反应。`);
       }));
     const headerCard = node('div');
     headerCard.className = 'ls-form-card';

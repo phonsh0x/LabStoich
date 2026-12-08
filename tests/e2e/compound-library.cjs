@@ -56,9 +56,14 @@ async function closure(page, screenshot, production = false) {
   await results.locator('button[data-compound-id="pubchem:8471"]').click();
   await page.locator('#catalog-detail').getByText(/危险化学品.*1915/).waitFor();
   if (screenshot) await page.screenshot({ path: screenshot });
-  await confirm(page, () => action(page, 'fill').click(), false);
-  await action(page, 'close').click();
+  assert.equal(await page.locator('#catalog-density').isChecked(), true);
+  await action(page, 'fill').click();
+  await page.locator('#compound-library').waitFor({ state: 'hidden' });
   assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '合成手填名称');
+  assert.equal(await row(page).locator('input[data-field="eq"]').inputValue(), '1.75');
+  const addedFillRow = page.locator('tbody tr[data-row]').last();
+  assert.equal(await addedFillRow.locator('input[data-field="name"]').inputValue(), '三乙胺');
+  await addedFillRow.locator('.catalog-hazard').waitFor();
   await open(page, '121-44-8');
   await results.locator('button[data-compound-id="pubchem:8471"]').click();
   for (const label of ['CAT-A', 'CAT-B']) {
@@ -69,10 +74,14 @@ async function closure(page, screenshot, production = false) {
     await status(page, '已关联库存瓶');
   }
   await page.locator('#catalog-detail').getByText(/2 瓶.*合成柜 A.*合成柜 B|2 瓶.*合成柜 B.*合成柜 A/).waitFor();
-  await confirm(page, () => action(page, 'fill-bottle').click());
-  assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '三乙胺');
+  await action(page, 'fill-bottle').click();
+  await page.locator('#compound-library').waitFor({ state: 'hidden' });
+  const bottleRow = page.locator('tbody tr[data-row]').last();
+  const bottleRowId = await bottleRow.getAttribute('data-row');
+  assert.equal(await bottleRow.locator('input[data-field="name"]').inputValue(), '三乙胺');
+  assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '合成手填名称');
   assert.equal(await row(page).locator('input[data-field="eq"]').inputValue(), '1.75');
-  await row(page).locator('.catalog-hazard').waitFor();
+  await bottleRow.locator('.catalog-hazard').waitFor();
   await saved(page);
 
   await open(page, '三乙胺');
@@ -108,14 +117,19 @@ async function closure(page, screenshot, production = false) {
 
   await page.reload();
   await ready(page);
-  assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '三乙胺');
+  assert.equal(await row(page).locator('input[data-field="name"]').inputValue(), '合成手填名称');
+  assert.equal(await page.locator(`tbody tr[data-row="${bottleRowId}"] input[data-field="name"]`).inputValue(), '三乙胺');
   const full = await downloadFull(page);
   const { data, formatVersion } = JSON.parse(full);
   assert.ok(formatVersion >= 5, `完整备份格式版本应 >= 5，实测 ${formatVersion}`);
-  const filled = data.reaction.reagents.find(reagent => reagent.id === 'r2');
+  const preservedR2 = data.reaction.reagents.find(reagent => reagent.id === 'r2');
+  assert.equal(preservedR2.name, '合成手填名称');
+  assert.equal(preservedR2.eq, 1.75);
+  assert.equal(preservedR2.purity, 100);
+  const filled = data.reaction.reagents.find(reagent => reagent.id === bottleRowId);
   assert.equal(filled.compoundReference.id, 'pubchem:8471');
   assert.equal(filled.bottle, 'CAT-B');
-  assert.equal(filled.purity, 100);
+  assert.ok(filled.density > 0.7 && filled.density < 0.8);
   assert.equal(data.inventory.items.filter(item => item.compoundId === 'pubchem:8471').length, 2);
   assert.equal(data.inventory.compounds.filter(compound => compound.catalogCategories).length, 1);
   const reaction = await readDownload(page, () => openToolbox(page, '#btn-backup-export'));

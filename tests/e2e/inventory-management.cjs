@@ -37,6 +37,9 @@ async function readDownload(page, click) {
 
 async function previewFile(page, file) {
   await openToolbox(page, '#btn-import');
+  await page.locator('#import-root [role=dialog]').waitFor({ state: 'visible' });
+  const detailed = wizard(page, 'switch-detailed');
+  if (await detailed.isVisible()) await detailed.click();
   await page.locator('#wizard-file').setInputFiles(file);
   await page.getByText(/解析完成/).waitFor();
   await wizard(page, 'next').click();
@@ -125,6 +128,9 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     await status(page, '须为有效数字');
     await field(page, 'mw').fill('100');
     await submit(page);
+    const archivedDup = page.getByRole('dialog', { name: '检测到同类库存瓶' });
+    await archivedDup.filter({ hasText: '已归档' }).waitFor({ state: 'visible' });
+    await archivedDup.getByRole('button', { name: '取消', exact: true }).click();
     await status(page, '已归档');
     await field(page, 'bottle').fill('A-01');
     await field(page, 'location').fill('合成柜三');
@@ -132,9 +138,13 @@ async function closure(browser, url, { production = false, screenshot } = {}) {
     await submit(page);
     await status(page, '库存瓶已保存');
     await manage(page, 'add').click();
+    await page.locator('#manage-more > summary').click();
     await page.locator('#manage-compound').selectOption({ label: '合成双瓶' });
     await field(page, 'bottle').fill('A-01');
     await submit(page);
+    const activeDup = page.getByRole('dialog', { name: '检测到同类库存瓶' });
+    await activeDup.filter({ hasText: 'A-01' }).waitFor({ state: 'visible' });
+    await activeDup.getByRole('button', { name: '取消', exact: true }).click();
     await status(page, '疑似重复库存瓶');
     await field(page, 'bottle').fill('A-02');
     await field(page, 'location').fill('合成柜四');
@@ -216,7 +226,7 @@ async function productionGate(browser, url) {
     assert.equal(await manage(page, 'export').isEnabled(), true);
     await wait(page, '#manage-boundary', '只读库存');
     await page.locator('#manage-form').dispatchEvent('submit');
-    await status(page, '库存提交尚未获发布授权');
+    await status(page, '127.0.0.1:4173');
   } finally { await page.context().close(); }
 }
 

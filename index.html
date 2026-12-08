@@ -204,9 +204,21 @@
                 <section class="toolbox-group">
                   <div class="toolbox-heading">化学计算与路线</div>
                   <div class="toolbox-items">
-                    <button type="button" id="btn-chem-tools" class="menu-item" role="menuitem">
+                    <button type="button" id="btn-tool-mass-spectrum" data-chem-tool="mass-spectrum" class="menu-item" role="menuitem">
                       <svg class="icon" aria-hidden="true"><use href="#i-flask" /></svg>
-                      <span>计算工具<small>分子式/质谱、溶液、产率、配方</small></span>
+                      <span>分子式与质谱<small>平均/精确质量、理论 m/z 与 ppm</small></span>
+                    </button>
+                    <button type="button" id="btn-tool-solution" data-chem-tool="solution" class="menu-item" role="menuitem">
+                      <svg class="icon" aria-hidden="true"><use href="#i-flask" /></svg>
+                      <span>溶液配制与稀释<small>称量定容、C₁V₁=C₂V₂ 与梯度稀释</small></span>
+                    </button>
+                    <button type="button" id="btn-tool-yield" data-chem-tool="yield" class="menu-item" role="menuitem">
+                      <svg class="icon" aria-hidden="true"><use href="#i-flask" /></svg>
+                      <span>产率计算<small>限制性底物与理论/分离产率</small></span>
+                    </button>
+                    <button type="button" id="btn-tool-recipe" data-chem-tool="recipe" class="menu-item" role="menuitem">
+                      <svg class="icon" aria-hidden="true"><use href="#i-book" /></svg>
+                      <span>实验配方<small>常用配方库缩放、导出与关联</small></span>
                     </button>
                     <button type="button" id="btn-structure-import" class="menu-item" role="menuitem">
                       <svg class="icon" aria-hidden="true"><use href="#i-route" /></svg>
@@ -275,7 +287,7 @@
             id="btn-theme-toggle"
             class="btn btn--ghost btn--icon"
             aria-label="切换浅色或深色主题"
-            title="浅色模式（点击切换深色/跟随系统）"
+            title="浅色模式（点击切换深色）"
           >
             <svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg>
           </button>
@@ -297,7 +309,9 @@
                   <span id="summary-base-name" class="baseline-pill-name">—</span>
                   <span id="summary-base-meta" class="baseline-pill-meta">尚未选择基准行</span>
                 </div>
-                <button type="button" id="btn-reaction-concentration" class="btn btn--small btn--ghost">反应浓度</button>
+                <button type="button" id="btn-reaction-plan" class="btn btn--small btn--ghost sheet-head-action">计划规模</button>
+                <button type="button" id="btn-reaction-yield" class="btn btn--small btn--ghost sheet-head-action">产物与产率</button>
+                <button type="button" id="btn-reaction-concentration" class="btn btn--small btn--ghost sheet-head-action">反应浓度</button>
               </div>
 
               <div class="sheet-head-right">
@@ -342,6 +356,12 @@
                 </button>
               </div>
             </header>
+
+            <div id="readonly-lock-banner" class="readonly-banner" role="alert" hidden>
+              <span class="readonly-banner-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert" /></svg></span>
+              <span class="readonly-banner-text">另一个标签页正在编辑，本页修改不会保存</span>
+              <button type="button" id="btn-readonly-retry" class="btn btn--small readonly-banner-btn">刷新重试</button>
+            </div>
 
             <div class="table-wrap" id="table-wrap">
               <div id="table-host"></div>
@@ -434,7 +454,7 @@
         </div>
       </header>
 
-      <div id="manage-boundary" class="ls-dialog-banner"></div>
+      <div id="manage-boundary" class="ls-dialog-banner" hidden></div>
 
       <div class="ls-dialog-body ls-dialog-body--split">
         <div class="ls-split">
@@ -469,77 +489,37 @@
             <form id="manage-form" hidden>
               <p id="manage-hazard" class="ls-hazard-bar"></p>
               <fieldset class="ls-fieldset">
-                <section class="ls-form-card" aria-label="化合物与基础信息">
-                  <div class="ls-form-card-head"><span class="ls-form-card-title">基础信息与化合物关联</span></div>
+                <section class="ls-form-card" aria-label="高频库存信息">
+                  <div class="ls-form-card-head"><span class="ls-form-card-title">常用信息</span></div>
                   <div class="ls-form-grid">
-                    <label class="ls-field">
-                      <span>筛选已有化合物</span>
-                      <input id="manage-compound-filter" type="search" placeholder="输入名称或 CAS 过滤…" autocomplete="off" />
-                    </label>
-                    <label class="ls-field">
-                      <span>关联化合物</span>
-                      <select id="manage-compound"></select>
-                    </label>
                     <label class="ls-field ls-field--wide">
                       <span>试剂名称</span>
                       <input name="name" maxlength="512" autocomplete="off" />
                     </label>
                     <label class="ls-field ls-field--mono">
-                      <span>新化合物 CAS</span>
+                      <span>CAS</span>
                       <input name="cas" maxlength="32" autocomplete="off" />
                     </label>
                     <label class="ls-field">
-                      <span>新化合物分子量（g/mol）</span>
+                      <span>分子量（g/mol）</span>
                       <input name="mw" inputmode="decimal" maxlength="32" autocomplete="off" />
                     </label>
-                  </div>
-                </section>
-
-                <section class="ls-form-card" aria-label="瓶号品牌与货架库位">
-                  <div class="ls-form-card-head"><span class="ls-form-card-title">瓶号、品牌与货架库位</span></div>
-                  <div class="ls-form-grid">
                     <label class="ls-field ls-field--mono">
                       <span>瓶号</span>
                       <input name="bottle" maxlength="512" autocomplete="off" />
-                    </label>
-                    <label class="ls-field ls-field--mono">
-                      <span>批号</span>
-                      <input name="batch" maxlength="512" autocomplete="off" />
-                    </label>
-                    <label class="ls-field">
-                      <span>品牌</span>
-                      <input name="brand" maxlength="512" autocomplete="off" />
-                    </label>
-                    <label class="ls-field">
-                      <span>供应商</span>
-                      <input name="supplier" maxlength="512" autocomplete="off" />
                     </label>
                     <label class="ls-field">
                       <span>规格</span>
                       <input name="spec" maxlength="512" autocomplete="off" />
                     </label>
-                    <label class="ls-field">
-                      <span>库区标识</span>
-                      <input name="scope" maxlength="512" autocomplete="off" />
-                    </label>
                     <label class="ls-field ls-field--wide">
-                      <span>位置原文</span>
+                      <span>位置</span>
                       <input name="location" maxlength="512" autocomplete="off" />
                     </label>
                     <label class="ls-field">
-                      <span>房间</span>
-                      <input name="room" maxlength="512" autocomplete="off" />
+                      <span>纯度（%）</span>
+                      <input name="purity" inputmode="decimal" maxlength="32" autocomplete="off" />
                     </label>
-                    <label class="ls-field">
-                      <span>货架 / 区域</span>
-                      <input name="storage" maxlength="512" autocomplete="off" />
-                    </label>
-                  </div>
-                </section>
-
-                <section class="ls-form-card" aria-label="纯度规格与备注">
-                  <div class="ls-form-card-head"><span class="ls-form-card-title">纯度与备注</span></div>
-                  <div class="ls-form-grid">
                     <label class="ls-field">
                       <span>纯度类型</span>
                       <select name="purityKind">
@@ -550,24 +530,56 @@
                         <option value="other">其它</option>
                       </select>
                     </label>
-                    <label class="ls-field">
-                      <span>纯度（%）</span>
-                      <input name="purity" inputmode="decimal" maxlength="32" autocomplete="off" />
-                    </label>
-                    <label class="ls-field ls-field--wide">
-                      <span>纯度方法或描述</span>
-                      <input name="method" maxlength="512" autocomplete="off" />
-                    </label>
                     <label class="ls-field ls-field--wide">
                       <span>备注</span>
                       <textarea name="notes" maxlength="1024"></textarea>
                     </label>
-                    <label class="ls-field ls-field--wide">
-                      <span>疑似重复仍保留独立瓶的理由</span>
-                      <input name="reason" maxlength="512" autocomplete="off" />
-                    </label>
                   </div>
                 </section>
+
+                <details id="manage-more" class="ls-form-more">
+                  <summary>更多信息（品牌、批号、供应商、细分库位、纯度方法与化合物关联）</summary>
+                  <div class="ls-form-more-body">
+                    <div class="ls-form-grid">
+                      <label class="ls-field">
+                        <span>筛选已有化合物</span>
+                        <input id="manage-compound-filter" type="search" placeholder="输入名称或 CAS 过滤…" autocomplete="off" />
+                      </label>
+                      <label class="ls-field">
+                        <span>关联已有化合物</span>
+                        <select id="manage-compound"></select>
+                      </label>
+                      <label class="ls-field">
+                        <span>品牌</span>
+                        <input name="brand" maxlength="512" autocomplete="off" />
+                      </label>
+                      <label class="ls-field ls-field--mono">
+                        <span>批号</span>
+                        <input name="batch" maxlength="512" autocomplete="off" />
+                      </label>
+                      <label class="ls-field">
+                        <span>供应商</span>
+                        <input name="supplier" maxlength="512" autocomplete="off" />
+                      </label>
+                      <label class="ls-field">
+                        <span>库区标识</span>
+                        <input name="scope" maxlength="512" autocomplete="off" />
+                      </label>
+                      <label class="ls-field">
+                        <span>房间</span>
+                        <input name="room" maxlength="512" autocomplete="off" />
+                      </label>
+                      <label class="ls-field">
+                        <span>货架 / 区域</span>
+                        <input name="storage" maxlength="512" autocomplete="off" />
+                      </label>
+                      <label class="ls-field ls-field--wide">
+                        <span>纯度方法或描述</span>
+                        <input name="method" maxlength="512" autocomplete="off" />
+                      </label>
+                    </div>
+                  </div>
+                </details>
               </fieldset>
             </form>
           </div>
@@ -722,24 +734,26 @@
       <div class="ls-dialog-body ls-backup-body">
         <div id="backup-kpis" class="ls-kpi-grid" aria-label="备份数据统计"></div>
 
-        <section class="ls-form-card" aria-label="版本与时间戳信息">
-          <div class="ls-form-card-head"><span class="ls-form-card-title">文件版本与校验摘要</span></div>
-          <div id="backup-meta" class="ls-backup-meta"></div>
-        </section>
+        <div id="backup-meta" class="ls-backup-meta"></div>
 
-        <pre id="backup-summary" class="ls-backup-summary"></pre>
+        <p id="backup-summary" class="ls-backup-summary"></p>
 
         <label id="backup-ack-label" class="ls-ack-card" hidden>
           <input id="backup-ack" type="checkbox" />
           <span>我已核对上方备份范围，确认替换当前工作台和全部本地库存</span>
         </label>
 
+        <details id="backup-tech-details" class="ls-backup-tech">
+          <summary>技术详情（版本、修订号与底层表计数）</summary>
+          <pre id="backup-tech-body" class="ls-backup-tech-body"></pre>
+        </details>
+
         <p id="backup-execution" class="ls-backup-exec" role="status"></p>
         <p id="backup-error" class="ls-backup-alert" role="alert"></p>
       </div>
 
       <footer class="ls-dialog-foot">
-        <span class="ls-dialog-status">校验完成，尚未修改本地数据</span>
+        <span id="backup-foot-status" class="ls-dialog-status">校验完成，尚未修改本地数据</span>
         <div class="ls-dialog-foot-actions">
           <button id="backup-cancel" type="button" class="btn btn--small">取消，不替换</button>
           <button id="backup-confirm" type="button" class="btn btn--small btn--primary">替换当前反应并恢复</button>

@@ -7,9 +7,28 @@
 
 import { calculateWorkbench, densityFor } from './calculation';
 import type { RowCalculation } from './calculation';
-import { calculationNotices } from './format';
+import { purityAssumptionText } from './format';
 import { state, subscribe } from './model';
 import type { ReagentRow } from './model';
+
+const MANUAL_DENSITY_ROUTINE_WARNING = '用户手动提供密度·未核验·未温度修正';
+
+/**
+ * 仅保留底栏应亮灯提示的异常口径（如非质量纯度指标、库存密度告警等）；
+ * 将「未填纯度默认按 100% 估算」和「手填密度」这类常态估算移出底栏黄灯计数（保留在悬停与右侧详情）。
+ */
+export function issueBarWarnings(result: RowCalculation): readonly string[] {
+  const out: string[] = [];
+  if (result.purityAssumption === 'non-mass-indicator' && (result.actualMmol !== null || result.massMg !== null)) {
+    const note = purityAssumptionText('non-mass-indicator');
+    if (note) out.push(note);
+  }
+  for (const warning of result.warnings) {
+    if (warning === MANUAL_DENSITY_ROUTINE_WARNING) continue;
+    out.push(warning);
+  }
+  return out;
+}
 
 export type IssueTargetField = 'mw' | 'eq' | 'density' | 'purity' | 'actual' | 'name';
 
@@ -110,7 +129,7 @@ function collectDiagnostics(results: ReadonlyMap<string, RowCalculation>): Diagn
         actionLabel: target.actionLabel,
       });
     }
-    for (const warning of calculationNotices(result)) {
+    for (const warning of issueBarWarnings(result)) {
       const target = inferTarget(warning, row, isBaseline, 'warning');
       items.push({
         rowId: row.id,

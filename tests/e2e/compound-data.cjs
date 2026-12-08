@@ -43,17 +43,19 @@ async function verify(browser, url) {
     await match(page, 'pubchem:702').click();
     await page.locator('#catalog-detail').getByText(/参考密度[\s\S]*g\/mL[\s\S]*°C/).waitFor();
     await page.locator('#catalog-detail').getByText(/纯物质液相/).waitFor();
-    await page.locator('#catalog-density').check();
-    const confirmed = page.waitForEvent('dialog').then(dialog => dialog.accept());
-    await Promise.all([confirmed, action(page, 'fill').click()]);
-    assert.equal(await input(page, 'name').inputValue(), '乙醇');
-    const density = Number(await input(page, 'density').inputValue());
+    assert.equal(await page.locator('#catalog-density').isChecked(), true);
+    await action(page, 'fill').click();
+    await page.locator('#compound-library').waitFor({ state: 'hidden' });
+    const ethanolRow = page.locator('tbody tr[data-row]').last();
+    const ethanolRowId = await ethanolRow.getAttribute('data-row');
+    assert.equal(await ethanolRow.locator('input[data-field="name"]').inputValue(), '乙醇');
+    const density = Number(await ethanolRow.locator('input[data-field="density"]').inputValue());
     assert.ok(density > 0.78 && density < 0.80);
     assert.equal(await input(page, 'eq').inputValue(), '1.75');
     await saved(page);
     await page.reload();
     await ready(page);
-    assert.equal(Number(await input(page, 'density').inputValue()), density);
+    assert.equal(Number(await page.locator(`tr[data-row="${ethanolRowId}"] input[data-field="density"]`).inputValue()), density);
     await importFile(page, {
       name: 'synthetic-catalog-expansion.csv',
       mimeType: 'text/csv',
@@ -81,10 +83,13 @@ async function verify(browser, url) {
     await page.locator('#catalog-bottles').selectOption(await bottle.getAttribute('value'));
     await Promise.all([page.waitForEvent('dialog').then(dialog => dialog.accept()), action(page, 'link').click()]);
     await page.locator('#catalog-status').filter({ hasText: /已关联库存瓶/ }).waitFor();
-    await Promise.all([page.waitForEvent('dialog').then(dialog => dialog.accept()), action(page, 'fill-bottle').click()]);
-    await page.waitForFunction(() => document.querySelector('tr[data-row="r2"] input[data-field="name"]')?.value === '2-丁氧基乙醇');
+    await action(page, 'fill-bottle').click();
+    await page.locator('#compound-library').waitFor({ state: 'hidden' });
+    const bottleRow = page.locator('tbody tr[data-row]').last();
+    const bottleRowId = await bottleRow.getAttribute('data-row');
+    assert.equal(await bottleRow.locator('input[data-field="name"]').inputValue(), '2-丁氧基乙醇');
     await saved(page);
-    assert.equal(Number(await input(page, 'mw').inputValue()), 118.176);
+    assert.equal(Number(await bottleRow.locator('input[data-field="mw"]').inputValue()), 118.176);
 
     await openCatalog(page);
     await action(page, 'new').click();
@@ -99,7 +104,7 @@ async function verify(browser, url) {
     await action(page, 'close').click();
     await page.reload();
     await ready(page);
-    assert.equal(Number(await input(page, 'mw').inputValue()), 118.176);
+    assert.equal(Number(await page.locator(`tr[data-row="${bottleRowId}"] input[data-field="mw"]`).inputValue()), 118.176);
     await openCatalog(page);
     await query.fill('合成扩库别名');
     await candidate(page, '合成扩库自定义样本').waitFor({ state: 'visible' });

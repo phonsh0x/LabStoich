@@ -25,6 +25,7 @@ import { mountSearch } from './search';
 import { renderColumnsPanel } from './columns';
 import { applySelection, focusRowField, mountTable, refreshComputed, renderTable } from './table';
 import { mountInspector } from './inspector';
+import { mountMwPredict } from './mw-predict';
 import { mountIssueBar } from './issue-bar';
 import type { IssueTargetField } from './issue-bar';
 import { preferences, setSearchCollapsed } from './preferences';
@@ -33,13 +34,13 @@ import { amountQuantity, massQuantity, quantityText, volumeQuantity } from './fo
 import { mountReactionLocations } from './reaction-locations';
 import { workbenchDatabaseName } from './import/access';
 import {
-  cycleThemePreference,
   getDensityPreference,
-  getThemePreference,
   initViewTheme,
+  resolvedTheme,
   subscribeViewTheme,
   themeLabel,
   toggleDensityPreference,
+  toggleThemePreference,
 } from './theme';
 
 type InspectorTab = 'detail' | 'single' | 'batch';
@@ -100,39 +101,43 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   const closeToolbox = (): void => { toolboxMenu?.removeAttribute('open'); };
   toolboxMenu?.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
-    const proxy = target.closest<HTMLButtonElement>('[data-toolbox-proxy]');
+    const item = target.closest<HTMLElement>('.menu-item');
+    if (!item) return;
+    const proxy = item.closest<HTMLButtonElement>('[data-toolbox-proxy]');
     if (proxy) {
       const targetId = proxy.dataset['toolboxProxy'];
       closeToolbox();
       if (targetId) document.getElementById(targetId)?.click();
       return;
     }
-    if (target.closest('.toolbox-panel')) closeToolbox();
+    closeToolbox();
   });
   document.addEventListener('click', (event) => {
     if (toolboxMenu?.open && !toolboxMenu.contains(event.target as Node)) closeToolbox();
   });
 
   /* ------------------------------------------------------------------------
-     2. 浅色 / 深色 / 跟随系统主题与表格密度控制
+     2. 浅色 ↔ 深色双态主题与表格密度控制
      ------------------------------------------------------------------------ */
   function renderViewThemeControls(): void {
-    const mode = getThemePreference();
-    const iconId = mode === 'dark' ? '#i-moon' : mode === 'system' ? '#i-monitor' : '#i-sun';
+    const mode = resolvedTheme();
+    const iconId = mode === 'dark' ? '#i-moon' : '#i-sun';
     const label = themeLabel(mode);
+    const nextLabel = mode === 'dark' ? '浅色模式' : '深色模式';
     themeToggle.innerHTML = `<svg class="icon" aria-hidden="true"><use href="${iconId}" /></svg>`;
-    themeToggle.title = `${label}（点击切换浅色 / 深色 / 跟随系统）`;
-    themeToggle.setAttribute('aria-label', `主题：${label}`);
+    themeToggle.title = `${label}（点击切换为${nextLabel}）`;
+    themeToggle.setAttribute('aria-label', `主题：${label}，点击切换为${nextLabel}`);
 
     const compact = getDensityPreference() === 'compact';
     densityToggle.setAttribute('aria-pressed', String(compact));
     const span = densityToggle.querySelector('span');
     if (span) span.textContent = compact ? '紧凑' : '舒适';
     densityToggle.title = compact ? '当前：紧凑行高 (38px)，点击切换为舒适 (48px)' : '当前：舒适行高 (48px)，点击切换为紧凑 (38px)';
+    if (panelOpen) renderColumnsPanel(panel, closePanel);
   }
 
   themeToggle.addEventListener('click', () => {
-    const next = cycleThemePreference();
+    const next = toggleThemePreference();
     setMessage(`已切换至${themeLabel(next)}。`);
   });
 
@@ -219,7 +224,21 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   /* ------------------------------------------------------------------------
      5. 挂载表格、检索、详情、异常与反应库位
      ------------------------------------------------------------------------ */
-  mountTable({ host: tableHost, wrap: tableWrap, dropLine });
+  function openActualInInspector(rowId: string): void {
+    const row = findRow(rowId);
+    if (!row) return;
+    selectRow(rowId);
+    const detailField = row.mode === 'volume' ? 'actualVolumeUL' : 'actualMassMg';
+    setSidebar(false, false);
+    setInspectorTab('detail');
+    const target = detailPanel.querySelector<HTMLInputElement>(`[data-detail="${detailField}"]:not(:disabled)`);
+    if (target) {
+      target.focus();
+      target.select();
+    }
+  }
+
+  mountTable({ host: tableHost, wrap: tableWrap, dropLine, onOpenActualInput: openActualInInspector });
   mountSearch(searchHost);
 
   function locateRowField(rowId: string, field?: IssueTargetField): void {
@@ -252,6 +271,12 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   }
 
   mountInspector({ detail: detailPanel }, locateRow, editorBlocked);
+  mountMwPredict({
+    tableHost,
+    tableWrap,
+    detailPanel,
+    databaseName: workbenchDatabaseName(),
+  });
 
   const issueBar = mountIssueBar(
     {

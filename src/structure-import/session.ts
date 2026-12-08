@@ -74,9 +74,14 @@ const trim = (value: string, max: number) => {
 };
 const emptyForm: ChemicalForm = { salt: '', hydrate: '', solvate: '' };
 const describesForm = (form: ChemicalForm) => Boolean(form.salt || form.hydrate || form.solvate);
-const initialReview = (candidate: boolean): MaterialReview => ({ composition: 'pending', mass: 'pending', form: 'pending',
+const isCleanStructure = (evidence: StructureResult) => evidence.status === 'recognized' && !evidence.issues.length
+  && Boolean(evidence.formula) && evidence.average !== null && evidence.charge === 0;
+const pendingReview = (candidate: boolean): MaterialReview => ({ composition: 'pending', mass: 'pending', form: 'pending',
   identity: candidate ? 'candidate' : 'withheld' });
-const initialDecision = (candidate: boolean): MaterialDecision => ({ review: initialReview(candidate), correction: null, catalog: null, excluded: false });
+const initialReview = (evidence: StructureResult): MaterialReview => isCleanStructure(evidence)
+  ? { composition: 'confirmed', mass: 'confirmed', form: 'confirmed', identity: evidence.identity ? 'candidate' : 'withheld' }
+  : pendingReview(Boolean(evidence.identity));
+const initialDecision = (evidence: StructureResult): MaterialDecision => ({ review: initialReview(evidence), correction: null, catalog: null, excluded: false });
 
 function initialRoles(step: RouteStep): Record<string, Role> {
   const participants: Record<string, Role> = Object.create(null);
@@ -85,6 +90,11 @@ function initialRoles(step: RouteStep): Record<string, Role> {
   // 箭头上下提供原始旁注。具体催化剂、溶剂或计量角色由人选择。
   return participants;
 }
+
+const canAutoConfirmStep = (step: RouteStep, assigned: Readonly<Record<string, Role>>) =>
+  step.source === 'references' && step.relationStatus === 'explicit-candidate' && !step.issues.length
+  && Object.values(assigned).filter(role => role === 'target').length === 1
+  && Object.values(assigned).some(quantitativeRole);
 
 function compatibleFormula(a: string, b: string) {
   const signature = (value: string) => formulaProperties(value).atoms.map(atom => atom.label + ':' + atom.count).sort().join('|');
@@ -111,9 +121,12 @@ export class StructureImportSession {
     this.file = { name: file.name, bytes: file.bytes };
     this.document = document;
     for (const page of document.drawing) for (const drawing of page.structures) this.originalDrawings.set(drawing.id, drawing);
-    for (const evidence of document.structures) this.material.set(evidence.id, { evidence, decision: initialDecision(Boolean(evidence.identity)) });
-    for (const evidence of document.steps) this.steps.set(evidence.id,
-      { id: evidence.id, origin: evidence.source, evidence, roles: initialRoles(evidence), relation: 'pending' });
+    for (const evidence of document.structures) this.material.set(evidence.id, { evidence, decision: initialDecision(evidence) });
+    for (const evidence of document.steps) {
+      const assigned = initialRoles(evidence);
+      this.steps.set(evidence.id,
+        { id: evidence.id, origin: evidence.source, evidence, roles: assigned, relation: canAutoConfirmStep(evidence, assigned) ? 'confirmed' : 'pending' });
+    }
   }
 
   static resume(snapshot: StructureConfirmationSnapshot) {
@@ -186,8 +199,23 @@ export class StructureImportSession {
     return { name, formula, formulaSource, average, averageSource, exact, form, conflict, canReviewIdentity };
   }
 
-  private resetReview(id: string) {
-    this.candidate(id).decision.review = initialReview(this.values(id).canReviewIdentity);
+  private syncReview(id: string, autoConfirmOnValid: boolean) {
+    const { evidence, decision } = this.candidate(id);
+    const prevIdentity = decision.review.identity;
+    const values = this.values(id);
+    const hasComposition = Boolean(values.formula) || decision.correction?.massOnly === true;
+    const ready = !decision.excluded && values.average !== null && values.conflict === null && hasComposition;
+    if (ready && (autoConfirmOnValid || !decision.correction && !decision.catalog && isCleanStructure(evidence))) {
+      decision.review = {
+        composition: values.formula ? 'confirmed' : 'unavailable-acknowledged',
+        mass: 'confirmed',
+        form: 'confirmed',
+        identity: prevIdentity === 'user-reviewed' && values.canReviewIdentity ? 'user-reviewed'
+          : values.canReviewIdentity ? 'candidate' : 'withheld',
+      };
+    } else {
+      decision.review = pendingReview(values.canReviewIdentity);
+    }
     this.generation++;
   }
 
@@ -195,7 +223,6 @@ export class StructureImportSession {
     const { decision } = this.candidate(id);
     const correction = { ...input, name: trim(input.name, 120), formula: trim(input.formula, 512), reference: trim(input.reference, 240),
       form: { salt: trim(input.form.salt, 120), hydrate: trim(input.form.hydrate, 120), solvate: trim(input.form.solvate, 120) } };
-    if (!correction.reference) throw new Error('请填写人工修正的依据');
     if (correction.mass !== null && (!Number.isFinite(correction.mass) || correction.mass <= 0)) throw new Error('平均摩尔质量应为正数');
     if (correction.formula) formulaProperties(correction.formula);
     if (correction.massOnly && (correction.mass === null || correction.formula)) throw new Error('仅有质量时请填写手动平均摩尔质量并留空分子式');
@@ -204,28 +231,30 @@ export class StructureImportSession {
     }
     decision.correction = correction;
     this.confirmedValues.delete(id);
-    this.resetReview(id);
+    this.syncReview(id, true);
   }
 
   selectCatalog(id: string, selection: CatalogSelection | null) {
-    this.candidate(id).decision.catalog = selection ? structuredClone(selection) : null;
+    const { decision } = this.candidate(id);
+    decision.catalog = selection ? structuredClone(selection) : null;
     this.confirmedValues.delete(id);
-    this.resetReview(id);
+    this.syncReview(id, Boolean(selection || decision.correction));
   }
 
   undo(id: string) {
     const { evidence, decision } = this.candidate(id);
-    Object.assign(decision, initialDecision(Boolean(evidence.identity)));
+    Object.assign(decision, initialDecision(evidence));
     this.confirmedValues.delete(id);
     this.generation++;
   }
 
   exclude(id: string, excluded: boolean) {
-    this.candidate(id).decision.excluded = excluded;
+    const { decision } = this.candidate(id);
+    decision.excluded = excluded;
     if (excluded) for (const link of this.intermediateLinks.values()) {
       if (link.material.id === id || link.toMaterialId === id) this.unlinkIntermediate(link.toStepId, link.toMaterialId);
     }
-    this.resetReview(id);
+    this.syncReview(id, Boolean(decision.correction || decision.catalog));
   }
 
   confirmMaterial(id: string, input: ConfirmationRequest) {
@@ -246,8 +275,9 @@ export class StructureImportSession {
   calculationMaterial(id: string): ConfirmedRouteMaterial {
     const { decision, evidence } = this.candidate(id);
     const values = this.values(id);
+    if (values.conflict) throw new Error(values.name + '：' + values.conflict);
     if (decision.excluded || decision.review.composition === 'pending' || decision.review.mass !== 'confirmed'
-      || decision.review.form !== 'confirmed' || values.average === null || values.averageSource === null || values.conflict) {
+      || decision.review.form !== 'confirmed' || values.average === null || values.averageSource === null) {
       throw new Error(values.name + ' 尚缺组成处置、平均摩尔质量或实际形态确认。');
     }
     const identityStatus = decision.review.identity;

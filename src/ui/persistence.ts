@@ -22,13 +22,21 @@ export function startWorkbench(): void {
   shell.inert = true;
   const show = (status: SaveState, detail?: string) => {
     const element = document.getElementById('save-status')!;
-    element.textContent = ({ dirty: '存在未保存修改', saving: '正在保存', saved: '已保存', failed: '保存失败' })[status] + (detail ? `：${detail}` : '');
+    const fullText = ({ dirty: '存在未保存修改', saving: '正在保存', saved: '已保存', failed: '保存失败' })[status] + (detail ? `：${detail}` : '');
+    element.textContent = fullText;
     element.dataset.state = status;
-    element.title = '数据仅保存在本浏览器当前来源；浏览器清理可能删除数据，请定期导出JSON备份。';
+    element.title = detail
+      ? `${fullText}\n数据仅保存在本浏览器当前来源；浏览器清理可能删除数据，请定期导出JSON备份。`
+      : '数据仅保存在本浏览器当前来源；浏览器清理可能删除数据，请定期导出JSON备份。';
   };
   async function boot(writable: boolean): Promise<void> {
     let autosave: DraftAutosave | null = null;
     let store: DraftStore | null = null, paused = false;
+    let readonlyDirty = false;
+    const lockBanner = document.getElementById('readonly-lock-banner');
+    const retryButton = document.getElementById('btn-readonly-retry');
+    if (lockBanner) lockBanner.hidden = writable;
+    if (retryButton) retryButton.onclick = () => window.location.reload();
     let revision = 0;
     let reactionId: string = crypto.randomUUID();
     const databaseName = workbenchDatabaseName();
@@ -102,13 +110,13 @@ export function startWorkbench(): void {
     async function applyRecovered(draft: ReactionDraft, warning: string | null): Promise<void> {
       showActive(draft);
       workspace = await repository.load();
-      if (warning) show('failed', '恢复已提交，辅助日志待同步，自动保存暂停；请重新打开页面');
+      if (warning) show('failed', '数据已恢复，但本地辅助日志同步未完成，自动保存已暂停；建议刷新页面或导出备份留底');
       else { paused = false; auxiliaryWrites(true); show('saved'); }
       renderPanel(workspace);
     }
 
     function inventoryWriteBlock(): string | null {
-      if (!inventoryWritesAllowed()) return '正式库存提交尚未获发布授权。请通过固定离线地址和正式构建打开工作台。';
+      if (!inventoryWritesAllowed()) return '当前地址仅可预览，请改用本机固定地址 http://127.0.0.1:4173 打开以保存库存和路线。';
       if (!autosave || !store || paused) return '当前页面无法安全写入库存。请在可保存的编辑页操作。';
       return null;
     }
@@ -116,7 +124,7 @@ export function startWorkbench(): void {
       const block = inventoryWriteBlock();
       if (block) throw new Error(block);
     }
-    const routeWriteBlock = () => !inventoryWritesAllowed() ? '合成路线保存需要固定离线地址或隔离验收环境。'
+    const routeWriteBlock = () => !inventoryWritesAllowed() ? '当前地址仅可预览，请改用本机固定地址 http://127.0.0.1:4173 打开以保存库存和路线。'
       : !autosave || paused ? '合成路线写入需要持有编辑锁，且当前工作区可保存。' : null;
     function assertRouteWritable() {
       const reason = routeWriteBlock();
@@ -184,7 +192,7 @@ export function startWorkbench(): void {
     mountBackup({
       routeWriteBlock,
       fullRestoreBlock: () => {
-        if (!inventoryWritesAllowed()) return '完整恢复写入仅在隔离验收环境开放或正式离线构建的固定地址可用。当前页面可查看预览。';
+        if (!inventoryWritesAllowed()) return '当前地址仅可预览，请改用本机固定地址 http://127.0.0.1:4173 打开以执行完整恢复。';
         return inventoryWriteBlock();
       },
       exportReaction: async () => {
@@ -255,9 +263,19 @@ export function startWorkbench(): void {
       },
     });
     shell.inert = false;
+    if (!writable) {
+      subscribe(change => {
+        if (change.kind === 'value' || change.kind === 'structure') readonlyDirty = true;
+      });
+    }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') void autosave?.flush(); });
     window.addEventListener('pagehide', () => { void autosave?.flush(); });
-    window.addEventListener('beforeunload', event => { if (autosave && !autosave.closeSafe) { event.preventDefault(); event.returnValue = ''; } });
+    window.addEventListener('beforeunload', event => {
+      if ((autosave && !autosave.closeSafe) || (!writable && readonlyDirty)) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    });
   }
   let entered = false;
   try {

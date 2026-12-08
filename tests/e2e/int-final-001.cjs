@@ -47,7 +47,7 @@ const out = 'test-results/int-final-001';
     for (const id of ['r2', 'r3']) {
       assert.equal(await cell(id, 'dose').locator('.q-unit').innerText(), '毫克');
       assert.equal(await note(id, 'dose', 'missing').innerText(), '按 100% 估算');
-      assert.equal(await issues(id, 'warning').count(), 1);
+      assert.equal(await issues(id, 'warning').count(), 0);
       assert.equal(await issues(id, 'error').count(), 0);
     }
   }
@@ -95,7 +95,8 @@ const out = 'test-results/int-final-001';
     await milligrams();
     await checkAmounts();
     assert.equal(await page.locator('#issue-panel .issue--error').count(), 0);
-    assert.match(await page.locator('#summary-issues-value').innerText(), /2 条估算提示|2 条提示/);
+    assert.equal(await page.locator('#summary-issues-value').innerText(), '数据完整');
+    assert.equal(await page.locator('#btn-toggle-issues').getAttribute('data-severity'), 'ok');
     assert.equal(await row('r1').locator('[data-purity-assumption]').count(), 0);
     await checkLayouts(3);
     await page.setViewportSize({ width: 1366, height: 768 });
@@ -114,6 +115,8 @@ const out = 'test-results/int-final-001';
     assert.equal(await output('r2', 'dose'), '1116.67');
     assert.match(await note('r2', 'dose', 'non-mass-indicator').getAttribute('title'), /不能作为质量纯度依据/);
     assert.match(await detailStatus.innerText(), /非质量纯度指标.*按 100% 估算/);
+    assert.equal(await issues('r2', 'warning').count(), 1);
+    assert.equal(await page.locator('#btn-toggle-issues').getAttribute('data-severity'), 'warn');
     await detail('purityKind').selectOption('mass-percent');
     await detail('purity').fill('95');
     assert.equal(await output('r2', 'dose'), '1175.44');

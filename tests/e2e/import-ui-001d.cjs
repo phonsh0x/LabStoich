@@ -19,6 +19,7 @@ const open = async page => {
   if (!(await page.locator('#toolbox-menu').evaluate(el => el.open))) await page.locator('#toolbox-menu > summary').click();
   await page.locator('#btn-import').click();
   await dialog(page).waitFor();
+  await action(page, 'switch-detailed').click();
 };
 const next = page => action(page, 'next').click();
 const close = async page => { await action(page, 'close').click(); await dialog(page).waitFor({ state: 'detached' }); };
@@ -284,7 +285,7 @@ async function gate(browser, url, production) {
     await page.goto(url + '?import-ui-test=true'); await ready(page);
     assert.equal(requests.some(pathname => /wizard-|parse-workbook-|xlsx/.test(pathname)), false);
     await singlePlan(page, '合成门禁');
-    assert.match(await dialog(page).locator('.wizard-demo-notice').innerText(), /正式库存提交尚未获发布授权/);
+    assert.match(await dialog(page).locator('.wizard-demo-notice').innerText(), /当前地址仅可预览.*127\.0\.0\.1:4173/);
     assert.equal(await action(page, 'commit').isDisabled(), true);
     if (!production) {
       const direct = await page.evaluate(async () => {
@@ -292,7 +293,7 @@ async function gate(browser, url, production) {
         localStorage.setItem('labstoich.import-ui.last-receipt.v1', '{"requestId":"fake-local-flag"}');
         const access = openImportAccess();
         try { await access.commit({}); return false; }
-        catch (error) { return !access.canWrite && /正式库存提交尚未获发布授权/.test(error.message); }
+        catch (error) { return !access.canWrite && /当前地址仅可预览.*127\.0\.0\.1:4173/.test(error.message); }
       });
       assert.equal(direct, true);
     }

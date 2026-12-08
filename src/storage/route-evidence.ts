@@ -79,7 +79,7 @@ function validDecision(value: unknown, effective: Record<string, unknown>, ident
   const correction = value.correction, catalog = value.catalog, review = value.review;
   return (correction === null || exact(correction, ['name', 'formula', 'mass', 'form', 'reference', 'massOnly'])
     && boundedText(correction.name, 120) && boundedText(correction.formula, 512) && nullableMass(correction.mass)
-    && validChemicalForm(correction.form) && boundedText(correction.reference, 240) && !!correction.reference.trim()
+    && validChemicalForm(correction.form) && boundedText(correction.reference, 240)
     && flag(correction.massOnly) && (!correction.massOnly || effective.formula === null && correction.mass !== null))
     && (catalog === null || object(catalog) && exact(catalog, Object.hasOwn(catalog, 'solvate') ? ['origin', 'compound', 'solvate'] : ['origin', 'compound'])
       && oneOf(catalog.origin, ['builtin-catalog', 'custom-catalog']) && validateCompound(catalog.compound).status === 'success'

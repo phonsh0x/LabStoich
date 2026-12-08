@@ -1,11 +1,12 @@
 import './style.css';
 import { maxFileBytes } from '../../structure-import/limits';
-import { reviewLabels, reviewState, StructureImportSession } from '../../structure-import/session';
-import type { CatalogSelection } from '../../structure-import/session';
+import { stepMaterials } from '../../structure-import/route-experiment';
+import { quantitativeRole, reviewLabels, reviewState, StructureImportSession } from '../../structure-import/session';
+import type { CatalogSelection, StepDecision } from '../../structure-import/session';
 import type { ImportResponse } from '../../structure-import/document';
 import { button, node } from '../project-dialog';
 import { createOriginalViewport } from './canvas';
-import { renderMaterial } from './material-view';
+import { renderMaterial, type CommitFeedback } from './material-view';
 import { renderStep } from './step-view';
 import { routeStepActions, type RouteEditorStart } from './route-actions';
 import type { ReactionRecord } from '../../history/workspace';
@@ -78,7 +79,6 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
       if (dialog.open && session === current && selection?.id === stepId && !draft) openCalculation(current, stepId);
     }).catch(error => announce(message(error), true));
   });
-  const batchButton = button('批量确认本页无警告结构', confirmBatch);
   const manualButton = button('新建人工步骤', () => {
     if (!session || !mayDiscardInputs()) return;
     const id = session.addManualStep();
@@ -93,7 +93,7 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
   const pageLabel = node('label', '图页'), filterLabel = node('label', '识别状态');
   pageLabel.append(pages); filterLabel.append(filter);
   filter.append(new Option('全部状态', ''), ...statesList.map(([key, label]) => new Option(label, key)));
-  nav.append(pageLabel, filterLabel, node('h3', '结构列表'), batchButton, structures,
+  nav.append(pageLabel, filterLabel, node('h3', '结构列表'), structures,
     node('h3', '反应步骤'), manualButton, steps, repeats);
   const topChrome = node('div'), dropRow = node('div');
   topChrome.className = 'structure-chrome';
@@ -124,7 +124,7 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
     routeName.disabled = Boolean(writeBlock() || writing);
     routeProject.disabled = Boolean(writeBlock() || route || writing);
     const create = inspector.querySelector<HTMLButtonElement>('[data-route-create]');
-    if (create) create.disabled = Boolean(writeBlock() || draft || busy || writing || !route || unsavedRoute() || create.dataset.routeCreate !== 'true');
+    if (create) create.disabled = Boolean(writeBlock() || draft || busy || writing || create.dataset.routeCreate !== 'true');
   };
   const touched = () => { draft = true; calculateButton.disabled = true; refreshRouteForm(); };
   routeName.oninput = routeProject.onchange = refreshRouteForm;
@@ -195,12 +195,26 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
   }
 
   function createExperiment(stepId: string, ids: readonly string[]) {
-    if (!route || !session || !editor || draft || unsavedRoute()) return;
-    if (!ids.length) { announce('请至少选择一个已确认的投料对象。', true); return; }
-    const key = JSON.stringify([route.id, route.revision, stepId, ids]);
-    if (pendingRequest?.key !== key) pendingRequest = { key, id: crypto.randomUUID() };
+    if (!session || !editor || draft) return;
+    if (!ids.length) { announce('请至少选择一个投料对象。', true); return; }
     void writeAction(async () => {
-      await editor.create(route!, stepId, ids, pendingRequest!.id);
+      const current = session!;
+      const step = current.step(stepId);
+      if (step.relation !== 'confirmed') current.updateRoles(stepId, step.roles, true);
+      stepMaterials(current, stepId);
+      if (!route || unsavedRoute()) {
+        const name = routeName.value.trim();
+        if (!name) throw new Error('请填写路线名称。');
+        const projectId = routeProject.value;
+        route = await editor.save(current.snapshot(), projectId, name, route);
+        savedRevision = current.revision;
+        routeName.value = initialName = route.name; initialProject = route.projectId;
+        title.textContent = '合成路线 · ' + route.name;
+        pendingRequest = null;
+      }
+      const key = JSON.stringify([route.id, route.revision, stepId, ids]);
+      if (pendingRequest?.key !== key) pendingRequest = { key, id: crypto.randomUUID() };
+      await editor.create(route, stepId, ids, pendingRequest.id);
       dialog.close();
     });
   }
@@ -296,11 +310,28 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
     changeSelection(next ? { kind: 'structure', id: next.id } : null);
   };
   filter.onchange = () => renderNavigation();
-  const commit = (action: () => void, feedback: string) => {
+  const commit = (action: () => void, feedback: CommitFeedback) => {
     if (route && writeBlock()) { announce(writeBlock()!, true); return; }
-    try { action(); draft = false; render(); announce(feedback); }
+    try {
+      action(); draft = false; render();
+      const resolved = typeof feedback === 'function' ? feedback() : feedback;
+      if (typeof resolved === 'string') announce(resolved);
+      else announce(resolved.text, Boolean(resolved.failure));
+    }
     catch (error) { announce(message(error), true); }
   };
+
+  function stepSummary(current: StructureImportSession, step: StepDecision) {
+    const names = (ids: readonly string[]) => ids.map(id => {
+      const val = current.values(id);
+      return val.name !== '对象 ' + id ? val.name : val.formula ?? val.name;
+    });
+    const reactants = Object.entries(step.roles).filter(([, role]) => quantitativeRole(role)).map(([id]) => id);
+    const targets = Object.entries(step.roles).filter(([, role]) => role === 'target').map(([id]) => id);
+    const left = names(reactants.length ? reactants : step.evidence?.reactants ?? []).slice(0, 2).join(' + ');
+    const right = names(targets.length ? targets : step.evidence?.products ?? []).slice(0, 2).join(' + ');
+    return left || right ? (left || '未指定') + ' → ' + (right || '未指定') : '';
+  }
 
   function renderNavigation() {
     if (!session) return;
@@ -313,18 +344,32 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
       const itemButton = button('对象 ' + item.id + ' · ' + [values.name === '对象 ' + item.id ? null : values.name, values.formula].filter(Boolean).join(' · '),
         () => select({ kind: 'structure', id: item.id }, false));
       itemButton.setAttribute('aria-pressed', String(selection?.kind === 'structure' && selection.id === item.id));
-      const state = node('small', review.excluded ? '已排除' : reviewLabels[reviewState(item)]
-        + (review.review.mass === 'confirmed' ? ' · 质量已确认' : ''));
+      const blocked = Boolean(values.conflict || values.average === null || (!values.formula && !review.correction?.massOnly));
+      const ready = !review.excluded && !blocked && review.review.composition !== 'pending'
+        && review.review.mass === 'confirmed' && review.review.form === 'confirmed';
+      const stateLabel = review.excluded ? '已排除'
+        : blocked ? (values.conflict ? '存在冲突 · 需核对' : reviewLabels[reviewState(item)] + ' · 需补全')
+        : ready ? '已就绪'
+        : reviewLabels[reviewState(item)] + ' · 待核对';
+      if (!review.excluded) itemButton.dataset.state = blocked ? 'error' : ready ? 'ready' : 'warn';
+      const state = node('small', stateLabel);
       itemButton.append(state); row.append(itemButton); structures.append(row);
     }
     if (!shown.length) structures.append(node('li', '本页或当前筛选无结构'));
     steps.replaceChildren();
     for (const step of current.allSteps()) {
       if (pages.value && step.evidence && step.evidence.page !== pages.value) continue;
-      const row = node('li'), choose = button('步骤 ' + step.id, () => select({ kind: 'step', id: step.id }, false));
-      const status = node('small', step.relation === 'confirmed' ? '关系已确认' : step.origin === 'layout' ? '布局推断 · 待确认' : '待确认');
+      const summary = stepSummary(current, step);
+      const row = node('li'), choose = button('步骤 ' + step.id + (summary ? ' · ' + summary : ''),
+        () => select({ kind: 'step', id: step.id }, false));
+      const broken = step.origin === 'references' && step.evidence?.relationStatus === 'review-required';
+      const statusText = step.relation === 'confirmed' ? '已就绪'
+        : broken ? '存在异常 · 需新建人工步骤'
+        : step.origin === 'layout' ? '布局推断 · 待确认' : '待确认';
+      choose.dataset.state = step.relation === 'confirmed' ? 'ready' : broken ? 'error' : 'warn';
+      const statusNode = node('small', statusText);
       choose.setAttribute('aria-pressed', String(selection?.kind === 'step' && selection.id === step.id));
-      choose.append(status); row.append(choose); steps.append(row);
+      choose.append(statusNode); row.append(choose); steps.append(row);
     }
     repeats.textContent = current.document.repeatedDrawings.length ? '疑似重复绘图 · '
       + current.document.repeatedDrawings.map(ids => ids.join(' / ')).join('，') + '。保留为独立对象。' : '';
@@ -351,8 +396,8 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
       const step = current.step(selection.id);
       pageId ||= step.evidence?.page ?? '';
       emphasis = [...Object.keys(step.roles).filter(id => step.roles[id] !== 'excluded'), ...step.evidence?.arrowIds ?? []];
-      inspector.append(renderStep(current, step, { commit, unsaved: touched }));
-      if (editor) inspector.append(routeStepActions(current, step, route, editor, writeBlock(), unsavedRoute(), commit,
+      inspector.append(renderStep(current, step, { commit }));
+      if (editor) inspector.append(routeStepActions(current, step, route, editor, writeBlock(), commit,
         ids => createExperiment(step.id, ids), openLinked));
     } else inspector.append(node('p', '从左侧选择结构或步骤查看证据。'));
     const drawing = result.drawing.find(page => page.id === pageId) ?? result.drawing[0];
@@ -362,26 +407,8 @@ export function openStructureImport(loadCatalog: () => Promise<readonly CatalogS
       for (const control of inspector.querySelectorAll<HTMLInputElement>('form input, form select, form button, form textarea')) control.disabled = true;
     }
     refreshRouteForm();
-    batchButton.disabled = manualButton.disabled = Boolean(route && writeBlock());
+    manualButton.disabled = Boolean(route && writeBlock());
     calculateButton.disabled = selection?.kind !== 'step' || current.step(selection.id).relation !== 'confirmed' || busy || writing || draft;
-  }
-
-  function confirmBatch() {
-    if (!session || !mayDiscardInputs()) return;
-    const current = session;
-    const activePage = pages.value || (selection?.kind === 'structure' ? current.candidate(selection.id).evidence.page
-      : selection?.kind === 'step' ? current.step(selection.id).evidence?.page : current.document.drawing[0]?.id);
-    const eligible = current.document.structures.filter(item => {
-      const decision = current.candidate(item.id).decision;
-      return item.page === activePage && item.status === 'recognized' && !item.issues.length && !item.representation?.notices.length
-        && item.formula && item.average != null && !decision.excluded && !decision.correction && !decision.catalog;
-    });
-    if (!eligible.length) { announce('本页没有可批量确认且无警告的结构。'); return; }
-    if (!window.confirm('确认本页 ' + eligible.length + ' 个无警告结构的组成、平均摩尔质量与图示形态用于计算？')) return;
-    commit(() => {
-      for (const item of eligible) current.confirmMaterial(item.id, { composition: true, mass: true, form: true,
-        identity: current.candidate(item.id).decision.review.identity === 'user-reviewed' });
-    }, '已批量更新 ' + eligible.length + ' 个结构的计量确认。');
   }
 
   if (options?.stored) {

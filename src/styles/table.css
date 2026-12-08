@@ -477,6 +477,11 @@ td.td--missing-warn .cell-input {
   font-weight: var(--font-semibold);
 }
 
+.dose-table tbody tr.row > td.td--dose-mass,
+.dose-table tbody tr.row > td.td--dose-volume {
+  cursor: pointer;
+}
+
 .cell-unit {
   color: var(--text-muted);
   font-size: var(--text-xs);

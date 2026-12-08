@@ -32,7 +32,6 @@ const demo = `<?xml version="1.0" encoding="UTF-8"?>
 const when = '2026-11-30T12:00:00.000Z';
 const unknown = '<fragment id="108"><n id="109" p="30 0" NodeType="GenericNickname"><t><s>Unknown-R</s></t></n></fragment>';
 const xml = demo.replace('</page>', unknown + '</page>');
-const confirm = { composition: true, form: true, mass: true, identity: false };
 const hand = (name: string, formula: string) => ({ name, formula, mass: null, reference: '合成参考',
   form: { salt: '', hydrate: '', solvate: '' }, massOnly: false });
 const importFile = (source = xml) => new StructureImportSession({ name: 'fixture.cdxml', bytes: new TextEncoder().encode(source).length },
@@ -40,10 +39,9 @@ const importFile = (source = xml) => new StructureImportSession({ name: 'fixture
 const summaryFor = (session: StructureImportSession): StructureRoute => ({ id: session.id, name: '合成路线', archived: false,
   projectId: DEFAULT_PROJECT, revision: 1, stepIds: session.allSteps().map(step => step.id) });
 
-test('恢复部分识别、完整原图、确认状态和冻结的生效质量，人工新增步骤继续分配独立身份', () => {
+test('恢复部分识别、完整原图、确认状态和冻结的生效质量，人工新增步骤继续分配独立身份，可选备注可正常编解码', () => {
   const session = importFile();
-  session.correct('108', hand('人工补充', 'C2H6O'));
-  session.confirmMaterial('108', confirm);
+  session.correct('108', { ...hand('人工补充', 'C2H6O'), reference: '' });
   session.addManualStep();
   const summary = summaryFor(session);
   const packed = encodeRouteEvidence(summary.id, session.snapshot());
@@ -54,14 +52,15 @@ test('恢复部分识别、完整原图、确认状态和冻结的生效质量�
   expect(resumed.calculationMaterial('108').identityStatus).toBe('withheld');
   expect(resumed.addManualStep()).toBe('manual-2');
   resumed.correct('108', hand('替代组成', 'C2H4O'));
-  expect(() => resumed.calculationMaterial('108')).toThrow('尚缺');
+  expect(resumed.calculationMaterial('108').mw).toBe(44.053);
+  resumed.correct('108', { ...hand('冲突测试', 'C2H4O'), mass: 99 });
+  expect(() => resumed.calculationMaterial('108')).toThrow('不一致');
   expect(session.calculationMaterial('108').mw).toBe(46.069);
 });
 
-test('从指定步骤创建不含当量和实际量的新实验，冻结材料并防止同一提交产生两条记录', async () => {
+test('从指定步骤创建首行默认基准(eq=1)且不含实际量的新实验，支持带入试剂/催化剂并防止重复提交', async () => {
   const session = importFile();
-  for (const id of ['10', '20', '30']) session.confirmMaterial(id, confirm);
-  session.updateRoles('96', { '10': 'starting-material', '20': 'target' }, true);
+  session.updateRoles('96', { '10': 'starting-material', '20': 'target', '30': 'catalyst' }, true);
   session.updateRoles('97', { '108': 'intermediate', '30': 'target' }, true);
   session.reuseIntermediate('96', '97', '108');
   const summary = summaryFor(session), data = fullBackupFixture(emptyArchive);
@@ -71,13 +70,20 @@ test('从指定步骤创建不含当量和实际量的新实验，冻结材料�
   const before = createRouteExperiment(workspace, summary, open, '97', ['108'], 'first', new Date(when));
   expect(createRouteExperiment(workspace, summary, open, '97', ['108'], 'first')).toBe(before);
   expect(workspace.records).toHaveLength(2);
-  expect(before.draft).toMatchObject({ baselineReagentId: null, reagents: [{ name: '对象 20', mw: 46.069, eq: null, actualMassMg: null,
+  expect(before.draft.baselineReagentId).toBe(before.draft.reagents[0]!.id);
+  expect(before.draft).toMatchObject({ reagents: [{ name: '对象 20', mw: 46.069, eq: 1, actualMassMg: null,
     actualVolumeUL: null, inventoryItemId: null, formulaSnapshot: { formula: 'C2H6O' } }] });
   expect(before.experiment).toMatchObject({ productMw: '60.052', routeSnapshot: {
     reactants: [{ intermediateFrom: '96', material: { id: '108', name: '对象 20' } }] } });
+
+  const withCat = createRouteExperiment(workspace, summary, open, '96', ['30', '10'], 'with-catalyst', new Date(when));
+  expect(withCat.draft.reagents).toHaveLength(2);
+  expect(withCat.draft.baselineReagentId).toBe(withCat.draft.reagents[0]!.id);
+  expect(withCat.draft.reagents[0]).toMatchObject({ name: '对象 10', mw: 44.053, eq: 1, actualMassMg: null });
+  expect(withCat.draft.reagents[1]).toMatchObject({ name: '对象 30', mw: 60.052, eq: null, actualMassMg: null });
+
   const original = structuredClone(before);
   session.correct('20', hand('上游新名称', 'C2H6O'));
-  session.confirmMaterial('20', confirm);
   session.reuseIntermediate('96', '97', '108');
   const updated = { ...summary, revision: 2, name: '合成路线改名' };
   workspace.head.routes = [updated];

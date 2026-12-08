@@ -1,14 +1,15 @@
-import { roles } from '../../structure-import/session';
+import { quantitativeRole, roles } from '../../structure-import/session';
 import type { Role, StepDecision, StructureImportSession } from '../../structure-import/session';
-import { button, node } from '../project-dialog';
+import { node } from '../project-dialog';
+import type { CommitFeedback } from './material-view';
 
-interface StepViewActions { commit(action: () => void, message: string): void; unsaved(): void }
+interface StepViewActions { commit(action: () => void, message: CommitFeedback): void }
 export function renderStep(session: StructureImportSession, step: StepDecision, actions: StepViewActions) {
   const area = node('section'), original = step.evidence;
   const origin = { references: 'CDXML 明确引用', layout: '布局推断', manual: '人工新增' };
   area.className = 'structure-step';
   area.append(node('h3', '步骤 ' + step.id), node('p', origin[step.origin] + ' · '
-    + (step.relation === 'confirmed' ? '关系已人工确认' : '待确认')));
+    + (step.relation === 'confirmed' ? '已就绪' : '待确认')));
   if (original) {
     const names = (ids: string[]) => ids.map(id => session.values(id).name).join(' + ') || '待选择';
     area.append(node('p', '原图候选 ' + names(original.reactants) + ' → ' + names(original.products)));
@@ -43,15 +44,28 @@ export function renderStep(session: StructureImportSession, step: StepDecision, 
   }
   const read = () => Object.fromEntries([...controls].filter(([, control]) => control.value)
     .map(([id, control]) => [id, control.value as Role]));
-  const confirm = node('button', '确认步骤关系');
-  confirm.type = 'submit'; confirm.className = 'btn btn--primary btn--small';
-  const toolbar = node('div'); toolbar.className = 'structure-controls';
-  toolbar.append(button('保存角色草稿', () => actions.commit(() => session.updateRoles(step.id, read(), false), '已暂存角色。确认步骤后可进入只读计算。')), confirm);
-  form.append(assignments, toolbar);
-  form.oninput = actions.unsaved;
+  for (const select of controls.values()) {
+    select.onchange = () => {
+      const next = read();
+      const canConfirm = Object.values(next).filter(role => role === 'target').length === 1
+        && Object.values(next).some(quantitativeRole)
+        && !(step.origin === 'references' && step.evidence?.relationStatus === 'review-required');
+      const keepConfirmed = canConfirm && (step.relation === 'confirmed' || step.origin === 'references');
+      actions.commit(() => session.updateRoles(step.id, next, keepConfirmed),
+        keepConfirmed ? '已更新步骤角色。' : '已更新步骤角色。');
+    };
+  }
+  form.append(assignments);
+  if (step.relation !== 'confirmed') {
+    const confirm = node('button', '确认步骤关系');
+    confirm.type = 'submit'; confirm.className = 'btn btn--primary btn--small';
+    const toolbar = node('div'); toolbar.className = 'structure-controls';
+    toolbar.append(confirm);
+    form.append(toolbar);
+  }
   form.onsubmit = event => {
     event.preventDefault();
-    actions.commit(() => session.updateRoles(step.id, read(), true), '已人工确认步骤关系和参与角色。');
+    actions.commit(() => session.updateRoles(step.id, read(), true), '已确认步骤关系和参与角色。');
   };
   area.append(form);
   return area;

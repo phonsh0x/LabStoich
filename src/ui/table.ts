@@ -34,6 +34,7 @@ export interface TableRefs {
   readonly host: HTMLElement;
   readonly wrap: HTMLElement;
   readonly dropLine: HTMLElement;
+  readonly onOpenActualInput?: (rowId: string) => void;
 }
 
 interface RowContext {
@@ -727,9 +728,16 @@ function applyField(row: ReagentRow, field: string, raw: string): void {
     case 'eq':
       updateRow(row.id, { eq: parseNumber(raw), rawInputs: { ...row.rawInputs, eq: raw } });
       return;
-    case 'purity':
-      updateRow(row.id, { purity: parseNumber(raw), rawInputs: { ...row.rawInputs, purity: raw } });
+    case 'purity': {
+      const purity = parseNumber(raw);
+      const purityKind = purity !== null && row.purityKind === 'unknown' ? 'mass-percent' : undefined;
+      updateRow(row.id, {
+        purity,
+        rawInputs: { ...row.rawInputs, purity: raw },
+        ...(purityKind ? { purityKind } : {}),
+      });
       return;
+    }
     case 'density':
       updateRow(row.id, { density: parseNumber(raw), rawInputs: { ...row.rawInputs, density: raw } });
       return;
@@ -774,7 +782,11 @@ function onClick(event: MouseEvent): void {
 
   const doseCell = target.closest<HTMLElement>('td[data-col="dose"]');
   if (doseCell && !doseCell.classList.contains('td--baseline-dose') && !doseCell.querySelector('input')) {
-    setMessage('计划投料量由 eq 与基准行推导；按目标质量反向修改 eq 需要正式计算接口，界面暂不提供。');
+    const rowId = rowElement?.dataset['row'];
+    const row = rowId ? findRow(rowId) : undefined;
+    const actualLabel = row?.mode === 'volume' ? '实际体积' : '实际称量';
+    setMessage(`计划投料量由 eq 与基准行推导；已在右侧打开「试剂详情」，可直接录入${actualLabel}。`);
+    if (rowId) refs?.onOpenActualInput?.(rowId);
     return;
   }
 

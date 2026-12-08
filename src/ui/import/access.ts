@@ -40,7 +40,7 @@ export function inventoryWritesAllowed(): boolean {
 export function openImportAccess(editorBlock?: () => string | null) {
   const isolated = isolatedInventoryWritesAllowed();
   function writeBlock(): string | null {
-    if (!inventoryWritesAllowed()) return '正式库存提交尚未获发布授权。当前可使用文件预览和计划核对。';
+    if (!inventoryWritesAllowed()) return '当前地址仅可预览，请改用本机固定地址 http://127.0.0.1:4173 打开以保存库存（当前仍可预览与核对文件）。';
     if (editorBlock) return editorBlock();
     return isolated ? null : '库存写入需要持有工作台编辑锁。';
   }

@@ -13,7 +13,7 @@ function esc(value: string | number | boolean | null | undefined): string {
 const matchLabel = { cas: 'CAS 精确一致', name: '名称精确一致', alias: '已知别名精确一致', fuzzy: '名称包含，需人工核实' } as const;
 
 /** 展示层库位文案去重：若 rawText 已包含 room / storage 片段则不再重复拼接，零触碰底层 reaction-locator.ts。 */
-function cleanLocationText(candidate: InventoryCandidate): string | null {
+export function cleanLocationText(candidate: InventoryCandidate): string | null {
   const loc = candidate.item.location;
   if (!loc) return candidate.location;
   const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase();
@@ -44,6 +44,7 @@ function candidateMarkup(candidate: InventoryCandidate, rowIndex: number, bottle
       <div class="locator-bottle-head">
         <svg class="icon locator-bottle-caret" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
         <span class="locator-bottle-title" title="${esc(name)}">${esc(name)}${english}</span>
+        <button type="button" class="btn btn--small locator-fill-btn" data-fill-bottle="${rowIndex}:${bottleIndex}" title="将此瓶的瓶号与库位填入对应投料行">填入此瓶</button>
       </div>
       <div class="locator-bottle-ids">
         <span class="search-id-chip">CAS ${esc(compound?.cas)}</span>

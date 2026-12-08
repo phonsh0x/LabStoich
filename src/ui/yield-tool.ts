@@ -14,7 +14,7 @@ const fields = (key: string, product: boolean): Field[] => [
   numeric(key + ':amount', product ? '实际收得量（可留空求理论值）' : '实际投料量'),
   pick(key + ':unit', '有效输入单位', amountUnits),
   numeric(key + ':purity', '质量纯度（%，质量输入时可填）'),
-  numeric(key + ':coefficient', '化学计量系数'),
+  numeric(key + ':coefficient', '化学计量系数', 1),
 ];
 
 interface MaterialInput {
@@ -104,8 +104,8 @@ export function openYieldTool(load: CompoundLoader, apply: (details: Experiment,
     return { text: [
       yieldResultText(result), '限制性反应物 ' + result.limitingIds.map(id => reactants.find(r => r.material.id === id)?.name || id).join('、'),
       ...basis, '产物系数 ' + setup.productCoefficient, '理论产物量 = 最小（有效投料 mmol ÷ 原料系数）× 产物系数',
-    ].join('\n'), actions: [link('关联到已有反应…', false), link('用此结果新建反应…', true)] };
-  }, '把确认参与化学计量关系的原料加入计算。mmol 输入应为已确认的有效量。');
+    ].join('\n'), actions: [link('关联到当前反应', false), link('用此结果新建反应', true)] };
+  }, '默认按 1:1 化学计量关系预填，可直接计算或按需修改系数。mmol 输入应为已确认的有效量。');
   const product = materialForm('product', true, dialog.clear);
   const list = node('div');
   function add() {
@@ -114,12 +114,6 @@ export function openYieldTool(load: CompoundLoader, apply: (details: Experiment,
     inputs.push(key); list.append(materialForm(key, false, dialog.clear)); dialog.clear();
   }
   dialog.inputs.append(list, button('添加原料', add), product);
-  dialog.buttons.append(button('填写 1:1 计量关系', () => {
-    if (inputs.length !== 1) { dialog.error.textContent = '请逐一填写多原料的计量系数。'; return; }
-    if (!window.confirm('确认参考底物与目标产物的计量关系为 1:1？')) return;
-    setControl(dialog.form, inputs[0]! + ':coefficient', 1);
-    setControl(dialog.form, 'product:coefficient', 1); dialog.clear();
-  }));
   add();
   setControl(dialog.form, 'product:mw', prefillMw);
   setControl(dialog.form, 'product:formula', prefillFormula);

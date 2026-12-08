@@ -288,9 +288,16 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
       case 'eq':
         updateRow(row.id, { eq: parseNumber(raw), rawInputs: { ...row.rawInputs, eq: raw } });
         break;
-      case 'purity':
-        updateRow(row.id, { purity: parseNumber(raw), rawInputs: { ...row.rawInputs, purity: raw } });
+      case 'purity': {
+        const purity = parseNumber(raw);
+        const purityKind = purity !== null && row.purityKind === 'unknown' ? 'mass-percent' : undefined;
+        updateRow(row.id, {
+          purity,
+          rawInputs: { ...row.rawInputs, purity: raw },
+          ...(purityKind ? { purityKind } : {}),
+        });
         break;
+      }
       case 'density':
         updateRow(row.id, { density: parseNumber(raw), rawInputs: { ...row.rawInputs, density: raw } });
         break;

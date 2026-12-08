@@ -46,7 +46,7 @@ let pw; try { pw = require('playwright'); } catch { pw = require(path.join(proce
     assert.deepEqual(await state(), protectedState); assert.deepEqual(await dbValues(), protectedDb); await page.locator('#backup-cancel').click(); checks.push('failed IDB restore aborts every write and retains old data');
     await page.reload(); await page.locator('.dose-table').waitFor(); await saved();
     await page.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function(key, value) { if (key === 'labstoich.reaction.recovery.v1') throw new Error('fixture journal blocked'); return set.call(this, key, value); }; });
-    await choose(raw); await confirm(); assert.match(await page.locator('#backup-status').innerText(), /已原子恢复.*同步失败/);
+    await choose(raw); await confirm(); assert.match(await page.locator('#backup-status').innerText(), /数据已恢复.*辅助日志同步未完成/);
     assert.ok((await dbValues())['restore-pending']); assert.equal((await dbValues())['before-restore'].draft.reactionName, protectedState.name);
     await page.locator('#reaction-name').fill('must not autosave while pending'); await page.waitForTimeout(500); assert.equal((await dbValues()).current.reactionName, original.name);
     await page.reload(); await page.locator('.dose-table').waitFor(); await saved(); assert.deepEqual(await state(), original); assert.equal((await dbValues())['restore-pending'], undefined);

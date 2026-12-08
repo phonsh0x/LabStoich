@@ -367,3 +367,142 @@ dialog::backdrop {
   -webkit-backdrop-filter: var(--glass-backdrop-blur);
   backdrop-filter: var(--glass-backdrop-blur);
 }
+
+/* --------------------------------------------------------------------------
+   分子量（MW）前缀实时预测浮层（document.body 固定定位 · Liquid Glass 双主题）
+   -------------------------------------------------------------------------- */
+.mw-predict-popover {
+  position: fixed;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  width: min(352px, calc(100vw - 16px));
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  box-shadow: var(--glass-specular), var(--shadow-popover);
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+.mw-predict-popover[hidden] {
+  display: none;
+}
+
+.mw-predict-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mw-predict-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.1s ease, border-color 0.1s ease;
+}
+
+.mw-predict-item:hover {
+  background: var(--bg-hover);
+}
+
+.mw-predict-item.is-active,
+.mw-predict-item[aria-selected="true"] {
+  background: var(--bg-selected);
+  border-color: var(--action-primary-border);
+}
+
+.mw-predict-mw {
+  min-width: 68px;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-muted);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.mw-predict-hl {
+  background: var(--action-primary-soft);
+  color: var(--action-primary-bg);
+  border-radius: 2px;
+  padding: 0 1px;
+  font-weight: var(--font-semibold);
+}
+
+.mw-predict-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mw-predict-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mw-predict-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.mw-predict-custom {
+  flex: none;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--status-info-border);
+  background: var(--status-info-bg);
+  color: var(--status-info);
+  font-size: 10px;
+  font-weight: var(--font-medium);
+  line-height: 16px;
+}
+
+.mw-predict-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.25;
+}
+
+.mw-predict-foot {
+  padding: 5px 10px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--glass-bg-subtle);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

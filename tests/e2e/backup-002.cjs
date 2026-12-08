@@ -119,6 +119,7 @@ async function enterImportPreview(page) {
   if (!(await page.locator('#toolbox-menu').evaluate(element => element.open))) await page.locator('#toolbox-menu > summary').click();
   await page.locator('#btn-import').click();
   const wizard = page.locator('#import-root [role=dialog]');
+  await wizard.locator('[data-action="switch-detailed"]').click();
   await wizard.locator('#wizard-file').setInputFiles({ name: 'synthetic-stale.csv', mimeType: 'text/csv', buffer: Buffer.from('名称,瓶号\n合成待导入,0100') });
   await wizard.getByText(/解析完成/).waitFor();
   for (let i = 0; i < 3; i++) await wizard.locator('[data-action="next"]').click();
@@ -197,7 +198,7 @@ async function roundTrip(browser, isolatedUrl, ordinaryUrl) {
     assert.deepEqual(emptyTarget.databases, ['labstoich-import-ui-test-v2']);
     await choose(page, full);
     await preview(page).waitFor();
-    assert.match(await page.locator('#backup-summary').innerText(), /完整备份[\s\S]*当前库存[\s\S]*全部本地库存/);
+    assert.match(await page.locator('#backup-summary').innerText(), /完整备份[\s\S]*全部本地库存[\s\S]*当前库存/);
     assert.equal(await page.locator('#backup-confirm').isDisabled(), true);
     assert.equal(await page.locator('#backup-ack').isChecked(), false);
     await page.locator('#backup-confirm').dispatchEvent('click');
@@ -236,7 +237,7 @@ async function roundTrip(browser, isolatedUrl, ordinaryUrl) {
     assert.equal(await page.locator('#reaction-name').inputValue(), '合成往返反应');
     await choose(page, legacy);
     await preview(page).waitFor();
-    assert.match(await page.locator('#backup-summary').innerText(), /旧版反应专用备份[\s\S]*当前库存保留/);
+    assert.match(await page.locator('#backup-summary').innerText(), /旧版反应备份[\s\S]*当前库存保留/);
     await confirm(page, false);
     assert.deepEqual((await readState(page)).archive, restored.archive);
     checks.push('实际库存定位、来源展开、刷新、旧版恢复均通过，库存未被 v1 清空');
@@ -310,7 +311,7 @@ async function roundTrip(browser, isolatedUrl, ordinaryUrl) {
     await choose(page, full);
     await preview(page).waitFor();
     await confirm(page);
-    await waitText(page, '#backup-status', '已原子恢复，但辅助日志同步失败');
+    await waitText(page, '#backup-status', '数据已恢复，但本地辅助日志同步未完成');
     const pending = await readState(page);
     assert.deepEqual(archiveWithoutRevision(pending.archive), archiveWithoutRevision(envelope.data.inventory));
     assert.equal(pending.drafts['restore-pending'].inventoryRevision, pending.archive.inventoryRevision);
@@ -343,7 +344,7 @@ async function gate(browser, url, full) {
     await preview(page).waitFor();
     assert.equal(await page.locator('#backup-ack').isVisible(), false);
     assert.equal(await page.locator('#backup-confirm').isDisabled(), true);
-    assert.match(await page.locator('#backup-summary').innerText(), /仅在隔离验收环境开放/);
+    assert.match(await page.locator('#backup-summary').innerText(), /当前地址仅可预览[\s\S]*127\.0\.0\.1:4173/);
     await page.locator('#backup-confirm').dispatchEvent('click');
     assert.equal(await preview(page).isVisible(), true);
     const count = await page.evaluate(() => new Promise((resolve, reject) => {

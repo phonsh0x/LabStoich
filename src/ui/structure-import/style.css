@@ -356,6 +356,22 @@
   font-weight: var(--font-medium);
 }
 
+.structure-nav li button[data-state='error'] {
+  border-color: var(--status-danger-border);
+}
+
+.structure-nav li button[data-state='error'] small {
+  color: var(--status-danger);
+}
+
+.structure-nav li button[data-state='warn'] small {
+  color: var(--status-warn);
+}
+
+.structure-nav li button[data-state='ready'] small {
+  color: var(--status-ok);
+}
+
 /* 中栏：纸白高对比 2D 化学结构画板卡（深色模式下强制柔和纸白 #f8fafc） */
 .structure-preview {
   display: flex;
@@ -544,6 +560,34 @@
   font-size: var(--text-xs);
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+.structure-diagnostics.is-error {
+  border-color: var(--status-danger-border);
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+}
+
+.structure-block-note {
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--status-danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.structure-ready {
+  margin: 0;
+  padding: 6px 9px;
+  border: 1px solid var(--status-ok-border);
+  border-radius: var(--radius-sm);
+  background: var(--status-ok-bg);
+  color: var(--status-ok);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
 }
 
 .structure-fields {

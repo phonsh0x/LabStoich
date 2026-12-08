@@ -20,15 +20,20 @@ async function fill(scope, data) {
   for (const [name, value] of Object.entries(data)) await field(scope, name).fill(String(value));
 }
 
+const TOOL_SELECTORS = {
+  '分子式与质谱': '#btn-tool-mass-spectrum',
+  '溶液配制与稀释': '#btn-tool-solution',
+  '产率计算': '#btn-tool-yield',
+  '实验配方': '#btn-tool-recipe',
+};
+
 async function tool(page, name) {
-  await openToolbox(page, '#btn-chem-tools');
-  await button(dialog(page, '计算工具'), name).click();
+  await openToolbox(page, TOOL_SELECTORS[name]);
   return dialog(page, name);
 }
 
-async function closeTool(page, scope) {
+async function closeTool(_page, scope) {
   await button(scope, '关闭').click();
-  await button(dialog(page, '计算工具'), '关闭').click();
 }
 
 async function expectText(locator, text) {
@@ -49,13 +54,11 @@ async function tests(page, url) {
   await expectText(formula.locator('output'), '181.070665');
   await button(formula, '复制结果').click();
   assert.match(await page.evaluate(() => navigator.clipboard.readText()), /单同位素精确质量/);
-  await button(formula, '关联质谱结果到实验备注…').click();
-  await button(dialog(page, '确认追加质谱结果'), '确认追加').click();
-  await button(formula, '应用平均摩尔质量…').click();
-  const destination = dialog(page, '应用平均摩尔质量');
-  await field(destination, 'target').selectOption('row:r1');
-  await button(destination, '查看应用内容').click();
-  await button(dialog(page, '确认填入投料行'), '确认填充').click();
+  await button(formula, '关联质谱结果到实验备注').click();
+  await expectText(formula.locator('p[role=status]'), '已追加质谱结果到当前实验备注');
+  await field(formula, 'applyTarget').selectOption('row:r1');
+  await button(formula, '填入平均摩尔质量').click();
+  await expectText(formula.locator('p[role=status]'), '180.156');
   await button(formula, '从化合物库选取').click();
   const picker = formula.locator('input[list]');
   await picker.fill('64-17-5');
@@ -108,18 +111,18 @@ async function tests(page, url) {
   await button(buttonScope(page), '商品溶液投料').click();
   const feed = dialog(page, /商品溶液投料 ·/);
   await fill(feed, { concentration: 2, source: '合成瓶签规格' });
-  await button(feed, '计算').click();
-  await button(feed, '仅应用规格…').click();
-  await button(dialog(page, '确认应用商品溶液计量'), '确认应用').click();
+  await expectText(feed.locator('output'), '2 mol/L');
+  await button(feed, '应用到当前行').click();
   await feed.waitFor({ state: 'hidden' });
   await page.locator('#detail-panel input[data-detail=actualVolumeUL]').fill('1000');
   await saved(page);
   await button(panel(page), '当前实验详情').click();
   const details = dialog(page, /实验详情 ·/);
+  await details.locator('.ls-yield-extra > summary').click();
   await fill(details, { product: '合成产物', productMw: 200, yield: 71, yieldBasis: '合成手动依据' });
-  await button(details, '确认产率依据').click();
-  const basis = dialog(page, '确认自动产率的投料依据');
-  await fill(basis, { productCoefficient: 1, 'coefficient:r1': 1 });
+  await expectText(details.locator('output'), '理论产物：2 mmol · 400 mg');
+  await button(details, '调整计量系数').click();
+  const basis = dialog(page, '调整自动产率计量系数');
   await expectText(basis.locator('output'), '2 mmol');
   await button(basis, '确认应用').click();
   await button(details, '保存实验详情').click();
@@ -221,15 +224,9 @@ async function independentApply(page, count) {
   await fill(scope, { 'reactant-1:name': '合成新原料', 'reactant-1:mw': 100, 'reactant-1:amount': 200,
     'reactant-1:coefficient': 1, 'product:name': '合成新产物', 'product:mw': 200, 'product:amount': 300, 'product:coefficient': 1 });
   await button(scope, '计算').click();
-  await button(scope, '关联到已有反应…').click();
-  await button(dialog(page, '选择目标反应'), '查看拟填内容').click();
-  const apply = dialog(page, '确认应用计算结果');
-  await expectText(apply, '合成新产物');
-  await button(apply, '确认写入').click();
+  await button(scope, '关联到当前反应').click();
   await expectText(scope.locator('p[role=status]'), '已关联产率计算结果');
-  await button(scope, '用此结果新建反应…').click();
-  await button(dialog(page, '选择新反应归属'), '查看拟填内容').click();
-  await button(apply, '确认写入').click();
+  await button(scope, '用此结果新建反应').click();
   await expectText(scope.locator('p[role=status]'), '已新建包含产率的反应');
   await closeTool(page, scope);
   await saved(page);
@@ -297,9 +294,7 @@ async function recipes(page) {
   const workbook = read(await readFile(await file.path()));
   const cells = JSON.stringify(utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { header: 1 }));
   assert.match(cells, /"合成组分",6,"mL"/);
-  await button(scope, '关联到反应…').click();
-  await button(dialog(page, '选择关联反应'), '查看关联内容').click();
-  await button(dialog(page, '确认关联配方快照'), '确认关联').click();
+  await button(scope, '关联到当前反应').click();
   await expectText(scope.locator('p[role=status]'), '已保存到目标反应');
   await button(scope, '收藏配方').click();
   await button(scope, '取消收藏').waitFor();

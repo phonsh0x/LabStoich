@@ -1,9 +1,10 @@
 /**
- * 列管理面板：快速预设切换、显示/隐藏列、查看列宽、恢复全部列宽与重置布局。
+ * 列管理面板：快速预设切换、行高密度切换、显示/隐藏列、查看列宽、恢复全部列宽与重置布局。
  * 隐藏列不会删除行内数据（状态仍在 model.ts 的 ReagentRow 上）。
  */
 
-import { COLUMNS, PRESETS, applyPreset, isPresetId, resetAllWidths, resetLayout, state, toggleColumn } from './model';
+import { COLUMNS, PRESETS, applyPreset, isPresetId, resetAllWidths, resetLayout, setMessage, state, toggleColumn } from './model';
+import { getDensityPreference, setDensityPreference } from './theme';
 
 function esc(value: string): string {
   return value.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch] ?? ch);
@@ -14,6 +15,7 @@ export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void
     const active = state.layout.preset === preset.id;
     return `<button type="button" class="col-preset-chip" data-preset="${preset.id}" aria-pressed="${String(active)}">${esc(preset.label)}</button>`;
   }).join('');
+  const compact = getDensityPreference() === 'compact';
 
   const items = COLUMNS.map((def) => {
     const visible = state.layout.visible[def.id];
@@ -36,6 +38,11 @@ export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void
     <div class="col-presets" role="group" aria-label="快速列布局预设">
       <span class="col-presets-label">预设</span>
       ${presets}
+    </div>
+    <div class="col-presets col-density" role="group" aria-label="表格行高密度">
+      <span class="col-presets-label">行高</span>
+      <button type="button" class="col-preset-chip" data-density="comfortable" aria-pressed="${String(!compact)}">舒适 (48px)</button>
+      <button type="button" class="col-preset-chip" data-density="compact" aria-pressed="${String(compact)}">紧凑 (38px)</button>
     </div>
     <ul class="column-list">${items}</ul>
     <div class="panel-actions">
@@ -61,6 +68,16 @@ export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void
       const id = button.dataset['preset'];
       if (id && isPresetId(id) && id !== 'custom') {
         applyPreset(id);
+      }
+    });
+  }
+
+  for (const button of host.querySelectorAll<HTMLButtonElement>('button[data-density]')) {
+    button.addEventListener('click', () => {
+      const density = button.dataset['density'];
+      if (density === 'comfortable' || density === 'compact') {
+        setDensityPreference(density);
+        setMessage(density === 'compact' ? '表格已切换为紧凑密度（38px）。' : '表格已切换为舒适密度（48px）。');
       }
     });
   }

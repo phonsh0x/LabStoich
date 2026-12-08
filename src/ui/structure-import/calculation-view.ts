@@ -11,7 +11,8 @@ export function openCalculation(session: StructureImportSession, stepId: string)
   if (step.relation !== 'confirmed') throw new Error('请先确认步骤关系与计量角色。');
   const targetId = Object.keys(step.roles).find(id => step.roles[id] === 'target')!;
   const ids = Object.keys(step.roles).filter(id => quantitativeRole(step.roles[id]!));
-  const target = session.calculationMaterial(targetId), materials = ids.map(id => session.calculationMaterial(id));
+  const target = session.calculationMaterial(targetId);
+  const materials = ids.map(id => session.materialForStep(stepId, id).material);
   const materialCaption = (item: typeof target) => [item.name, item.formula, displayNumber(item.mw, 'g/mol'),
     ...Object.values(item.form)].filter(Boolean).join(' · ');
   const dialog = node('dialog'), head = node('header'), headLeft = node('div'), heading = node('h2', '只读投料与产率');

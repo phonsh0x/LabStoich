@@ -1,5 +1,4 @@
 import { recipeMethods, scaleRecipe } from '../history/recipes';
-import { recordedYield, yieldResultText } from '../history/yield-record';
 import { ratio } from '../calculator/quantities';
 import type { YieldSetup } from '../history/yield-record';
 import { allocateName, checkProject, DEFAULT_PROJECT, destination, lastModified, reactionRecord, removeProject, removeSeries,
@@ -14,17 +13,20 @@ import type { StructureRoute } from '../history/structure-route';
 import type { StructureConfirmationSnapshot } from '../structure-import/session';
 import { encodeRouteEvidence, type RouteSave } from '../storage/route-evidence';
 import { calculateWorkbench } from './calculation';
-import { blankReactionRow, setReactionPlan, state } from './model';
+import { blankReactionRow, setMessage, setReactionPlan, state } from './model';
 import { copyPlanDraft } from './reaction-copy';
 import { button, formDialog, node, value, type Field } from './project-dialog';
-
-const MIN_SIDEBAR_WIDTH = 220;
-const MAX_SIDEBAR_WIDTH = 380;
-const DEFAULT_SIDEBAR_WIDTH = 248;
-
-function clampWidth(width: number): number {
-  return Math.round(Math.min(MAX_SIDEBAR_WIDTH, Math.max(MIN_SIDEBAR_WIDTH, width)));
-}
+import type { ChemToolId } from './chem-tools';
+import {
+  clampSidebarWidth,
+  DEFAULT_SIDEBAR_WIDTH,
+  getSidebarHidden,
+  getSidebarWidth,
+  isSidebarCollapsed,
+  setSidebarHidden,
+  setSidebarWidth,
+  toggleSidebarCollapsed,
+} from './theme';
 
 function svgIcon(id: string, className = 'icon'): SVGSVGElement {
   const ns = 'http://www.w3.org/2000/svg';
@@ -155,9 +157,10 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
   let aliasesLoaded = false;
   let aliasesLoading = false;
   let dragged: string | null = null;
-  let compactOverride: boolean | undefined;
+  let compactOpen = false;
   let localWidthOverride: number | undefined;
-  const localCollapsed = new Set<string>();
+  const sheetPlanButton = document.getElementById('btn-reaction-plan') as HTMLButtonElement | null;
+  const sheetYieldButton = document.getElementById('btn-reaction-yield') as HTMLButtonElement | null;
 
   /* ------------------------------------------------------------------------
      视口级 Liquid Glass 上下文菜单管理（绝不被侧栏滚动裁切）
@@ -270,34 +273,34 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     return [...builtIn, ...await actions.compounds()];
   }
 
+  function currentNewReactionTarget(data: WorkspaceSnapshot): Destination {
+    const current = data.records.find(row => row.id === data.head.activeId);
+    if (current) {
+      const proj = data.head.projects.find(item => item.id === current.projectId && !item.archived);
+      if (proj) {
+        const series = current.seriesId
+          ? data.head.series.find(item => item.id === current.seriesId && item.projectId === proj.id)
+          : undefined;
+        return { projectId: proj.id, seriesId: series ? series.id : null };
+      }
+    }
+    return { projectId: DEFAULT_PROJECT, seriesId: null };
+  }
+
   async function applyToolExperiment(details: Experiment, createNew: boolean): Promise<boolean> {
     if (actions.blocked()) throw new Error('当前页面无法安全写入反应记录');
     const saved = await actions.savedSnapshot();
-    const candidates = saved.records.filter(row => !row.archived);
-    if (!createNew && !candidates.length) throw new Error('没有可关联的未归档反应');
-    const choices: [string, string][] = candidates.map(row => [row.id, row.draft.reactionName]);
-    const form = await formDialog(createNew ? '选择新反应归属' : '选择目标反应',
-      [createNew ? targetField() : { key: 'id', label: '目标反应', choices, value: saved.head.activeId }], '查看拟填内容');
-    if (!form) return false;
-    const record = candidates.find(row => row.id === value(form, 'id'));
-    if (!createNew && !record) throw new Error('目标反应不存在');
+    const activeRecord = saved.records.find(row => row.id === saved.head.activeId && !row.archived);
+    if (!createNew && !activeRecord) throw new Error('当前反应不可关联（请先切换到未归档反应）');
     const patch = structuredClone(details);
-    const before = record?.experiment ?? {};
+    const before = createNew ? {} : (activeRecord?.experiment ?? {});
     const next = { ...before, ...patch };
     if (patch.productMass !== undefined) delete next.automaticProductMmol;
     if (patch.automaticProductMmol !== undefined) delete next.productMass;
     if (patch.yieldSetup) for (const key of ['product', 'formula', 'productMw', 'productMass', 'automaticProductMmol', 'productMassPurity'] as const) {
       if (patch[key] === undefined) delete next[key];
     }
-    const changes = experimentFields.filter(key => before[key] !== next[key]).map(key =>
-      experimentLabels[key] + '：' + (before[key] ?? '空白') + ' → ' + (next[key] ?? '空白'));
-    if (patch.yieldSetup) {
-      changes.push('自动产率依据：' + (before.yieldSetup ? '已有依据' : '空白') + ' → ' + patch.yieldSetup.productSource,
-        ...patch.yieldSetup.reactants.map(r => (r.name || r.rowId) + ' · ' + r.calculationBasis + ' · 系数 ' + r.coefficient),
-        yieldResultText(recordedYield(next), patch.yieldSetup.basis));
-    }
     if (!validExperiment(next)) throw new Error('拟填实验详情无效，请检查字段与长度');
-    if (!await formDialog('确认应用计算结果', [], '确认写入', [record?.draft.reactionName ?? '新建反应', ...changes].join('\n'))) return false;
     const newRows = createNew && next.yieldSetup ? next.yieldSetup.reactants.map(entry => {
       const row = blankReactionRow();
       row.name = entry.name;
@@ -315,11 +318,12 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       const now = new Date().toISOString();
       const draft: ReactionDraft | undefined = newRows ? { schemaVersion: newRows.some(row => row.formulaSnapshot) ? 4 : 1,
         reactionId: 'pending', reactionName: '', revision: 1, updatedAt: now, baselineReagentId: newRows[0]!.id, reagents: newRows } : undefined;
-      const item = createNew ? addReaction(data, targetFor(form), draft) : data.records.find(row => row.id === record?.id);
-      if (!item || item.archived || !createNew && JSON.stringify(item.experiment) !== JSON.stringify(before)) throw new Error('反应已变更，请重新确认');
+      const item = createNew ? addReaction(data, currentNewReactionTarget(data), draft) : data.records.find(row => row.id === activeRecord?.id);
+      if (!item || item.archived) throw new Error('目标反应已变更或已归档');
       item.experiment = next;
       item.modifiedAt = new Date().toISOString();
     });
+    setMessage(createNew ? '已用产率计算结果新建反应。' : '已将计算结果写入当前反应。');
     return true;
   }
 
@@ -329,37 +333,47 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     if (!item || item.archived || actions.blocked()) throw new Error('当前反应不可写入实验备注');
     const notes = [item.experiment.notes, text].filter(Boolean).join('\n');
     if (notes.length > 8192) throw new Error('实验备注超出长度限制');
-    if (!await formDialog('确认追加质谱结果', [], '确认追加',
-      item.draft.reactionName + '\n原值：' + (item.experiment.notes ?? '空白') + '\n新值：' + notes)) return;
     await mutate(data => {
       const current = data.records.find(row => row.id === item.id);
-      if (!current || current.archived || current.experiment.notes !== item.experiment.notes) throw new Error('备注已变更，请重新确认');
-      current.experiment.notes = notes;
+      if (!current || current.archived) throw new Error('当前反应不可写入实验备注');
+      current.experiment.notes = [current.experiment.notes, text].filter(Boolean).join('\n');
       current.modifiedAt = new Date().toISOString();
     });
+    setMessage('已将质谱结果追加到当前实验备注。');
   }
 
-  // 顶栏「工具箱」入口绑定（必须保留，避免跨模块断链）
-  const toolsButton = document.getElementById('btn-chem-tools');
-  if (toolsButton) {
-    toolsButton.onclick = () => run(async () => {
-      const { openChemTools } = await import('./chem-tools');
-      openChemTools({
-        load: toolCompounds,
-        workspace: () => snapshot,
-        blocked: actions.blocked,
-        apply: applyToolExperiment,
-        notes: applyToolNotes,
-        recipe: async exit => {
-          const { openRecipeBook } = await import('./recipe-book');
-          openRecipeBook({ blocked: actions.blocked, current: () => snapshot, mutate }, exit);
-        },
-      });
+  // 顶栏「工具箱」4 个化学工具直达入口绑定（无需中转总览弹窗）
+  const chemToolActions = {
+    load: toolCompounds,
+    workspace: () => snapshot,
+    blocked: actions.blocked,
+    apply: applyToolExperiment,
+    notes: applyToolNotes,
+    recipe: async (exit: () => void) => {
+      const { openRecipeBook } = await import('./recipe-book');
+      openRecipeBook({ blocked: actions.blocked, current: () => snapshot, mutate }, exit);
+    },
+  };
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-chem-tool]')) {
+    const toolId = btn.dataset['chemTool'] as ChemToolId | undefined;
+    if (!toolId) continue;
+    btn.onclick = () => run(async () => {
+      const { openChemTool } = await import('./chem-tools');
+      await openChemTool(toolId, chemToolActions);
     });
   }
   const structureButton = document.getElementById('btn-structure-import');
   if (structureButton) {
     structureButton.onclick = () => run(() => openStructure());
+  }
+  if (sheetPlanButton) {
+    sheetPlanButton.onclick = () => run(plan);
+  }
+  if (sheetYieldButton) {
+    sheetYieldButton.onclick = () => {
+      const current = active();
+      if (current) run(() => experiment(current, true));
+    };
   }
 
   async function openStructure(projectId?: string, routeId?: string) {
@@ -393,7 +407,8 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
           ]);
           if (stored.summary.revision !== route.revision) throw new Error('路线已变更，请重新打开后新建实验。');
           const session = StructureImportSession.resume(stored.snapshot);
-          await actions.changeRoutes(data => { createRouteExperiment(data, route, session, stepId, ids, requestId); closeCompact(data); });
+          await actions.changeRoutes(data => { createRouteExperiment(data, route, session, stepId, ids, requestId); });
+          closeCompact();
         },
         experiments: (routeId, stepId) => snapshot?.records.filter(record => record.route?.routeId === routeId
           && record.route.stepId === stepId).sort((a, b) => b.createdAt.localeCompare(a.createdAt)) ?? [],
@@ -406,8 +421,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
      业务操作弹窗（新建/编辑/移动/复制/实验详情/模板/Excel/计划规模）
      ------------------------------------------------------------------------ */
   const active = () => snapshot?.records.find(row => row.id === snapshot?.head.activeId);
-  const localCompact = () => compactOverride ?? snapshot?.head.panel.compactOpen ?? false;
-  const closeCompact = (data: WorkspaceSnapshot) => { if (compact.matches) data.head.panel.compactOpen = false; };
+  const closeCompact = () => { if (compact.matches) compactOpen = false; };
 
   function hasActiveFilters(): boolean {
     return Boolean(
@@ -478,8 +492,9 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     selected.clear();
   }
 
-  async function create(target: Destination) {
-    await mutate(data => { addReaction(data, target); closeCompact(data); });
+  async function create(target?: Destination) {
+    await mutate(data => { addReaction(data, target ?? currentNewReactionTarget(data)); });
+    closeCompact();
   }
 
   async function duplicate(record: ReactionRecord) {
@@ -491,8 +506,8 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       const source = data.records.find(item => item.id === record.id);
       if (!source) throw new Error('原反应已不存在');
       addReaction(data, target, withScale(copyPlanDraft(source.draft), scale), { kind: 'reaction', id: source.id }, source.experiment);
-      closeCompact(data);
     });
+    closeCompact();
   }
 
   async function editSeries(project: Project, series?: ReactionSeries) {
@@ -510,7 +525,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     });
   }
 
-  async function experiment(record: ReactionRecord) {
+  async function experiment(record: ReactionRecord, focusYield = false) {
     const currentWorkspace = actions.blocked() ? snapshot! : await actions.savedSnapshot();
     record = currentWorkspace.records.find(row => row.id === record.id) ?? record;
     let setup: YieldSetup | undefined = record.experiment.yieldSetup;
@@ -534,7 +549,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       ...fieldsForExperiment(record.experiment, experimentFields),
     ], '保存实验详情', summary, actions.blocked(), read,
     host => {
-      mountReactionYield(host, record, read, () => setup, next => { setup = next; }, toolCompounds, actions.blocked());
+      mountReactionYield(host, record, read, () => setup, next => { setup = next; }, toolCompounds, actions.blocked(), focusYield);
       if (origin) appendRouteExperimentSummary(host, origin);
       if (record.experiment.recipeUses?.length) {
         const recipes = node('fieldset');
@@ -609,8 +624,8 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       const source = data.head.templates.find(item => item.id === template.id);
       if (!source || source.archived) throw new Error('该模板已归档或删除');
       addReaction(data, target, withScale(structuredClone(source.draft), scale), { kind: 'template', id: source.id }, source.experiment);
-      closeCompact(data);
     });
+    closeCompact();
     tab = 'projects';
   }
 
@@ -685,23 +700,12 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
   }
 
   function isCollapsed(key: string): boolean {
-    if (actions.blocked()) return localCollapsed.has(key);
-    return snapshot!.head.panel.collapsed.includes(key);
+    return isSidebarCollapsed(key);
   }
 
   function toggleCollapsed(key: string): void {
-    if (actions.blocked()) {
-      if (localCollapsed.has(key)) localCollapsed.delete(key);
-      else localCollapsed.add(key);
-      renderBody();
-      return;
-    }
-    const currentlyCollapsed = snapshot!.head.panel.collapsed.includes(key);
-    run(() => mutate(data => {
-      data.head.panel.collapsed = currentlyCollapsed
-        ? data.head.panel.collapsed.filter(id => id !== key)
-        : [...data.head.panel.collapsed, key];
-    }));
+    toggleSidebarCollapsed(key);
+    renderBody();
   }
 
   /* ------------------------------------------------------------------------
@@ -775,12 +779,14 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
 
       const openReaction = () => {
         if (!canWrite) return;
-        run(() => mutate(data => {
-          const item = data.records.find(candidate => candidate.id === record.id)!;
-          item.accessedAt = new Date().toISOString();
-          data.head.activeId = item.id;
-          closeCompact(data);
-        }));
+        run(async () => {
+          await mutate(data => {
+            const item = data.records.find(candidate => candidate.id === record.id)!;
+            item.accessedAt = new Date().toISOString();
+            data.head.activeId = item.id;
+          });
+          closeCompact();
+        });
       };
 
       const top = node('div');
@@ -1415,7 +1421,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     resizer.addEventListener('pointerdown', (event) => {
       if (compact.matches || event.button !== 0 || !snapshot) return;
       event.preventDefault();
-      const startWidth = Math.round(panel.getBoundingClientRect().width) || clampWidth(snapshot.head.panel.width);
+      const startWidth = Math.round(panel.getBoundingClientRect().width) || getSidebarWidth();
       dragState = { pointerId: event.pointerId, startX: event.clientX, startWidth, width: startWidth };
       resizer.setPointerCapture(event.pointerId);
       document.body.classList.add('is-resizing-project');
@@ -1423,7 +1429,7 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
 
     resizer.addEventListener('pointermove', (event) => {
       if (!dragState || event.pointerId !== dragState.pointerId) return;
-      const next = clampWidth(dragState.startWidth + (event.clientX - dragState.startX));
+      const next = clampSidebarWidth(dragState.startWidth + (event.clientX - dragState.startX));
       if (next === dragState.width) return;
       dragState.width = next;
       localWidthOverride = next;
@@ -1436,9 +1442,9 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
       dragState = null;
       document.body.classList.remove('is-resizing-project');
       if (resizer.hasPointerCapture(event.pointerId)) resizer.releasePointerCapture(event.pointerId);
-      if (snapshot && !actions.blocked() && finalWidth !== snapshot.head.panel.width) {
-        run(() => mutate(data => { data.head.panel.width = finalWidth; }));
-      }
+      localWidthOverride = undefined;
+      setSidebarWidth(finalWidth);
+      workspace.style.setProperty('--project-width', getSidebarWidth() + 'px');
     };
 
     resizer.addEventListener('pointerup', commitDrag);
@@ -1446,11 +1452,9 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
 
     resizer.addEventListener('dblclick', () => {
       if (compact.matches || !snapshot) return;
-      localWidthOverride = DEFAULT_SIDEBAR_WIDTH;
+      localWidthOverride = undefined;
+      setSidebarWidth(DEFAULT_SIDEBAR_WIDTH);
       workspace.style.setProperty('--project-width', DEFAULT_SIDEBAR_WIDTH + 'px');
-      if (!actions.blocked() && snapshot.head.panel.width !== DEFAULT_SIDEBAR_WIDTH) {
-        run(() => mutate(data => { data.head.panel.width = DEFAULT_SIDEBAR_WIDTH; }));
-      }
     });
 
     return resizer;
@@ -1464,21 +1468,26 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     if (!snapshot) {
       toggle.disabled = true;
       panel.hidden = true;
+      if (sheetPlanButton) sheetPlanButton.disabled = true;
+      if (sheetYieldButton) sheetYieldButton.disabled = true;
       return;
     }
 
     const { head } = snapshot;
     const canWrite = !actions.blocked();
+    const activeRecord = active();
     toggle.disabled = false;
+    if (sheetPlanButton) sheetPlanButton.disabled = !canWrite || !activeRecord;
+    if (sheetYieldButton) sheetYieldButton.disabled = !activeRecord;
 
-    const visible = compact.matches ? localCompact() : !head.panel.hidden;
+    const visible = compact.matches ? compactOpen : !getSidebarHidden();
     const focused = panel.contains(document.activeElement);
     const prevScroll = scrollHost?.scrollTop ?? 0;
 
     panel.hidden = !visible;
     toggle.setAttribute('aria-expanded', String(visible));
     workspace.classList.toggle('projects-open', visible);
-    const widthPx = clampWidth(localWidthOverride ?? head.panel.width);
+    const widthPx = clampSidebarWidth(localWidthOverride ?? getSidebarWidth());
     workspace.style.setProperty('--project-width', widthPx + 'px');
     panel.classList.toggle('has-selection', selected.size > 0);
 
@@ -1500,13 +1509,18 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     const headerActions = node('div');
     headerActions.className = 'ps-header-actions';
 
+    const defaultTarget = currentNewReactionTarget(snapshot);
+    const targetProject = head.projects.find(item => item.id === defaultTarget.projectId);
+    const targetSeries = defaultTarget.seriesId ? head.series.find(item => item.id === defaultTarget.seriesId) : undefined;
+    const targetLabel = [targetProject?.name, targetSeries?.name].filter(Boolean).join(' / ') || '默认项目';
+
     const newRxnBtn = node('button');
     newRxnBtn.type = 'button';
     newRxnBtn.className = 'btn btn--primary ps-new-rxn';
     newRxnBtn.disabled = !canWrite;
-    newRxnBtn.title = '在默认项目新建反应';
+    newRxnBtn.title = `在「${targetLabel}」新建反应`;
     newRxnBtn.append(svgIcon('i-plus'), document.createTextNode('新建反应'));
-    newRxnBtn.onclick = () => run(() => create({ projectId: DEFAULT_PROJECT, seriesId: null }));
+    newRxnBtn.onclick = () => run(() => create());
 
     const newProjBtn = node('button');
     newProjBtn.type = 'button';
@@ -1678,7 +1692,6 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
     }
 
     // 5. 固定沉底：当前实验设置坞（计划规模 + 当前实验详情）
-    const activeRecord = active();
     if (activeRecord) {
       const footer = node('footer');
       footer.className = 'ps-footer';
@@ -1725,20 +1738,14 @@ export function mountProjectPanel(actions: ProjectPanelActions) {
 
   toggle.onclick = () => {
     if (!snapshot) return;
-    if (actions.blocked()) {
-      if (compact.matches) compactOverride = !localCompact();
-      else snapshot.head.panel.hidden = !snapshot.head.panel.hidden;
-      render();
-    } else run(() => mutate(data => {
-      if (compact.matches) data.head.panel.compactOpen = !data.head.panel.compactOpen;
-      else data.head.panel.hidden = !data.head.panel.hidden;
-    }));
+    if (compact.matches) compactOpen = !compactOpen;
+    else setSidebarHidden(!getSidebarHidden());
+    render();
   };
   compact.addEventListener('change', render);
 
   return (next: WorkspaceSnapshot | null) => {
     snapshot = next;
-    if (next) localWidthOverride = undefined;
     render();
   };
 }

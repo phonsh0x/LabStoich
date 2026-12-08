@@ -4,7 +4,9 @@ import type { InventorySnapshot } from '../import/preview-types';
 import { findBottleDuplicate, inventoryCsv, manualBottle, setBottleArchived, type BottleFields } from '../inventory/management';
 import type { InventoryItem, InventoryLocation, InventoryPurity } from '../inventory/types';
 import { createInventoryRepository } from '../storage/inventory-repository';
+import { parseNumber } from './format';
 import { announceInventoryChange } from './inventory-events';
+import { formDialog, value as formValue } from './project-dialog';
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 function esc(value: string | number | null | undefined): string {
@@ -49,6 +51,7 @@ export function mountInventoryManagement(databaseName: string, assertWritable: (
   const submitButton = query<HTMLButtonElement>('button[type="submit"][form="manage-form"]');
   const gateBadge = query<HTMLElement>('#manage-gate-badge');
   const boundary = query<HTMLElement>('#manage-boundary');
+  const moreDetails = dialog.querySelector<HTMLDetailsElement>('#manage-more');
   const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
   const put = (name: string, val: string | number | null | undefined) => { input(name).value = String(val ?? ''); };
   const value = (name: string) => input(name).value.trim() || null;
@@ -190,6 +193,7 @@ export function mountInventoryManagement(databaseName: string, assertWritable: (
     selectedId = item?.inventoryItemId ?? '';
     form.reset();
     originalText.clear();
+    if (moreDetails) moreDetails.open = false;
     form.hidden = false;
     emptyBox.hidden = true;
     updateCardSelection();
@@ -267,11 +271,18 @@ export function mountInventoryManagement(databaseName: string, assertWritable: (
     return { kind, value: number, unit: 'percent', method };
   }
 
-  function checkDuplicate(at: InventorySnapshot, item: InventoryItem, compound: Compound | null, reason: string): void {
+  async function resolveDuplicateReason(at: InventorySnapshot, item: InventoryItem, compound: Compound | null): Promise<{ duplicate: InventoryItem; reason: string | null } | null> {
     const duplicate = findBottleDuplicate(at, item, compound);
-    if (duplicate && !reason) {
-      throw new Error('疑似重复库存瓶：' + label(duplicate) + (duplicate.archived ? '（已归档）' : '') + '。如确认是独立瓶，请填写理由。');
-    }
+    if (!duplicate) return null;
+    const desc = label(duplicate) + (duplicate.archived ? '（已归档）' : '');
+    const confirmed = await formDialog(
+      '检测到同类库存瓶',
+      [{ key: 'reason', label: '独立瓶备注（可选，默认“独立新瓶”）', value: '独立新瓶' }],
+      '确认保存',
+      `已有同类库存瓶：${desc}。确认作为独立新瓶保存？`,
+    );
+    if (!confirmed) return { duplicate, reason: null };
+    return { duplicate, reason: formValue(confirmed, 'reason').trim() || '独立新瓶' };
   }
 
   const sourceId = () => crypto.randomUUID();
@@ -326,9 +337,14 @@ export function mountInventoryManagement(databaseName: string, assertWritable: (
         notes: preserved('notes'),
         purity: formPurity(),
       };
-      const reason = value('reason') ?? '';
-      const item = manualBottle(prior?.inventoryItemId ?? sourceId(), prior, identity?.compoundId ?? null, fields, reason, sourceId());
-      checkDuplicate(at, item, identity, reason);
+      let item = manualBottle(prior?.inventoryItemId ?? sourceId(), prior, identity?.compoundId ?? null, fields, '', sourceId());
+      const dup = await resolveDuplicateReason(at, item, identity);
+      if (dup) {
+        if (dup.reason === null) {
+          return '已取消保存：疑似重复库存瓶（' + label(dup.duplicate) + (dup.duplicate.archived ? '，已归档' : '') + '）。';
+        }
+        item = manualBottle(prior?.inventoryItemId ?? sourceId(), prior, identity?.compoundId ?? null, fields, dup.reason, sourceId());
+      }
       const revision = await repo.writeInventory({
         expectedInventoryRevision: at.inventoryRevision,
         ...(created ? { addCompounds: [created] } : {}),
@@ -344,13 +360,19 @@ export function mountInventoryManagement(databaseName: string, assertWritable: (
       const at = snapshot, item = editing;
       if (!at || !item) throw new Error('请先选择一瓶。');
       const retiring = !item.archived;
-      if (!window.confirm(retiring ? '从在库清单删除此瓶？归档及来源可保留并恢复。' : '将此瓶恢复到在库清单？')) return '操作已取消。';
+      if (!window.confirm(retiring
+        ? '确定将此库存瓶移入归档？删除仅移入归档并保留完整导入来源，随时可恢复，完整备份也会自动包含已归档记录。'
+        : '将此瓶恢复到在库清单？')) return '操作已取消。';
       let next = setBottleArchived(item, retiring);
       if (!retiring) {
         const compound = compounds.get(item.compoundId ?? '') ?? null;
-        const reason = value('reason') ?? '';
-        checkDuplicate(at, next, compound, reason);
-        if (reason) next = manualBottle(next.inventoryItemId, next, next.compoundId, {}, reason, sourceId());
+        const dup = await resolveDuplicateReason(at, next, compound);
+        if (dup) {
+          if (dup.reason === null) {
+            return '操作已取消：疑似重复库存瓶（' + label(dup.duplicate) + (dup.duplicate.archived ? '，已归档' : '') + '）。';
+          }
+          next = manualBottle(next.inventoryItemId, next, next.compoundId, {}, dup.reason, sourceId());
+        }
       }
       const revision = await repo.updateInventoryItem(next, at.inventoryRevision);
       return refreshAfterWrite(revision, retiring ? '库存瓶已归档。' : '库存瓶已恢复。');
@@ -412,15 +434,21 @@ export function mountInventoryManagement(databaseName: string, assertWritable: (
     put('mw', null);
     renderIdentity();
   };
+  input('purity').addEventListener('input', () => {
+    if (parseNumber(input('purity').value) !== null && input('purityKind').value === '') {
+      input('purityKind').value = 'mass-percent';
+    }
+  });
 
   open.onclick = () => {
     const block = writeBlock();
     gateBadge.textContent = block ? '只读库存' : '可读写';
     gateBadge.className = block ? 'badge badge--warn' : 'badge badge--ok';
+    boundary.hidden = !block;
     boundary.dataset['tone'] = block ? 'warn' : 'info';
     boundary.textContent = block
       ? `当前为只读库存模式（可查看或导出 CSV）：${block}`
-      : '删除操作仅将库存瓶移入归档，保留完整导入来源；完整备份自动包含已归档记录。';
+      : '';
     dialog.showModal();
     void perform(reload);
   };

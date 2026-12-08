@@ -3,8 +3,8 @@ import type { LocatedRow, ReactionLocations } from '../search/reaction-locator';
 import { calculateWorkbench } from './calculation';
 import { massQuantity, quantityText, volumeQuantity } from './format';
 import { openImportAccess } from './import/access';
-import { state, subscribe } from './model';
-import { bottlesPerPage, rowMarkup, sourceMarkup } from './reaction-locations-view';
+import { findRow, setMessage, state, subscribe, updateRow } from './model';
+import { bottlesPerPage, cleanLocationText, rowMarkup, sourceMarkup } from './reaction-locations-view';
 
 const rowsPerPage = 10;
 type Filter = 'all' | 'missing' | 'multiple';
@@ -56,6 +56,48 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
   let filter: Filter = 'all';
   let rowPage = 0;
   let pending: AbortController | null = null;
+  let fillingBottle = false;
+
+  function mergeLocationNote(existingNote: string, location: string | null): string | undefined {
+    if (!location) return undefined;
+    const trimmed = existingNote.trim();
+    if (!trimmed) return `库位：${location}`;
+    if (trimmed.includes(location)) return undefined;
+    if (/(?:^|；)库位：[^；]*/.test(trimmed)) {
+      return trimmed.replace(/(^|；)库位：[^；]*/, `$1库位：${location}`);
+    }
+    return `${trimmed}；库位：${location}`;
+  }
+
+  function fillBottleToRow(groupIndex: number, bottleIndex: number, trigger: HTMLButtonElement): void {
+    const located = result?.rows[groupIndex];
+    const candidate = located?.candidates[bottleIndex];
+    if (!located || !candidate) return;
+    const row = findRow(located.row.id);
+    if (!row) return;
+    const bottle = candidate.item.bottleNumber?.trim() ?? '';
+    const location = cleanLocationText(candidate);
+    const nextNote = mergeLocationNote(row.note, location);
+    if (!bottle && nextNote === undefined) {
+      setMessage(`该候选瓶未记录瓶号或库位，无需回填。`);
+      return;
+    }
+    const patch: { bottle?: string; note?: string } = {};
+    if (bottle) patch.bottle = bottle;
+    if (nextNote !== undefined) patch.note = nextNote;
+    fillingBottle = true;
+    try {
+      updateRow(row.id, patch);
+      identity = identityKey();
+    } finally {
+      fillingBottle = false;
+    }
+    trigger.textContent = '已填入';
+    trigger.classList.add('is-filled');
+    const rowLabel = row.name.trim() || `第 ${groupIndex + 1} 行`;
+    const parts = [bottle ? `瓶号 ${bottle}` : '', location ? `库位 ${location}` : ''].filter(Boolean).join(' · ');
+    setMessage(`已将 ${parts} 填入「${rowLabel}」。`);
+  }
 
   function mode(batch: boolean): void {
     panel.hidden = !batch;
@@ -258,7 +300,14 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
     if (!(event.target instanceof Element)) return;
     const button = event.target.closest<HTMLButtonElement>('button');
     if (!button) return;
-    const { locatorAction, locateRow: index, bottlePage } = button.dataset;
+    const { locatorAction, locateRow: index, bottlePage, fillBottle } = button.dataset;
+    if (fillBottle !== undefined) {
+      event.preventDefault();
+      event.stopPropagation();
+      const [group, bottle] = fillBottle.split(':').map(Number);
+      if (group !== undefined && bottle !== undefined) fillBottleToRow(group, bottle, button);
+      return;
+    }
     if (locatorAction === 'query') void query();
     if (locatorAction === 'cancel') reset('cancelled');
     if (locatorAction === 'clear') reset('idle');
@@ -286,7 +335,7 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
     true,
   );
   subscribe((change) => {
-    if (change.kind === 'status') return;
+    if (change.kind === 'status' || fillingBottle) return;
     if ((phase === 'ready' || phase === 'loading') && (change.kind === 'structure' || change.kind === 'value') && identity !== identityKey()) reset('stale');
     else if (change.kind !== 'layout') updateAmounts();
   });
