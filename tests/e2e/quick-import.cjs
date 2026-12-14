@@ -38,7 +38,11 @@ async function openImport(page) {
 
 (async () => {
   const vite = await import('vite');
-  const devServer = await vite.createServer({ mode: 'import-ui-test', server: { host: '127.0.0.1', port: 0, strictPort: true } });
+  // 首次导入时不允许依赖预处理触发整页重载，避免正在核对的工作簿丢失。
+  const devServer = await vite.createServer({
+    mode: 'import-ui-test', server: { host: '127.0.0.1', port: 0, strictPort: true, hmr: false },
+    optimizeDeps: { include: ['papaparse', 'saxes', 'xlsx', 'openchemlib'] },
+  });
   await devServer.listen();
   const previewServer = await vite.preview({ preview: { host: '127.0.0.1', port: 0, strictPort: true } });
   const browser = await playwright.chromium.launch({
@@ -133,9 +137,14 @@ async function openImport(page) {
 
       // 补全办法二：AI 提示词复制 + 粘贴回填（含 XSS 与已有值覆盖拦截测试）
       await dialog.locator('[data-action="quick-copy-prompt"]').click();
+      const paste = dialog.locator('#quick-ai-paste');
+      await paste.fill(JSON.stringify([{ name: '二氯甲烷', mw: 999.99, density: 1.326 }]));
+      await dialog.locator('[data-action="quick-ai-parse"]').click();
+      assert.match(await dialog.locator('[data-ai-preview]').innerText(), /冲突/);
+      assert.equal(await dialog.locator('[data-action="quick-ai-apply"]').isDisabled(), true);
       const aiPayload = JSON.stringify([
         { name: '合成自定义新试剂X', mw: 215.32, cas: '108-88-3', density: 1.12 },
-        { name: '二氯甲烷', mw: 999.99, density: 1.326 }, // 已有 MW 84.99 绝不可被覆盖，但缺失的密度应被补全
+        { name: '二氯甲烷', mw: 84.99, density: 1.326 }, // 身份一致时允许补全密度
         { name: '<img src=x onerror=globalThis.__quickXss=1>', mw: 50 },
       ]);
       await dialog.locator('#quick-ai-paste').fill(aiPayload);

@@ -56,7 +56,10 @@ export function openCommercialSolution(row: ReagentRow, blocked: () => boolean) 
       }
       const result = solutionDose(spec, row.mw, { unit: targetUnit === 'solute-mg' ? 'solute-mg' : 'mmol', value: goal });
       addDose('计划有效量', result);
-      targetMmol = result.mmol ?? undefined;
+      if (result.mmol === null) {
+        throw new Error('请先在投料表填写溶质的平均摩尔质量，再应用有效溶质质量目标。');
+      }
+      targetMmol = result.mmol;
     }
     const actual = mode === 'mass' ? row.actualMassMg : row.actualVolumeUL;
     if (actual !== null) {

@@ -13,7 +13,9 @@ import {
   buildAiBackfillPrompt,
   buildQuickMapping,
   inspectBatchMissing,
-  matchBatchWithCatalog,
+  batchLabel,
+  reviewBatchWithCatalog,
+  type CatalogReview,
   parseAiBackfillInput,
   pickBestHeaderRow,
   type AiBackfillParseResult,
@@ -176,7 +178,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   let quickHealth: BatchMissingReport | null = null;
   let quickHealthLoading = false;
   let quickHealthNotice: string | null = null;
-  let quickCatalogMatches: readonly BackfillUpdate[] | null = null;
+  let quickCatalogMatches: CatalogReview | null = null;
   let quickCatalogLoading = false;
   let quickAiPasteText = '';
   let quickAiParsed: AiBackfillParseResult | null = null;
@@ -999,17 +1001,34 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
           </details>`
         : '';
 
-      const catalogPreviewHtml = quickCatalogMatches !== null
-        ? quickCatalogMatches.length === 0
-          ? '<p class="quick-inline-note">内置 1,888 化合物库中未找到新的高置信度可补全项（仅精确 CAS / 唯一品名匹配且不覆盖已有值）。</p>'
-          : `<div class="quick-backfill-preview" data-catalog-preview>
-              <div class="quick-backfill-preview-head">
-                <span>可补全 <strong>${quickCatalogMatches.length}</strong> 条（只填空项，绝不覆盖原表已有值）</span>
-                <button type="button" class="btn btn--small btn--primary" data-action="quick-catalog-apply" ${!access.canWrite || busy ? 'disabled' : ''}>一键写入补全</button>
-              </div>
-              <ul class="quick-backfill-list">${quickCatalogMatches.slice(0, 8).map((item) =>
-                `<li><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(formatPatchSummary(item))}</span></li>`).join('')}${quickCatalogMatches.length > 8 ? `<li><span>其余 ${quickCatalogMatches.length - 8} 条将一并写入…</span></li>` : ''}</ul>
-            </div>`
+      const labels = new Map(quickHealth.items.map(item => [item.inventoryItemId, batchLabel(item)]));
+      const renderUpdates = (updates: readonly BackfillUpdate[]) => {
+        const lines = updates.map(item => ({
+          label: labels.get(item.inventoryItemId) ?? item.name,
+          detail: item.matchReason + ' · ' + formatPatchSummary(item),
+        }));
+        const first = lines.slice(0, 8).map(({ label, detail }) =>
+          `<li><strong>${escapeHtml(label)}</strong><span>${escapeHtml(detail)}</span></li>`).join('');
+        const rest = lines.slice(8).map(({ label, detail }) => label + ' · ' + detail).join('\n');
+        return `<ul class="quick-backfill-list">${first}</ul>`
+          + (rest ? `<details><summary>查看其余 ${lines.length - 8} 条待写记录</summary><pre class="quick-prompt-pre">${escapeHtml(rest)}</pre></details>` : '');
+      };
+      const renderProblems = (messages: readonly string[]) => {
+        if (!messages.length) return '';
+        const first = messages.slice(0, 5).map(message => `<li>${escapeHtml(message)}</li>`).join('');
+        return `<ul class="parse-issues">${first}</ul>`
+          + (messages.length > 5 ? `<details><summary>查看其余 ${messages.length - 5} 条提示</summary><pre class="quick-prompt-pre">${escapeHtml(messages.slice(5).join('\n'))}</pre></details>` : '');
+      };
+      const catalogPreviewHtml = quickCatalogMatches
+        ? `<div class="quick-backfill-preview" data-catalog-preview>
+            <div class="quick-backfill-preview-head">
+              <span>可补全 <strong>${quickCatalogMatches.updates.length}</strong> 条（仅填空项）</span>
+              <button type="button" class="btn btn--small btn--primary" data-action="quick-catalog-apply" ${!access.canWrite || busy || !quickCatalogMatches.updates.length ? 'disabled' : ''}>一键写入补全</button>
+            </div>
+            ${renderUpdates(quickCatalogMatches.updates)}
+            ${quickCatalogMatches.conflicts.length ? '<p>以下记录已跳过，请在库存管理中逐瓶核对。</p>' : ''}
+            ${renderProblems(quickCatalogMatches.conflicts)}
+          </div>`
         : '';
 
       const aiPromptText = missingItems.length > 0 ? buildAiBackfillPrompt(quickHealth.items) : '';
@@ -1019,13 +1038,8 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
               <span>识别到 <strong>${quickAiParsed.updates.length}</strong> 条可补全记录${quickAiParsed.skippedExistingCount > 0 ? `（保留原值跳过 ${quickAiParsed.skippedExistingCount} 条）` : ''}${quickAiParsed.unmatchedNames.length > 0 ? `（未匹配本批 ${quickAiParsed.unmatchedNames.length} 条）` : ''}</span>
               <button type="button" class="btn btn--small btn--primary" data-action="quick-ai-apply" ${!access.canWrite || busy || quickAiParsed.updates.length === 0 ? 'disabled' : ''}>确认写入补全</button>
             </div>
-            ${quickAiParsed.updates.length > 0
-              ? `<ul class="quick-backfill-list">${quickAiParsed.updates.slice(0, 8).map((item) =>
-                  `<li><strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(formatPatchSummary(item))}</span></li>`).join('')}</ul>`
-              : ''}
-            ${quickAiParsed.rejectedMessages.length > 0
-              ? `<ul class="parse-issues">${quickAiParsed.rejectedMessages.slice(0, 5).map((msg) => `<li>${escapeHtml(msg)}</li>`).join('')}</ul>`
-              : ''}
+            ${renderUpdates(quickAiParsed.updates)}
+            ${renderProblems(quickAiParsed.rejectedMessages)}
           </div>`
         : '';
 
@@ -1037,7 +1051,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
                 <span class="quick-method-badge">办法一</span>
                 <h4>内置 1,888 化合物库一键离线补全</h4>
               </div>
-              <p class="quick-method-desc">按精确 CAS 或规范化品名高置信度匹配，仅填补空白字段，绝不覆盖原表已有数值。</p>
+              <p class="quick-method-desc">按 CAS 或唯一品名匹配，仅补空项。请核对候选身份与瓶号，有冲突的记录将跳过。</p>
               <div class="quick-method-actions">
                 <button type="button" class="btn btn--small" data-action="quick-catalog-match" ${quickCatalogLoading || busy ? 'disabled' : ''}>${quickCatalogLoading ? '正在加载内置库…' : '用内置化合物库自动匹配'}</button>
               </div>
@@ -1049,7 +1063,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
                 <span class="quick-method-badge">办法二</span>
                 <h4>复制给 AI 补全 + 粘贴回填（100% 离线）</h4>
               </div>
-              <p class="quick-method-desc">复制缺失清单与防编造提示词交给任意 AI，再把返回的 JSON 或制表符文本粘贴回来自动校验写回。</p>
+              <p class="quick-method-desc">仅在允许分享数据时复制清单。粘贴结果后核对瓶号与 CAS，同名记录请保留行标识。确认写入不会将数据标记为已核验。</p>
               <div class="quick-method-actions">
                 <button type="button" class="btn btn--small" data-action="quick-copy-prompt">复制缺失清单与 AI 提示词</button>
                 ${quickCopyStatus ? `<span class="quick-copy-status" role="status">${escapeHtml(quickCopyStatus)}</span>` : ''}
@@ -1291,6 +1305,8 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       const repo = createInventoryRepository(indexedDB, workbenchDatabaseName());
       const archive = await repo.readInventoryArchive();
       if (closed) return;
+      quickCatalogMatches = null;
+      quickAiParsed = null;
       quickHealth = inspectBatchMissing(archive, outcome.inventoryItemIds);
     } catch {
       if (!closed) {
@@ -1359,7 +1375,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     try {
       const { loadCatalog } = await import('../../catalog/library');
       if (closed || !quickHealth) return;
-      quickCatalogMatches = matchBatchWithCatalog(quickHealth.items, loadCatalog().entries);
+      quickCatalogMatches = reviewBatchWithCatalog(quickHealth.items, loadCatalog().entries);
     } catch {
       if (!closed) quickHealthNotice = '加载内置化合物库失败，请稍后重试。';
     } finally {
@@ -1369,7 +1385,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   }
 
   async function quickCatalogApply(): Promise<void> {
-    if (!quickCatalogMatches || quickCatalogMatches.length === 0 || !access.canWrite || busy) return;
+    if (!quickHealth || !quickCatalogMatches || quickCatalogMatches.updates.length === 0 || !access.canWrite || busy) return;
     busy = true;
     quickHealthNotice = null;
     renderBody();
@@ -1377,8 +1393,9 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
       const res = await applyBackfillUpdates(
         workbenchDatabaseName(),
         access.writeBlock,
-        quickCatalogMatches,
+        quickCatalogMatches.updates,
         { kind: 'external-reference', reference: '内置 1,888 化合物库离线补全' },
+        quickHealth.inventoryRevision,
       );
       if (closed) return;
       quickCatalogMatches = null;
@@ -1418,7 +1435,7 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
   }
 
   async function quickAiApply(): Promise<void> {
-    if (!quickAiParsed || quickAiParsed.updates.length === 0 || !access.canWrite || busy) return;
+    if (!quickHealth || !quickAiParsed || quickAiParsed.updates.length === 0 || !access.canWrite || busy) return;
     busy = true;
     quickHealthNotice = null;
     renderBody();
@@ -1427,7 +1444,8 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
         workbenchDatabaseName(),
         access.writeBlock,
         quickAiParsed.updates,
-        { kind: 'user-input', reference: 'AI 离线粘贴补全（已人工核对）' },
+        { kind: 'user-input', reference: '离线粘贴补全（用户确认写入，数据待核验）' },
+        quickHealth.inventoryRevision,
       );
       if (closed) return;
       quickAiParsed = null;
@@ -1898,6 +1916,8 @@ export function mountImportWizard(options: ImportWizardOptions = {}): void {
     const target = event.target;
     if (target instanceof HTMLTextAreaElement && 'quickAiPaste' in target.dataset) {
       quickAiPasteText = target.value;
+      quickAiParsed = null;
+      dialogEl.querySelector('[data-ai-preview]')?.remove();
     }
   });
   dialogEl.addEventListener('toggle', (event) => {

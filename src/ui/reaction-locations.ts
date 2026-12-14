@@ -59,14 +59,17 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
   let fillingBottle = false;
 
   function mergeLocationNote(existingNote: string, location: string | null): string | undefined {
-    if (!location) return undefined;
-    const trimmed = existingNote.trim();
-    if (!trimmed) return `库位：${location}`;
-    if (trimmed.includes(location)) return undefined;
-    if (/(?:^|；)库位：[^；]*/.test(trimmed)) {
-      return trimmed.replace(/(^|；)库位：[^；]*/, `$1库位：${location}`);
+    // 只处理自动填入的独立库位字段。备注中的 A10 和 A1 不是同一个位置。
+    const parts = existingNote.split('；');
+    const index = parts.findIndex(part => part.startsWith('库位：'));
+    if (index < 0) {
+      if (!location) return undefined;
+      return existingNote.trim() ? existingNote + '；库位：' + location : '库位：' + location;
     }
-    return `${trimmed}；库位：${location}`;
+    if (!location) parts.splice(index, 1);
+    else parts[index] = '库位：' + location;
+    const next = parts.join('；');
+    return next === existingNote ? undefined : next;
   }
 
   function fillBottleToRow(groupIndex: number, bottleIndex: number, trigger: HTMLButtonElement): void {
@@ -77,11 +80,11 @@ export function mountReactionLocations(host: HTMLElement, topStatus: HTMLElement
     if (!row) return;
     const bottle = candidate.item.bottleNumber?.trim() ?? '';
     const location = cleanLocationText(candidate);
-    const nextNote = mergeLocationNote(row.note, location);
-    if (!bottle && nextNote === undefined) {
+    if (!bottle && !location) {
       setMessage(`该候选瓶未记录瓶号或库位，无需回填。`);
       return;
     }
+    const nextNote = mergeLocationNote(row.note, location);
     const patch: { bottle?: string; note?: string } = {};
     if (bottle) patch.bottle = bottle;
     if (nextNote !== undefined) patch.note = nextNote;

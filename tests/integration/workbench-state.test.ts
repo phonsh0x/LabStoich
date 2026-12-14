@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { deleteRow, state, undoDelete, updateRow } from '../../src/ui/model';
+import { addRow, deleteRow, restoreReaction, state, undoDelete, updateRow } from '../../src/ui/model';
 
 const initial = structuredClone(state);
 afterEach(() => { Object.assign(state, structuredClone(initial)); });
@@ -27,4 +27,22 @@ test('连续删除仍仅撤销最近一步，不扩展历史系统', () => {
   deleteRow(first); deleteRow(last); undoDelete();
   expect(state.rows.some(r => r.id === first)).toBe(false); expect(state.rows.some(r => r.id === last)).toBe(true);
   expect(undoDelete()).toBe(false);
+});
+
+test('F5 恢复草稿后，新增行不得占用待撤销的固定投料行和浓度引用', () => {
+  const saved = { ...state.rows[1]!, id: 'r6', name: '模拟固定投料' };
+  const base = state.baseReagentId!;
+  const plan = {
+    baseline: { unit: 'mmol' as const, value: 1 },
+    fixed: [{ rowId: saved.id, amount: { unit: 'mg' as const, value: 50 } }],
+    concentration: { referenceRowId: base, liquidRowIds: [saved.id], kind: 'molar' as const, basis: 'final' as const, value: 0.2 },
+  };
+  restoreReaction('模拟草稿', [...state.rows, saved], base, plan);
+  deleteRow(saved.id);
+  const added = addRow({ name: '模拟新增投料' });
+  expect(added.id).not.toBe(saved.id);
+  expect(undoDelete()).toBe(true);
+  expect(state.plan).toEqual(plan);
+  expect(state.rows.find(row => row.id === saved.id)?.name).toBe('模拟固定投料');
+  expect(new Set(state.rows.map(row => row.id)).size).toBe(state.rows.length);
 });

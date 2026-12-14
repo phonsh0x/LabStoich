@@ -400,7 +400,8 @@ export function findRow(rowId: string): ReagentRow | undefined {
 
 export function addRow(init: RowInit = {}): ReagentRow {
   const row = makeRow(init);
-  while (findRow(row.id)) row.id = nextRowId();
+  // 刷新后计数器从演示行重新开始，待撤销行仍持有原计划和浓度引用。
+  while (findRow(row.id) || row.id === state.lastDeleted?.row.id) row.id = nextRowId();
   state.rows.push(row);
   emit('structure');
   return row;
@@ -434,6 +435,10 @@ export function deleteRow(rowId: string): void {
 export function undoDelete(): boolean {
   const deleted = state.lastDeleted;
   if (!deleted) return false;
+  if (findRow(deleted.row.id)) {
+    setMessage('无法撤销，原试剂行编号已被占用。请先核对当前表格。');
+    return false;
+  }
   const at = Math.min(deleted.index, state.rows.length);
   state.rows.splice(at, 0, deleted.row);
   if (deleted.wasBaseline && state.baseReagentId === null) state.baseReagentId = deleted.row.id;

@@ -1,6 +1,7 @@
 import { reactionVolumeLabels } from '../calculator/reaction-concentration';
 import { plannedReactionConcentration } from '../ui/plan-concentration';
 import { recipeMethods, scaleRecipe } from './recipes';
+import { yieldBasisIssue } from '../ui/yield-basis';
 import { recordedYield, yieldBasisLabels } from './yield-record';
 import { utils, writeFile, type WorkBook, type WorkSheet } from 'xlsx';
 import { calculateWorkbench, densityFor } from '../ui/calculation';
@@ -73,7 +74,10 @@ function reactionSheet(record: ReactionRecord, project: Project, seriesName: str
       } catch (error) { metadata.push(['配方规模待确认', error instanceof Error ? error.message : String(error)]); }
     }
     const setup = experiment.yieldSetup;
-    if (setup) {
+    const issue = setup && yieldBasisIssue(record, setup);
+    if (issue) {
+      metadata.push(['自动产率待确认', issue]);
+    } else if (setup) {
       metadata.push(['自动产率依据', yieldBasisLabels[setup.basis], '产物系数', setup.productCoefficient, '产物来源', setup.productSource]);
       for (const r of setup.reactants) metadata.push(['计量原料', r.name || r.rowId, r.effectiveMmol, 'mmol', r.coefficient, r.calculationBasis]);
       try {

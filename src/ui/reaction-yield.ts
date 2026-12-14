@@ -4,36 +4,11 @@ import { recordedYield, yieldBasisLabels, yieldResultText, type YieldReactantSna
 import type { Experiment } from '../history/experiment';
 import type { ReactionRecord } from '../history/workspace';
 import { calculateWorkbench, effectiveActual } from './calculation';
+import { buildReactantSnapshot, yieldBasisIssue } from './yield-basis';
 import { button, formDialog, node, value } from './project-dialog';
 import { displayNumber, numeric, optionalNumber, pick, requiredNumber, searchableCompounds, setControl, type CompoundLoader } from './tool-dialog';
 
 const PRODUCT_TRIGGER_FIELDS = ['product', 'formula', 'productMw', 'productMass', 'automaticProductMmol', 'productMassPurity'] as const;
-
-function buildReactantSnapshot(
-  record: ReactionRecord,
-  row: ReactionRecord['draft']['reagents'][number],
-  basis: 'actual' | 'plan',
-  coefficient: number,
-  planned: ReturnType<typeof calculateWorkbench> | null,
-): YieldReactantSnapshot {
-  const { draft } = record;
-  const actual = basis === 'actual' ? effectiveActual(row) : null;
-  const fixed = draft.plan?.fixed.find(item => item.rowId === row.id)?.amount;
-  if (basis === 'plan' && !fixed && !draft.plan?.baseline) throw new Error(`${row.name || row.id}：请先保存明确的计划规模或固定用量`);
-  const amount = planned ? planned.get(row.id)?.mmol : actual?.value;
-  if (amount == null) throw new Error(`${row.name || row.id}：${actual?.issue ?? '计划有效投料缺失'}`);
-  const dose: YieldReactantSnapshot['dose'] = basis === 'plan' ? (fixed ?? (row.id === draft.baselineReagentId ? draft.plan?.baseline : null))
-    ? { ...(fixed ?? draft.plan!.baseline!), massPurityPercent: null } : { value: amount, unit: 'mmol', massPurityPercent: null }
-    : { value: (row.mode === 'mass' ? row.actualMassMg : row.actualVolumeUL)!, unit: row.mode === 'mass' ? 'mg' : 'uL',
-      massPurityPercent: !row.solution && row.purityKind === 'mass-percent' ? row.purity : null };
-  const calculationBasis = basis === 'plan' ? (fixed ? `固定 ${fixed.value} ${fixed.unit}` : '已保存计划规模与投料当量')
-    : `${row.mode === 'mass' ? row.actualMassMg + ' mg' : row.actualVolumeUL + ' μL'} · ${row.solution ? row.solution.source
-      : row.purityKind === 'mass-percent' && row.purity !== null ? '质量纯度 ' + row.purity + '%' : '有效量按 100% 质量纯度计算假设'}`;
-  return {
-    rowId: row.id, name: row.name, formula: row.formulaSnapshot?.formula ?? '', identity: row.compoundReference?.id ?? '',
-    mw: row.mw, effectiveMmol: quantity(amount, '有效投料 mmol'), coefficient, calculationBasis, dose, solution: row.solution ?? null,
-  };
-}
 
 function defaultOneToOneSetup(record: ReactionRecord, productSource: string): YieldSetup | undefined {
   const { draft } = record;
@@ -112,6 +87,12 @@ export function mountReactionYield(form: HTMLFormElement, record: ReactionRecord
         ? '已清除自动产率依据，点击「调整计量系数」可重新启用。'
         : '当前基准行缺少有效投料或摩尔质量，补齐后将按 1:1 自动计算，或点击「调整计量系数」选择其他底物。';
       result.textContent = '';
+      return;
+    }
+    const issue = yieldBasisIssue(record, setup);
+    if (issue) {
+      summary.textContent = '自动产率待确认 · 原计量快照已保留';
+      result.textContent = issue + ' 请点击“调整计量系数”核对当前投料。';
       return;
     }
     const prefix = isDefault ? `默认 1:1（${yieldBasisLabels[setup.basis]}）` : yieldBasisLabels[setup.basis];

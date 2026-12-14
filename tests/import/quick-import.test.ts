@@ -12,6 +12,7 @@ import {
   buildQuickMapping,
   inspectBatchMissing,
   matchBatchWithCatalog,
+  reviewBatchWithCatalog,
   parseAiBackfillInput,
   pickBestHeaderRow,
   type BatchItemHealth,
@@ -190,7 +191,7 @@ describe('极速导入与导后缺失补全纯逻辑', () => {
 
     const fencedJson = '```json\n' + JSON.stringify([
       { name: '二氯甲烷', mw: 84.93, cas: '75-09-2', density: 1.326 },
-      { name: '乙酸乙酯', mw: 999, cas: '64-17-5', density: 0.902 }, // MW 与 CAS 已有值，绝不可覆盖
+      { name: '乙酸乙酯', mw: 88.11, cas: '141-78-6', density: 0.902 }, // 身份相符时只填空字段
       { name: '<img src=x onerror=alert(1)>', mw: 50, cas: '64-17-5' }, // XSS 载荷拒绝
       { name: '=HYPERLINK("http://evil")', mw: 50 }, // 公式注入拒绝
     ]) + '\n```';
@@ -209,6 +210,12 @@ describe('极速导入与导后缺失补全纯逻辑', () => {
     expect(parsed.updates[1]!.patch.cas).toBeUndefined();
     expect(parsed.rejectedMessages.length).toBeGreaterThanOrEqual(2);
 
+    const conflict = parseAiBackfillInput(JSON.stringify([
+      { name: '乙酸乙酯', mw: 999, cas: '64-17-5', density: 0.902 },
+    ]), records);
+    expect(conflict.updates).toEqual([]);
+    expect(conflict.rejectedMessages.join('')).toContain('冲突');
+
     // 制表符格式 + 非法 MW 与错误 CAS 校验位拒绝
     const tsv = '品名\tMW\tCAS\t密度\n二氯甲烷\t-5\t75-09-9\tbad\n乙酸乙酯\t\t\t0.902 g/mL';
     const parsedTsv = parseAiBackfillInput(tsv, records);
@@ -217,6 +224,47 @@ describe('极速导入与导后缺失补全纯逻辑', () => {
     expect(parsedTsv.updates[0]!.patch.density?.value).toBe(0.902);
     expect(parsedTsv.rejectedMessages.some((m) => m.includes('MW 无效'))).toBe(true);
     expect(parsedTsv.rejectedMessages.some((m) => m.includes('CAS 号格式或校验位无效'))).toBe(true);
+  });
+
+  const ethanol: BatchItemHealth = {
+    inventoryItemId: 'a', compoundId: 'ca', name: '乙醇', cas: '64-17-5', bottleNumber: 'A-1',
+    formula: null, mw: null, hasDensity: false, missingMw: true, missingCas: false, missingDensity: true,
+  };
+  const second = { ...ethanol, inventoryItemId: 'b', compoundId: 'cb', bottleNumber: 'A-2', cas: '67-64-1' };
+
+  test('F3 内置库拒绝名称、原导入名、CAS、分子式和摩尔质量冲突，保留同批对照瓶', () => {
+    const library = [
+      makeCatalogEntry('e', '乙醇', 'Ethanol', '64-17-5', 46.07),
+      makeCatalogEntry('a', '丙酮', 'Acetone', '67-64-1', 58.08),
+    ];
+    const result = reviewBatchWithCatalog([
+      ethanol, second, { ...ethanol, inventoryItemId: 'c', cas: '67-56-1' },
+      { ...ethanol, inventoryItemId: 'd', importName: '丙酮' },
+      { ...ethanol, inventoryItemId: 'e', formula: 'C3H6O' },
+      { ...ethanol, inventoryItemId: 'f', mw: 58.08, missingMw: false },
+    ], library);
+    expect(result.conflicts).toHaveLength(5);
+    expect(result.conflicts[0]).toMatch(/A-2.*丙酮/);
+    expect(result.updates.map(update => update.inventoryItemId)).toEqual(['a']);
+    expect(result.updates[0]?.patch.mw).toBe(46.07);
+  });
+
+  test('F4 同名只允许一条 CAS 或行标识唯一命中，冲突标识、重复指令均拒绝', () => {
+    const records = [ethanol, second];
+    const prompt = buildAiBackfillPrompt(records);
+    expect(prompt).toContain('rowId=a');
+    expect(prompt).toContain('rowId=b');
+    const parse = (extra: Record<string, unknown>) =>
+      parseAiBackfillInput(JSON.stringify([{ name: '乙醇', mw: 46.07, ...extra }]), records);
+    expect(parse({}).updates).toEqual([]);
+    expect(parse({ rowId: 'c' }).updates).toEqual([]);
+    expect(parse({ rowId: 'b', cas: '64-17-5' }).updates).toEqual([]);
+    expect(parse({ rowId: 'a' }).updates.map(row => row.inventoryItemId)).toEqual(['a']);
+    expect(parse({ cas: '64-17-5' }).updates.map(row => row.inventoryItemId)).toEqual(['a']);
+    expect(parseAiBackfillInput('乙醇\t46.07\t64-17-5', [ethanol, { ...second, cas: ethanol.cas }]).updates).toEqual([]);
+    expect(parseAiBackfillInput('乙醇\t46.07\t64-17-5\t\ta', records).updates).toHaveLength(1);
+    expect(parseAiBackfillInput('乙醇\t46.07\t64-17-5\n乙醇\t60\t64-17-5', records).updates).toEqual([]);
+    expect(parseAiBackfillInput('乙醇\t46.07\t64-17-4', [ethanol]).updates).toEqual([]);
   });
 
   test('inspectBatchMissing 与 buildBackfillWritePlan 严格保留原有来源并生成合法写计划', () => {

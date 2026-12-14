@@ -615,10 +615,7 @@ export function mountMwPredict(refs: MwPredictRefs): () => void {
       return;
     }
     try {
-      if (builtinItems === null && navigator.onLine === false) {
-        closePopup();
-        return;
-      }
+      // 内置库随应用从本机加载，系统联网状态无法判断回环服务是否可用。
       const index = await ensureIndex();
       if (seq !== querySeq) return;
       if (!target.input.isConnected || document.activeElement !== target.input) {
@@ -641,15 +638,17 @@ export function mountMwPredict(refs: MwPredictRefs): () => void {
       }
       renderPopup(target, latest);
     } catch {
+      if (seq !== querySeq || document.activeElement !== target.input) return;
       closePopup();
+      setMessage('本地化合物库加载失败，请检查本机服务后重试。已有输入已保留。');
     }
   }
 
   function onFocusIn(event: FocusEvent): void {
     const target = resolveTarget(event.target);
     if (!target) return;
-    // 名称框在添加行/点选行时会自动聚焦，留待真正输入时再懒加载大库；MW 框仅在在线时预加载，避免断网态报错。
-    if (target.mode !== 'mw' || navigator.onLine === false) return;
+    // 名称框会自动聚焦，等用户实际输入再加载。MW 框聚焦时预载本地索引。
+    if (target.mode !== 'mw') return;
     if (performance.now() < suppressUntil) return;
     void ensureIndex().catch(() => {});
   }
