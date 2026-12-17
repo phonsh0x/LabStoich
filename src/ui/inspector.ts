@@ -2,18 +2,19 @@
  * 选中试剂详情检查区域（右侧分段检查器「试剂详情」页签）。
  * 异常诊断已独立解耦至 issue-bar.ts。
  *
- * 只读取正式计算适配层的结果（calculation.ts），并复用 model.ts 的 updateRow/setMode/setBaseline 写回，
+ * 只读取正式计算适配层的结果（calculation.ts），与主表共用逐行投料操作，
  * 不在界面层重复任何化学计算或校验逻辑。
  */
 
 import { calculateWorkbench, densityFor } from './calculation';
 import type { RowCalculation, UiPurityKind } from './calculation';
 import { amountQuantity, calculationNotices, massQuantity, parseNumber, quantityText, unspecifiedPurityLabel, volumeQuantity } from './format';
-import { findRow, setBaseline, setMode, state, subscribe, updateRow } from './model';
+import { findRow, setBaseline, state, subscribe, updateRow } from './model';
+import type { DoseControls } from './dose-menu';
 import type { ReagentRow } from './model';
 import { selectRow, selectedRowId, subscribeSelection } from './selection';
 
-export interface InspectorRefs {
+export interface InspectorRefs extends DoseControls {
   readonly detail: HTMLElement;
 }
 
@@ -69,7 +70,7 @@ function densityTone(row: ReagentRow, density: ReturnType<typeof densityFor>): '
   return 'muted';
 }
 
-export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) => void, editorBlocked: () => boolean = () => false): void {
+export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) => void): void {
   function doseText(row: ReagentRow, result: RowCalculation): string {
     const value = row.mode === 'volume'
       ? volumeQuantity(result.volumeUL, state.autoUnit)
@@ -144,14 +145,14 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
         </label>
 
         <div class="detail-field">
-          <span class="detail-label">计量模式</span>
+          <span class="detail-label">${row.solution ? '商品溶液总量' : '计量模式'}</span>
           <div class="detail-mode-seg" role="group" aria-label="切换计量模式">
             <button type="button" class="detail-mode-btn detail-mode-btn--mass" data-detail-mode="mass" aria-pressed="${String(row.mode === 'mass')}">质量 (mg/g)</button>
             <button type="button" class="detail-mode-btn detail-mode-btn--volume" data-detail-mode="volume" aria-pressed="${String(row.mode === 'volume')}">体积 (µL/mL)</button>
           </div>
         </div>
 
-        <button type="button" class="insp-action-row" data-detail-action="solution" aria-label="商品溶液投料"${editorBlocked() ? ' disabled' : ''}>
+        <button type="button" class="insp-action-row" data-detail-action="solution" aria-label="商品溶液投料"${refs.editorBlocked() ? ' disabled' : ''}>
           <span class="insp-action-icon"><svg class="icon" aria-hidden="true"><use href="#i-flask"></use></svg></span>
           <span class="insp-action-text">
             <span class="insp-action-title">商品溶液投料</span>
@@ -205,7 +206,7 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
               <input class="detail-input detail-input--num" data-detail="density" type="text" inputmode="decimal" value="${esc(row.densitySelection.kind === 'manual' ? row.rawInputs.density ?? numberValue(row.density) : numberValue(density.value))}" placeholder="—" aria-label="选中试剂密度，单位 g/mL" autocomplete="off"${row.densitySelection.kind === 'manual' ? '' : ' disabled'}>
               <span class="detail-input-suffix">g/mL</span>
             </span>
-            <span class="detail-status-pill" data-detail-density-hint data-tone="${dTone}">${esc(densityNote)}</span>
+            <span class="detail-status-pill" data-detail-density-hint tabindex="-1" data-tone="${dTone}">${esc(densityNote)}</span>
           </label>
 
           ${actualMarkup(row, isBaseline)}
@@ -326,29 +327,16 @@ export function mountInspector(refs: InspectorRefs, locateRow: (rowId: string) =
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    const modeButton = target.closest<HTMLElement>('[data-detail-mode]');
-    if (modeButton) {
-      const nextMode = modeButton.dataset['detailMode'];
-      const rowId = selectedRowId();
-      if (rowId && (nextMode === 'mass' || nextMode === 'volume')) {
-        setMode(rowId, nextMode);
-      }
+    const rowId = selectedRowId();
+    if (!rowId) return;
+    const mode = target.closest<HTMLElement>('[data-detail-mode]')?.dataset['detailMode'];
+    if (mode === 'mass' || mode === 'volume') {
+      refs.chooseDose(rowId, mode);
       return;
     }
 
     const action = target.closest<HTMLElement>('[data-detail-action]')?.dataset['detailAction'];
-    if (action === 'solution' && !editorBlocked()) {
-      const id = selectedRowId();
-      const selected = id ? findRow(id) : undefined;
-      if (selected) {
-        void import('./commercial-solution-dialog')
-          .then((m) => m.openCommercialSolution(selected, editorBlocked))
-          .catch((error) => console.error(error));
-      }
-      return;
-    }
-    const rowId = selectedRowId();
-    if (!action || !rowId) return;
+    if (action === 'solution') refs.chooseDose(rowId, 'solution');
     if (action === 'locate') locateRow(rowId);
     if (action === 'set-baseline') {
       const row = findRow(rowId);

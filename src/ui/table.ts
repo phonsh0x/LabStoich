@@ -15,7 +15,6 @@ import {
   saveWidth,
   setMessage,
   setBaseline,
-  setMode,
   state,
   updateRow,
 } from './model';
@@ -25,12 +24,17 @@ import type { RowCalculation, UiPurityKind } from './calculation';
 import { amountQuantity, isBlank, massQuantity, parseNumber, purityAssumptionText, quantityText, unspecifiedPurityLabel, volumeQuantity } from './format';
 import type { Quantity } from './format';
 import { selectRow, selectedRowId } from './selection';
+import { closeDoseMenu, doseTrigger, toggleDoseMenu, type DoseControls } from './dose-menu';
 import { regulationText } from '../catalog/regulation';
 
-const ACTION_WIDTH = 44;
+// 自定义布局允许同时隐藏模式和结果列。此时在行末给入口保留独立空间。
+function actionWidth(): number {
+  return state.layout.visible.mode || state.layout.visible.dose ? 44 : 88;
+}
+
 const NUMERIC_FIELDS = new Set(['mw', 'eq', 'purity', 'density', 'temp', 'actual']);
 
-export interface TableRefs {
+export interface TableRefs extends DoseControls {
   readonly host: HTMLElement;
   readonly wrap: HTMLElement;
   readonly dropLine: HTMLElement;
@@ -109,7 +113,7 @@ function availableTableWidth(): number {
 function updateTableMinWidth(): void {
   const table = refs?.host.querySelector<HTMLTableElement>('table.dose-table');
   if (!table) return;
-  let total = ACTION_WIDTH;
+  let total = actionWidth();
   for (const col of table.querySelectorAll<HTMLTableColElement>('col[data-col]')) {
     const width = Number.parseFloat(col.style.width);
     if (Number.isFinite(width)) total += width;
@@ -280,6 +284,11 @@ function mmolMarkup(ctx: RowContext): string {
   </div>`;
 }
 
+function doseLine(ctx: RowContext, content: string): string {
+  if (state.layout.visible.mode) return content;
+  return `<div class="dose-line">${content}${doseTrigger(ctx.row, ctx.index)}</div>`;
+}
+
 function doseMarkup(ctx: RowContext, issue: string | null): string {
   const { row, result } = ctx;
   const volume = row.mode === 'volume';
@@ -291,7 +300,7 @@ function doseMarkup(ctx: RowContext, issue: string | null): string {
     actual ? `<span class="quantity-actual"><span class="quantity-basis">实际</span> ${esc(quantityText(actual))}</span>` : '',
   ].filter(Boolean).join('');
   return `<div class="qty-stack">
-    <div class="qty-primary"><span class="quantity-basis">计划</span>${quantityMarkup(value, row.mode, issue)}</div>
+    ${doseLine(ctx, `<div class="qty-primary"><span class="quantity-basis">计划</span>${quantityMarkup(value, row.mode, issue)}</div>`)}
     ${subParts ? `<div class="qty-sub">${subParts}</div>` : ''}
   </div>`;
 }
@@ -392,26 +401,21 @@ function cellHtml(
         const planLine = baselinePlanSubline(ctx);
         return `<td data-col="dose" class="td td--right td--dose td--baseline-dose${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">
             <div class="qty-stack">
-              <div class="dose-edit">
+              ${doseLine(ctx, `<div class="dose-edit">
                 <span class="quantity-basis">实际</span>
                 <input class="cell-input cell-input--num cell-input--dose${invalid ? ' is-invalid' : ''}" data-field="actual" data-row="${row.id}" data-focus="actual:${row.id}" type="text" inputmode="decimal" value="${esc(value)}" aria-label="${label}" placeholder="待填写"${invalid ? ' aria-invalid="true"' : ''} autocomplete="off">
                 <span class="cell-unit">${unit}</span>
-              </div>
+              </div>`)}
               ${planLine}
             </div>
           </td>`;
       }
       return `<td data-col="dose" class="td td--right td--dose td--dose-${row.mode}${columnsFirst(id, ctx) ? ' td--first' : ''}${missingClass}">${doseMarkup(ctx, issue)}</td>`;
     }
-    case 'mode': {
-      const label =
-        row.mode === 'mass'
-          ? `第 ${index + 1} 行计量模式：质量，点击切换为体积`
-          : `第 ${index + 1} 行计量模式：体积，点击切换为质量`;
+    case 'mode':
       return `<td data-col="mode" class="td td--left${columnsFirst(id, ctx) ? ' td--first' : ''}">
-          <button type="button" class="mode-toggle mode-toggle--${row.mode}" data-action="toggle-mode" data-row="${row.id}" data-focus="mode:${row.id}" aria-label="${label}" title="点击切换质量 / 体积">${row.solution ? '溶液' : ''}${row.mode === 'mass' ? '质量' : '体积'}</button>
+          ${doseTrigger(row, index)}
         </td>`;
-    }
     case 'purity': {
       const raw = row.rawInputs.purity ?? numberValue(row.purity);
       const invalid = !isBlank(raw) && parseNumber(raw) === null;
@@ -468,9 +472,10 @@ function bodyRow(row: ReagentRow, index: number, result: RowCalculation, columns
   if (issue) classes.push('is-incomplete');
   if (row.id === selectedRowId()) classes.push('row--selected');
   const cells = columns.map((id) => cellHtml(id, ctx, issue, missing)).join('');
+  const fallback = !state.layout.visible.mode && !state.layout.visible.dose ? doseTrigger(row, index) : '';
   return `<tr class="${classes.join(' ')}" data-row="${row.id}" data-selected="${row.id === selectedRowId()}" title="${esc(rowDetails(result))}">
       ${cells}
-      <td class="td td--actions"><button type="button" class="row-delete" data-action="delete-row" data-row="${row.id}" data-focus="delete:${row.id}" aria-label="删除第 ${index + 1} 行" title="删除该行"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></td>
+      <td class="td td--actions"><div class="row-actions">${fallback}<button type="button" class="row-delete" data-action="delete-row" data-row="${row.id}" data-focus="delete:${row.id}" aria-label="删除第 ${index + 1} 行" title="删除该行"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button></div></td>
     </tr>`;
 }
 
@@ -486,6 +491,7 @@ export function focusRowField(rowId: string, field?: string): boolean {
   if (field) {
     const direct = tr.querySelector<HTMLInputElement>(`input[data-field="${CSS.escape(field)}"]:not(:disabled)`);
     if (direct) {
+      direct.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       direct.focus({ preventScroll: true });
       direct.select();
       return true;
@@ -524,7 +530,7 @@ export function applySelection(): void {
 function fitWidths(columns: readonly ColumnId[]): { widths: Record<string, number>; total: number } {
   const widths: Record<string, number> = {};
   for (const id of columns) widths[id] = state.layout.width[id];
-  const base = columns.reduce((sum, id) => sum + widths[id]!, ACTION_WIDTH);
+  const base = columns.reduce((sum, id) => sum + widths[id]!, actionWidth());
   // clientWidth 会四舍五入，小数宽度向上取整可能触发横向滚动条。
   const available = availableTableWidth();
   if (available > base + 8) {
@@ -535,7 +541,9 @@ function fitWidths(columns: readonly ColumnId[]): { widths: Record<string, numbe
       name: 500, dose: 400, mw: 190, mmol: 220, eq: 140, purity: 190,
       density: 200, temp: 150, bottle: 240, note: 320, cas: 200, mode: 140,
     };
-    const order: readonly ColumnId[] = ['name', 'dose', 'mmol', 'mw', 'eq', 'purity', 'density', 'bottle', 'note', 'cas', 'temp', 'mode'];
+    // 同格展示实际用量和方式时，优先把空余宽度分给投料结果。
+    const first: ColumnId[] = state.layout.visible.mode ? ['name', 'dose'] : ['dose', 'name'];
+    const order: readonly ColumnId[] = [...first, 'mmol', 'mw', 'eq', 'purity', 'density', 'bottle', 'note', 'cas', 'temp', 'mode'];
     for (let pass = 0; pass < 24 && extra > 0; pass += 1) {
       for (const id of order) {
         if (extra <= 0) break;
@@ -549,11 +557,12 @@ function fitWidths(columns: readonly ColumnId[]): { widths: Record<string, numbe
       }
     }
   }
-  const total = columns.reduce((sum, id) => sum + widths[id]!, ACTION_WIDTH);
+  const total = columns.reduce((sum, id) => sum + widths[id]!, actionWidth());
   return { widths, total };
 }
 
 export function renderTable(): void {
+  closeDoseMenu();
   const container = refs?.host;
   if (!container) return;
   const columns = visibleColumns();
@@ -571,7 +580,7 @@ export function renderTable(): void {
 
   container.innerHTML = `<table class="dose-table" style="width:${total}px;min-width:${total}px">
       <caption class="visually-hidden">投料表格：物质的量区分计划量与实际有效量。投料结果区分计划用量与实际称量或体积。用 Tab 进入单元格，聚焦表头手柄后按 Alt 加左右方向键移动列。</caption>
-      <colgroup>${colgroup}<col style="width:${ACTION_WIDTH}px"></colgroup>
+      <colgroup>${colgroup}<col style="width:${actionWidth()}px"></colgroup>
       <thead>
         <tr>${head}<th scope="col" class="th th--actions"><span class="visually-hidden">行操作</span></th></tr>
       </thead>
@@ -780,6 +789,14 @@ function onClick(event: MouseEvent): void {
   const rowElement = target.closest<HTMLElement>('tr[data-row]');
   if (rowElement?.dataset['row']) selectRow(rowElement.dataset['row']);
 
+  const modeButton = target.closest<HTMLButtonElement>('button[data-action="dose-mode"]');
+  if (modeButton) {
+    event.stopPropagation();
+    const row = findRow(modeButton.dataset['row'] ?? '');
+    if (row && refs) toggleDoseMenu(modeButton, row, refs);
+    return;
+  }
+
   const doseCell = target.closest<HTMLElement>('td[data-col="dose"]');
   if (doseCell && !doseCell.classList.contains('td--baseline-dose') && !doseCell.querySelector('input')) {
     const rowId = rowElement?.dataset['row'];
@@ -799,10 +816,6 @@ function onClick(event: MouseEvent): void {
   if (action === 'delete-row') {
     deleteRow(rowId);
     return;
-  }
-  if (action === 'toggle-mode') {
-    const row = findRow(rowId);
-    if (row) setMode(row.id, row.mode === 'mass' ? 'volume' : 'mass');
   }
 }
 

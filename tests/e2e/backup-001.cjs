@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const { selectColumnPreset, selectDose } = require('./workbench-controls.cjs');
 let pw; try { pw = require('playwright'); } catch { pw = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright')); }
 (async () => {
   const browser = await pw.chromium.launch({ channel: 'chrome', headless: true });
@@ -23,9 +24,9 @@ let pw; try { pw = require('playwright'); } catch { pw = require(path.join(proce
   const confirm = async () => { await page.locator('#backup-confirm').click(); await page.waitForFunction(() => !document.querySelector('#backup-preview').open); };
   try {
     await page.goto(process.argv[2] || 'http://127.0.0.1:5193'); await page.locator('.dose-table').waitFor();
-    await page.locator('#preset-select').selectOption('solution'); await page.locator('#reaction-name').fill('fixture backup');
+    await selectColumnPreset(page, 'solution'); await page.locator('#reaction-name').fill('fixture backup');
     await input('r1', 'mw').fill('200'); await input('r1', 'actual').fill('125'); await input('r1', 'purity').fill('80');
-    await input('r2', 'mw').fill('100'); await page.locator('[data-action="toggle-mode"][data-row="r2"]').click(); await input('r2', 'density').fill('0.800');
+    await input('r2', 'mw').fill('100'); await selectDose(page, 'r2', 'volume'); await input('r2', 'density').fill('0.800');
     await input('r4', 'mw').fill('bad draft'); await input('r4', 'eq').fill('0');
     await page.evaluate(async () => { const m = await import('/src/ui/model.ts'); m.moveColumn('eq', 'mw', 'after'); m.saveWidth('eq', 135); });
     await page.locator('#toolbox-menu > summary').click(); await input('r2', 'eq').fill('1.10');

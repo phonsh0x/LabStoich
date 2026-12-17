@@ -1,5 +1,6 @@
 // APP-FIX-001. Only synthetic records on an ephemeral loopback origin.
 const assert = require('node:assert/strict');
+const { selectColumnPreset } = require('./workbench-controls.cjs');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const { read, utils } = require('xlsx');
@@ -13,7 +14,7 @@ const action = (page, name) => page.locator('[data-action="' + name + '"]');
 const button = (scope, name) => scope.getByRole('button', { name, exact: true });
 const reload = async page => { await saved(page); await page.reload(); await saved(page); };
 async function prepare(page) {
-  await page.locator('#preset-select').selectOption('solution');
+  await selectColumnPreset(page, 'solution');
   for (const [name, v] of Object.entries({name: '模拟基准', mw: '100', actual: '100', purity: '100', eq: '1'})) {
     await field(page, 'r1', name).fill(v);
   }

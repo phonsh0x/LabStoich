@@ -11,7 +11,7 @@ function esc(value: string): string {
 }
 
 export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void {
-  const presets = PRESETS.map((preset) => {
+  const presets = [...PRESETS, { id: 'custom', label: '自定义' }].map((preset) => {
     const active = state.layout.preset === preset.id;
     return `<button type="button" class="col-preset-chip" data-preset="${preset.id}" aria-pressed="${String(active)}">${esc(preset.label)}</button>`;
   }).join('');
@@ -35,8 +35,8 @@ export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void
       <span class="panel-note">勾选显隐 · 拖动表头排序</span>
       <button type="button" class="panel-close btn btn--small btn--ghost btn--icon" data-panel-close aria-label="关闭列管理"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
-    <div class="col-presets" role="group" aria-label="快速列布局预设">
-      <span class="col-presets-label">预设</span>
+    <div class="col-presets" role="group" aria-label="显示列预设">
+      <span class="col-presets-label">显示列</span>
       ${presets}
     </div>
     <div class="col-presets col-density" role="group" aria-label="表格行高密度">
@@ -66,8 +66,11 @@ export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void
   for (const button of host.querySelectorAll<HTMLButtonElement>('button[data-preset]')) {
     button.addEventListener('click', () => {
       const id = button.dataset['preset'];
-      if (id && isPresetId(id) && id !== 'custom') {
+      if (id && isPresetId(id)) {
         applyPreset(id);
+        // 布局变更会重绘面板，继续从当前预设或第一项自定义列操作。
+        const target = id === 'custom' ? 'input[data-column]' : `[data-preset="${id}"]`;
+        host.querySelector<HTMLElement>(target)?.focus();
       }
     });
   }
@@ -89,6 +92,7 @@ export function renderColumnsPanel(host: HTMLElement, onClose: () => void): void
       const def = COLUMNS.find((item) => item.id === raw);
       if (!def) return;
       toggleColumn(def.id);
+      host.querySelector<HTMLInputElement>(`input[data-column="${def.id}"]`)?.focus();
     });
   }
 }

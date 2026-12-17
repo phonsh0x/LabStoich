@@ -219,8 +219,13 @@ body.is-dragging-column {
 }
 
 .td--actions {
-  width: 44px;
   padding: 0 4px !important;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 /* --------------------------------------------------------------------------
@@ -489,17 +494,24 @@ td.td--missing-warn .cell-input {
 }
 
 /* 纯度与密度双元格排版 */
+.dose-table tbody tr.row > td[data-col="purity"] {
+  padding: 1px 5px;
+}
+
 .cell-inline-pair {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 0 4px;
   min-width: 0;
 }
 
-.cell-inline-pair .cell-input {
+/* 窄列上下排布时，两项控件的总高度不超过相邻的密度输入和来源提示。 */
+.dose-table td .cell-inline-pair .cell-input {
   flex: 1 1 48px;
-  min-width: 40px;
+  height: 20px;
+  padding-inline: 3px;
 }
 
 .density-edit {
@@ -537,9 +549,9 @@ td.td--missing-warn .cell-input {
 }
 
 .source-select {
-  max-width: 78px;
-  height: 24px;
-  padding: 0 4px;
+  max-width: min(82px, 100%);
+  height: 20px;
+  padding: 0 2px;
   border: 1px solid var(--border-default);
   border-radius: 5px;
   background: var(--bg-surface-solid);
@@ -554,13 +566,38 @@ td.td--missing-warn .cell-input {
   box-shadow: var(--ring-focus);
 }
 
-/* 质量 / 体积模式胶囊按钮 */
+/* 隐藏模式列时与结果同排，手动缩窄列时允许换行，保留所有数值和单位。 */
+.dose-table tbody tr.row > td.td--dose:has(.dose-line) {
+  padding-inline: 4px;
+}
+
+.dose-line {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  width: 100%;
+  gap: 2px 5px;
+}
+
+.dose-line .dose-edit {
+  flex: 1 1 104px;
+  min-width: 0;
+  gap: 2px;
+}
+
+.dose-line .cell-input--dose {
+  padding-inline: 2px;
+}
+
 .mode-toggle {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  height: 24px;
-  padding: 0 9px;
+  gap: 2px;
+  height: 22px;
+  padding: 0 5px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);
   background: var(--bg-surface-solid);
@@ -583,8 +620,60 @@ td.td--missing-warn .cell-input {
   background: var(--chem-volume-bg);
 }
 
-.mode-toggle:hover {
-  filter: brightness(0.96);
+.mode-toggle .icon {
+  width: 10px;
+  height: 10px;
+}
+
+.mode-toggle:hover,
+.mode-toggle[aria-expanded="true"] {
+  border-color: currentColor;
+}
+
+#dose-menu {
+  position: fixed;
+  z-index: 90;
+  width: min(190px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-solid);
+  box-shadow: var(--shadow-popover);
+}
+
+#dose-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-base);
+}
+
+#dose-menu button[aria-checked="true"]::after {
+  content: '✓';
+  color: var(--action-primary-bg);
+}
+
+#dose-menu button[aria-haspopup="dialog"]::after {
+  content: '…';
+  color: var(--text-muted);
+}
+
+#dose-menu button:is(:hover, :focus-visible):enabled {
+  background: var(--action-primary-soft);
+  color: var(--action-primary-bg);
+}
+
+#dose-menu button:disabled {
+  color: var(--text-faint);
+  cursor: not-allowed;
 }
 
 /* 行删除图标（静置低噪，悬停/聚焦显现） */
@@ -623,7 +712,8 @@ tr.row--selected .row-delete,
 }
 
 /* 紧凑模式（38px）微调：绝不裁切双行读数 */
-:root[data-density="compact"] .dose-table tbody tr.row > td {
+/* 紧凑档只覆盖通用内边距，保留投料结果和纯度列的专用留白。 */
+:where(:root[data-density="compact"]) .dose-table tbody tr.row > td {
   padding: 2px 10px;
 }
 
@@ -669,6 +759,11 @@ tr.row--selected .row-delete,
 /* --------------------------------------------------------------------------
    6. 列管理 Liquid Glass 磨砂浮层
    -------------------------------------------------------------------------- */
+#column-panel {
+  max-height: calc(100dvh - 20px);
+  overflow: auto;
+}
+
 .panel-head {
   display: flex;
   align-items: center;
@@ -699,6 +794,7 @@ tr.row--selected .row-delete,
 
 .col-presets {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
@@ -714,7 +810,7 @@ tr.row--selected .row-delete,
 
 .col-preset-chip {
   height: 23px;
-  padding: 0 9px;
+  padding: 0 6px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);
   background: var(--bg-surface-solid);

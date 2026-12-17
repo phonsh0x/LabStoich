@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { selectColumnPreset, selectDose } = require('./workbench-controls.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 let playwright;
@@ -46,7 +47,7 @@ catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@p
     await page.goto(targetUrl);
     await page.locator('.dose-table').waitFor();
     await waitForSave();
-    await page.locator('#preset-select').selectOption('solution');
+    await selectColumnPreset(page, 'solution');
     await page.locator('#auto-unit').uncheck();
     await input('r1', 'mw').fill('198');
     await input('r1', 'actual').fill('1000');
@@ -58,7 +59,7 @@ catch { playwright = require(path.join(process.env.APPDATA, 'npm/node_modules/@p
     await input('r3', 'mw').fill('101');
     await input('r3', 'eq').fill('1.5');
     await input('r3', 'purity').fill('');
-    await row('r3').locator('[data-action="toggle-mode"]').click();
+    await selectDose(page, 'r3', 'mass');
     await checkCase();
 
     await waitForSave();

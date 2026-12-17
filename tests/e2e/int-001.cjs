@@ -1,5 +1,6 @@
 /* 真实浏览器集成验收。使用本地Playwright，不下载浏览器或生产依赖。 */
 const assert = require('node:assert/strict');
+const { selectColumnPreset, selectDose } = require('./workbench-controls.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 let playwright;
@@ -36,7 +37,7 @@ catch (error) {
     const topUndo = page.locator('#btn-undo-delete-top');
     assert.equal(await topUndo.isDisabled(), true);
     assert.equal(await page.locator('#btn-add-row').isVisible(), true);
-    await page.locator('#preset-select').selectOption('solution');
+    await selectColumnPreset(page, 'solution');
     await input('r1', 'mw').fill('200'); await input('r1', 'eq').fill('1.2'); await input('r1', 'actual').fill('120');
     await input('r2', 'mw').fill('200'); await input('r2', 'eq').fill('2.5');
     await q('r1', 'mmol', '0.600', '毫摩尔'); await q('r2', 'mmol', '1.250'); await q('r2', 'dose', '250.00', '毫克'); checks.push('non-1 base eq');
@@ -60,7 +61,7 @@ catch (error) {
     await input('r1', 'eq').fill('1'); await input('r1', 'actual').fill('125'); await input('r1', 'purity').fill('80');
     await input('r2', 'mw').fill('200'); await input('r2', 'purity').fill('50');
     await q('r1', 'mmol', '0.500'); await q('r2', 'dose', '210.00'); checks.push('actual mass reverse + purity once');
-    await page.locator('[data-action="toggle-mode"][data-row="r2"]').click(); await q('r2', 'dose', '—');
+    await selectDose(page, 'r2', 'volume'); await q('r2', 'dose', '—');
     assert.equal(await page.locator('th[data-col="density"] .th-label').innerText(), '密度 (g/mL)');
     assert.equal(await cell('r2', 'density').locator('.cell-unit').innerText(), 'g/mL');
     assert.equal(await cell('r2', 'density').locator('[data-density-status]').innerText(), '未提供密度');
@@ -83,7 +84,7 @@ catch (error) {
     }
     await input('r2', 'mw').fill('200'); await q('r2', 'dose', '262.50');
     checks.push('target missing zero negative MW preserves mmol and rejects volume');
-    await input('r2', 'mw').fill('bad'); await q('r2', 'dose', '—'); await page.locator('#preset-select').selectOption('standard'); assert.equal(await input('r2', 'mw').inputValue(), 'bad'); await page.locator('#preset-select').selectOption('solution'); await input('r2', 'mw').fill('200'); await q('r2', 'dose', '262.50');
+    await input('r2', 'mw').fill('bad'); await q('r2', 'dose', '—'); await selectColumnPreset(page, 'standard'); assert.equal(await input('r2', 'mw').inputValue(), 'bad'); await selectColumnPreset(page, 'solution'); await input('r2', 'mw').fill('200'); await q('r2', 'dose', '262.50');
     for (const invalidEq of ['0', '', '-1']) {
       await input('r1', 'eq').fill(invalidEq); await q('r1', 'mmol', '0.500'); await q('r2', 'mmol', '—'); await q('r2', 'dose', '—');
       assert.match(await page.locator('tr[data-row="r1"]').getAttribute('title'), /baseEquivalents/);
@@ -108,8 +109,8 @@ catch (error) {
     assert.ok((await th.boundingBox()).width > box.width + 20); await page.locator('[data-resizer="eq"]').dblclick(); checks.push('column resize');
     await page.locator('[data-action="set-baseline"][data-row="r2"]').click(); await q('r1', 'dose', '—');
     await input('r2', 'actual').fill('125'); await q('r2', 'mmol', '0.250'); assert.match(await page.locator('tr[data-row="r1"]').getAttribute('title'), /实际有效量：0.500 毫摩尔/);
-    await page.locator('[data-action="toggle-mode"][data-row="r2"]').click(); assert.equal(await input('r2', 'actual').inputValue(), '');
-    await page.locator('[data-action="toggle-mode"][data-row="r2"]').click(); assert.equal(await input('r2', 'actual').inputValue(), '125'); checks.push('explicit base selection + mode preserves actual records');
+    await selectDose(page, 'r2', 'mass'); assert.equal(await input('r2', 'actual').inputValue(), '');
+    await selectDose(page, 'r2', 'volume'); assert.equal(await input('r2', 'actual').inputValue(), '125'); checks.push('explicit base selection + mode preserves actual records');
     // 真实点击顶部/底部入口，检查完整记录与原位置；不创建多步撤销历史。
     await input('r3', 'eq').fill('1.10'); await input('r3', 'mw').fill('101.19'); await input('r3', 'purity').fill('99'); await input('r3', 'density').fill('0.7260');
     const snapshot = () => page.evaluate(async () => {
@@ -182,7 +183,7 @@ catch (error) {
     checks.push('inventory density displays actual resolved value source and verification status');
     await input('r6', 'name').fill('fixture changed identity'); await q('r6', 'dose', '—');
     checks.push('inventory resolver selection/mismatch/confirmation and identity invalidation in browser');
-    await page.locator('#preset-select').selectOption('standard'); await page.locator('#auto-unit').uncheck();
+    await selectColumnPreset(page, 'standard'); await page.locator('#auto-unit').uncheck();
     assert.equal(await page.locator('th[data-col]').count(), 5); checks.push('presets and fixed display units');
     fs.mkdirSync('test-results/int-001', { recursive: true });
     for (const [width, height] of [[1366, 768], [1920, 1080], [2560, 1440]]) {

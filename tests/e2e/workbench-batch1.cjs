@@ -1,5 +1,6 @@
 /* Batch 1 定向端到端验证：丢锁常驻横幅+beforeunload / 纯度自动质量百分比+底栏降噪 / 名称联想+化合物库智能填充 / 点击计划投料格直达实际称量框。隔离随机端口，绝不触碰 4173。 */
 const assert = require('node:assert/strict');
+const { selectColumnPreset } = require('./workbench-controls.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 let playwright;
@@ -126,7 +127,7 @@ async function openToolbox(page, selector) {
     assert.deepEqual(prodRequests.filter(p => /\/assets\/library-.*\.js$/i.test(p)), [], '首屏严禁加载 library-*.js');
 
     // --- Task #1：主表新建行输入纯度 98 自动切为质量百分比 + 正常 5 行底栏绿灯 ---
-    await page.locator('#preset-select').selectOption('solution');
+    await selectColumnPreset(page, 'solution');
     await page.locator('#btn-add-row').click();
     const newRow = page.locator('tbody tr[data-row]').last();
     const newRowId = await newRow.getAttribute('data-row');

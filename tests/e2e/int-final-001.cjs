@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { selectColumnPreset, selectDose } = require('./workbench-controls.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 let playwright;
@@ -100,7 +101,7 @@ const out = 'test-results/int-final-001';
     assert.equal(await row('r1').locator('[data-purity-assumption]').count(), 0);
     await checkLayouts(3);
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.locator('#preset-select').selectOption('solution');
+    await selectColumnPreset(page, 'solution');
     assert.equal(await input('r2', 'purity').inputValue(), '');
     await cell('r2', 'dose').locator('.q-value').click();
     assert.equal(await cell('r2', 'dose').locator('input').count(), 0);
@@ -134,7 +135,7 @@ const out = 'test-results/int-final-001';
     await row('r2').locator('[data-purity-kind]').selectOption('unknown');
     checks.push('HPLC、明确 95%、非法值、异常点击定位');
 
-    await row('r3').locator('[data-action="toggle-mode"]').click();
+    await selectDose(page, 'r3', 'volume');
     assert.equal(await output('r3', 'dose'), '—');
     if (await page.locator('#issue-drawer').isHidden()) await page.locator('#btn-toggle-issues').click();
     assert.match(await issues('r3', 'error').innerText(), /密度/);
@@ -143,7 +144,7 @@ const out = 'test-results/int-final-001';
     assert.equal(await output('r3', 'dose'), '956.44');
     assert.equal(await note('r3', 'dose', 'missing').count(), 1);
     await input('r3', 'density').fill('');
-    await row('r3').locator('[data-action="toggle-mode"]').click();
+    await selectDose(page, 'r3', 'mass');
     checks.push('空纯度的体积模式仍严格要求密度');
 
     const actual = input('r1', 'actual');
@@ -193,7 +194,7 @@ const out = 'test-results/int-final-001';
     await checkAmounts();
     checks.push('侧栏释放宽度、边界入口鼠标与键盘双向切换、关键词和折叠持久化及草稿刷新');
 
-    await page.locator('#preset-select').selectOption('standard');
+    await selectColumnPreset(page, 'standard');
     await context.setOffline(true);
     await input('r2', 'eq').fill('1.2');
     assert.equal(await output('r2', 'dose'), '1218.18');

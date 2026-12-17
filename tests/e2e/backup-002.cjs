@@ -1,5 +1,6 @@
 /* 全部操作位于随机环回 Origin 和临时 Chrome 上下文，夹具为合成数据。 */
 const assert = require('node:assert/strict');
+const { assertColumnPreset, selectColumnPreset } = require('./workbench-controls.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 let playwright;
@@ -163,7 +164,7 @@ async function roundTrip(browser, isolatedUrl, ordinaryUrl) {
     checks.push('空库存完整导出，真实 XLSX 合成导入生成回执，两个事务的读取快照不混入并发新瓶');
 
     await from.locator('#reaction-name').fill('合成往返反应');
-    await from.locator('#preset-select').selectOption('solution');
+    await selectColumnPreset(from, 'solution');
     await from.evaluate(async () => {
       const { updateRow } = await import('/src/ui/model.ts');
       updateRow('r2', { name: '合成化合物', cas: '64-17-5', purity: null, purityKind: 'unknown', rawInputs: { purity: '', eq: '1.10' } });
@@ -212,7 +213,7 @@ async function roundTrip(browser, isolatedUrl, ordinaryUrl) {
     assert.ok(restored.archive.inventoryRevision > envelope.data.inventory.inventoryRevision);
     assert.deepEqual(restored.drafts.current.reagents, envelope.data.reaction.reagents);
     assert.equal(restored.drafts['restore-pending'], null);
-    assert.equal(await page.locator('#preset-select').inputValue(), 'solution');
+    await assertColumnPreset(page, 'solution');
     assert.equal(await page.locator('#btn-toggle-search').getAttribute('aria-expanded'), 'false');
     assert.equal(await page.locator('tr[data-row="r2"] td[data-col="dose"]').textContent(), doseBefore);
     assert.deepEqual(await browserFixture(page, 'verifyLocations'), locations);

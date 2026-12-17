@@ -1,5 +1,6 @@
 /* 使用独立浏览器上下文、同源离线包和合成数据。 */
 const assert = require('node:assert/strict');
+const { assertColumnPreset } = require('./workbench-controls.cjs');
 const { mkdir, readFile, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { read, utils } = require('xlsx');
@@ -366,7 +367,7 @@ async function validateLegacy(entry, version) {
   assert.equal(head.projects[0].id, 'default-project');
   assert.equal(records.length, 1);
   assert.equal(records[0].draft.reagents[0].actualMassMg, 120);
-  assert.equal(await page.locator('#preset-select').inputValue(), 'solution');
+  await assertColumnPreset(page, 'solution');
   await page.reload();
   await saved(page);
   assert.equal((await state(page))[1].length, 1);

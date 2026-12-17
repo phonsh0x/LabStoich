@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { selectColumnPreset } = require('./workbench-controls.cjs');
 const { importFile, playwright, ready, saved } = require('./inventory-management.cjs');
 
 const action = (page, name) => page.locator('[data-catalog="' + name + '"]');
@@ -23,7 +24,7 @@ async function verify(browser, url) {
   try {
     await page.goto(url);
     await ready(page);
-    await page.locator('#preset-select').selectOption('liquid');
+    await selectColumnPreset(page, 'liquid');
     await input(page, 'eq').fill('1.75');
     await openCatalog(page);
     const query = page.locator('#catalog-query');

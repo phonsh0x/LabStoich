@@ -1,26 +1,26 @@
 /**
  * LabStoich v2.0 外壳编排器：
  * - 统一顶栏 5 槽位 + 2 列「工具箱」菜单 + 浅/深/跟随系统主题切换
- * - 40px 台账工具头（基准摘要、预设、列管理、舒适/紧凑密度切换）
+ * - 40px 台账工具头（基准摘要、列管理、舒适/紧凑密度切换）
  * - 右侧分段上下文检查器（[ 试剂详情 | 库存检索 | 反应库位 ]）与 4 档响应式抽屉互斥
  * - 底部 32px 状态栏与可展开异常诊断坞
  */
 
 import {
   addRow,
-  applyPreset,
   findRow,
-  isPresetId,
   resetLayout,
   setAutoUnit,
   setMessage,
+  setMode,
   setReactionName,
   state,
   subscribe,
   undoDelete,
 } from './model';
 import type { Change } from './model';
-import { calculateWorkbench } from './calculation';
+import { calculateWorkbench, densityFor } from './calculation';
+import type { DoseChoice } from './dose-menu';
 import { mountSearch } from './search';
 import { renderColumnsPanel } from './columns';
 import { applySelection, focusRowField, mountTable, refreshComputed, renderTable } from './table';
@@ -59,7 +59,6 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   const dropLine = byId<HTMLElement>('drop-line');
   const panel = byId<HTMLElement>('column-panel');
   const columnsButton = byId<HTMLButtonElement>('btn-columns');
-  const presetSelect = byId<HTMLSelectElement>('preset-select');
   const autoUnit = byId<HTMLInputElement>('auto-unit');
   const messageField = byId<HTMLElement>('message');
   const rowSummary = byId<HTMLElement>('row-summary');
@@ -238,7 +237,34 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     }
   }
 
-  mountTable({ host: tableHost, wrap: tableWrap, dropLine, onOpenActualInput: openActualInInspector });
+  function chooseDose(rowId: string, choice: DoseChoice): void {
+    const row = findRow(rowId);
+    if (!row) return;
+    selectRow(rowId);
+    if (choice === 'solution') {
+      if (editorBlocked()) return;
+      void import('./commercial-solution-dialog')
+        .then(({ openCommercialSolution }) => {
+          if (!editorBlocked() && selectedRowId() === rowId && findRow(rowId) === row) {
+            openCommercialSolution(row, editorBlocked);
+          }
+        })
+        .catch(() => setMessage('商品溶液投料未能打开，请重试。'));
+      return;
+    }
+
+    setMode(rowId, choice);
+    // 商品溶液按瓶签规格换算，不能引导用户用纯试剂密度代替溶液密度。
+    if (choice !== 'volume' || row.solution || densityFor(row).value !== null) return;
+    locateRowField(rowId, 'density');
+    if (row.densitySelection.kind !== 'manual') {
+      setMessage('库存密度不可用，请核对该试剂的密度来源。');
+    } else if (!state.layout.visible.density) {
+      setMessage('已切换为液体量取，请在「试剂详情」填写密度（g/mL）。');
+    }
+  }
+
+  mountTable({ host: tableHost, wrap: tableWrap, dropLine, onOpenActualInput: openActualInInspector, chooseDose, editorBlocked });
   mountSearch(searchHost);
 
   function locateRowField(rowId: string, field?: IssueTargetField): void {
@@ -246,31 +272,31 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     const focusedInTable = focusRowField(rowId, field);
     if (focusedInTable || !field) return;
 
-    // 若目标列当前在表格中被隐藏或不可编辑（例如常规预设下的纯度/密度），自动定位至右侧「试剂详情」对应字段。
+    // 精简列等布局下目标字段可能隐藏，改在「试剂详情」定位。
     const row = findRow(rowId);
     const detailField = field === 'actual'
       ? (row?.mode === 'volume' ? 'actualVolumeUL' : 'actualMassMg')
       : field;
     setSidebar(false, false);
     setInspectorTab('detail');
-    window.requestAnimationFrame(() => {
-      const target =
-        detailPanel.querySelector<HTMLElement>(`[data-detail="${CSS.escape(detailField)}"]:not(:disabled)`) ??
-        (detailField === 'purity' ? detailPanel.querySelector<HTMLElement>('[data-detail="purityKind"]') : null);
-      if (target) {
-        target.focus({ preventScroll: true });
-        if (target instanceof HTMLInputElement) target.select();
-      } else {
-        focusRowField(rowId);
-      }
-    });
+    const target =
+      detailPanel.querySelector<HTMLElement>(`[data-detail="${CSS.escape(detailField)}"]:not(:disabled)`) ??
+      (detailField === 'density' ? detailPanel.querySelector<HTMLElement>('[data-detail-density-hint]') : null) ??
+      (detailField === 'purity' ? detailPanel.querySelector<HTMLElement>('[data-detail="purityKind"]') : null);
+    if (target) {
+      (target.closest('label') ?? target).scrollIntoView({ block: 'nearest' });
+      target.focus({ preventScroll: true });
+      if (target instanceof HTMLInputElement) target.select();
+    } else {
+      focusRowField(rowId);
+    }
   }
 
   function locateRow(rowId: string): void {
     locateRowField(rowId);
   }
 
-  mountInspector({ detail: detailPanel }, locateRow, editorBlocked);
+  mountInspector({ detail: detailPanel, chooseDose, editorBlocked }, locateRow);
   mountMwPredict({
     tableHost,
     tableWrap,
@@ -348,9 +374,11 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
   }
 
   function closePanel(): void {
+    const restoreFocus = panel.contains(document.activeElement);
     panelOpen = false;
     panel.hidden = true;
     columnsButton.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) columnsButton.focus({ preventScroll: true });
   }
 
   function openPanel(): void {
@@ -359,6 +387,7 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     renderColumnsPanel(panel, closePanel);
     positionPanel();
     columnsButton.setAttribute('aria-expanded', 'true');
+    panel.querySelector<HTMLButtonElement>('[data-preset][aria-pressed="true"]')?.focus({ preventScroll: true });
   }
 
   /* ------------------------------------------------------------------------
@@ -380,7 +409,6 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     topUndoButton.hidden = noUndo;
     topUndoButton.disabled = noUndo;
     autoUnit.checked = state.autoUnit;
-    presetSelect.value = state.layout.preset;
 
     if (baseline) {
       const result = results.get(baseline.id);
@@ -453,12 +481,6 @@ export function initWorkbench(inventoryWriteBlock: () => string | null, editorBl
     } finally {
       loadingImport = false;
     }
-  });
-
-  presetSelect.addEventListener('change', () => {
-    const value = presetSelect.value;
-    if (!isPresetId(value)) return;
-    applyPreset(value);
   });
 
   byId<HTMLButtonElement>('btn-reset-layout').addEventListener('click', () => {

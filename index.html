@@ -294,8 +294,6 @@
         </div>
       </header>
 
-      <div id="column-panel" class="popover" hidden aria-label="列管理面板"></div>
-
       <!-- Layer 2: 三区空间工作区（左项目树 / 中央投料台账 / 右分段检查器） -->
       <div class="workspace" id="workspace">
         <aside id="project-panel" class="project-panel" aria-label="项目与反应" hidden></aside>
@@ -326,13 +324,6 @@
                 >
                   <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg><span>撤销删除</span>
                 </button>
-                <label class="visually-hidden" for="preset-select">布局预设</label>
-                <select id="preset-select" class="select select--small" title="列布局预设">
-                  <option value="standard">常规投料</option>
-                  <option value="liquid">液体试剂</option>
-                  <option value="solution">溶液试剂</option>
-                  <option value="custom">自定义</option>
-                </select>
                 <button type="button" id="btn-columns" class="btn btn--small btn--ghost" aria-expanded="false" aria-controls="column-panel">
                   <svg class="icon" aria-hidden="true"><use href="#i-columns" /></svg><span>列</span>
                 </button>
@@ -761,6 +752,7 @@
       </footer>
     </dialog>
 
+    <div id="column-panel" class="popover" hidden aria-label="列管理面板"></div>
     <div id="import-root"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

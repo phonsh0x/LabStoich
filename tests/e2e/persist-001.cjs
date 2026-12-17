@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { selectColumnPreset, selectDose } = require('./workbench-controls.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 let pw;
@@ -21,11 +22,11 @@ const journal = 'labstoich.reaction.recovery.v1';
   try {
     let page = await launch();
     await saved(page); assert.match(await page.locator('#save-status').innerText(), /已保存/); checks.push('initial workspace initialized and saved');
-    await page.locator('#preset-select').selectOption('solution');
+    await selectColumnPreset(page, 'solution');
     await page.locator('#reaction-name').fill('fixture persistent reaction');
     await field(page, 'r1', 'mw').fill('200'); await field(page, 'r1', 'actual').fill('125'); await field(page, 'r1', 'purity').fill('80');
     await field(page, 'r2', 'eq').fill('2.50'); await field(page, 'r2', 'mw').fill('100'); await field(page, 'r2', 'purity').fill('99');
-    await page.locator('[data-action="toggle-mode"][data-row="r2"]').click(); await field(page, 'r2', 'density').fill('0.800');
+    await selectDose(page, 'r2', 'volume'); await field(page, 'r2', 'density').fill('0.800');
     await field(page, 'r4', 'mw').fill('bad draft'); await field(page, 'r4', 'eq').fill('0');
     await saved(page); const before = await snapshot(page);
     const result = await page.locator('tr[data-row="r2"] [data-col="dose"]').innerText();

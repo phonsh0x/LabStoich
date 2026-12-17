@@ -90,11 +90,11 @@ export interface PresetDef {
 }
 
 export const PRESETS: readonly PresetDef[] = [
-  { id: 'standard', label: '常规投料', visible: ['name', 'eq', 'mw', 'mmol', 'dose'] },
-  { id: 'liquid', label: '液体试剂', visible: ['name', 'eq', 'mw', 'density', 'mmol', 'mode', 'dose'] },
+  { id: 'standard', label: '精简列', visible: ['name', 'eq', 'mw', 'mmol', 'dose'] },
+  { id: 'liquid', label: '显示密度', visible: ['name', 'eq', 'mw', 'density', 'mmol', 'mode', 'dose'] },
   {
     id: 'solution',
-    label: '溶液试剂',
+    label: '显示密度和纯度',
     visible: ['name', 'eq', 'mw', 'purity', 'density', 'mmol', 'mode', 'dose'],
   },
 ];
